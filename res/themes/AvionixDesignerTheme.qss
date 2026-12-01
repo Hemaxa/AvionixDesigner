@@ -85,6 +85,8 @@
     @define viewport.marquee = alpha(${accent}, 50);
     @define viewport.frame = alpha(${text}, 90);
     @define static.maskHighlight = alpha(${accent}, 150);
+    @define static.brushHandle = 18;
+    @define static.brushTrack = 6;
     @define static.selectedOpacity = 55;
     @define static.excludedOpacity = 30;
     @define static.hoverOpacity = 15;
@@ -964,12 +966,9 @@ QDialog#UartStreamingDialog QPushButton {
 #StaticImageEditorPanel #StaticCutCoordinate { min-height: 32px; padding: 4px 6px; }
 #StaticImageEditorPanel #StaticMaskInfo { color: ${muted}; background: transparent; font-size: 12px; }
 
-#StaticImageEditorPanel #StaticEraserSlider { background: transparent; border: none; min-height: 20px; max-height: 20px; }
-#StaticImageEditorPanel #StaticEraserSlider::groove:horizontal { height: 4px; background: ${border}; border-radius: 2px; }
-#StaticImageEditorPanel #StaticEraserSlider::handle:horizontal { width: 14px; margin: -5px 0; background: ${accent}; border-radius: 7px; }
-#StaticImageEditorPanel #StaticEraserSlider:disabled::handle:horizontal { background: ${borderStrong}; }
-#StaticImageEditorPanel #StaticEraserSlider::sub-page:horizontal { background: ${accent}; border-radius: 2px; }
-#StaticImageEditorPanel #StaticEraserSlider::add-page:horizontal { background: ${border}; border-radius: 2px; }
+QSlider#StaticEraserSlider { background: transparent; border: none; min-height: 44px; max-height: 44px; }
+QSlider#StaticEraserSlider::groove:horizontal { height: ${static.brushTrack}px; background: transparent; border: none; }
+QSlider#StaticEraserSlider::handle:horizontal { width: ${static.brushHandle}px; background: transparent; border: none; }
 
 /* Геометрия стандартных контролов задается по objectName. */
 #ObjectListIconButton {
@@ -997,23 +996,23 @@ QDialog#SettingsWindow #SettingsNavigationList { min-width: 180px; max-width: 18
 #ObjectListRowLabel { min-width: 40px; }
 #StaticOptimizationBadge { min-width: 24px; max-width: 24px; min-height: 30px; max-height: 30px; }
 #LayerNameEdit { min-width: 70px; }
-#StaticImageEditorPanel #StaticStatsScroll { min-width: 280px; max-width: 320px; }
-#StaticImageEditorPanel #StaticMaskSidePanel { min-width: 280px; max-width: 440px; }
+#StaticImageEditorPanel #StaticStatsScroll { min-width: 380px; max-width: 380px; }
+#StaticImageEditorPanel #StaticMaskSidePanel { min-width: 380px; max-width: 380px; }
 #StaticImageEditorPanel #StaticEditorHeader {
     background: transparent; border: none;
     min-height: 44px; max-height: 44px;
 }
 #StaticImageEditorPanel #StaticEraserControls {
     background: transparent; border: none;
-    min-width: 144px; max-width: 144px;
+    min-width: 172px; max-width: 172px;
     min-height: 44px; max-height: 44px;
 }
 #StaticImageEditorPanel #StaticEraserValue {
-    background: transparent; color: ${muted};
-    min-width: 52px; max-width: 52px;
+    background: transparent; color: ${muted}; font-size: 14px; font-weight: 600;
+    min-width: 60px; max-width: 60px;
     qproperty-alignment: 'AlignRight|AlignVCenter';
 }
-#StaticMaskSplitter { qproperty-handleWidth: 8; }
+#StaticMaskSplitter { qproperty-handleWidth: 10; }
 #NewProjectDialog #DialogFieldLabel { min-width: 92px; }
 #FpgaStreamingSeparator { min-height: 1px; max-height: 1px; background: ${border}; border: none; }
 
@@ -1056,3 +1055,10 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
 }
 
 QDialog#SettingsWindow QSpinBox { qproperty-alignment: AlignLeft; }
+
+#StaticPackingDialog #StaticPackingCard { background: ${panel}; border: 1px solid ${border}; border-radius: 9px; }
+#StaticPackingDialog #StaticPackingCard[selected="true"] { border: 2px solid ${accent}; }
+#StaticPackingDialog #StaticPackingResult { color: ${muted}; }
+#StaticPackingDialog #StaticPackingTitle { color: ${text}; font-size: 18px; font-weight: 700; background: transparent; border: none; }
+#StaticPackingDialog #StaticPackingDescription { color: ${text}; background: transparent; border: none; }
+#StaticPackingDialog #StaticPackingResult[error="true"] { color: ${errorText}; }

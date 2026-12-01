@@ -291,6 +291,37 @@ def generate_compass_vectors(ref, output):
     output.write_text(json.dumps(vectors, indent=2))
 
 
+def generate_engine_vectors(ref, output):
+    """Параметры из пульта; UART FCS — действующий протокол All_together.py.
+
+    В scale_controler.py b += byte отличается от штатного Fletcher b += a.
+    Это отличие пульта не переносится в протокол редактора.
+    """
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler.py'
+    names = {'pack_engine_scale', 'fletcher32', 'make_packet', 'make_raw_packet'}
+    selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
+                if isinstance(node, ast.FunctionDef) and node.name in names]
+    namespace = {'MAGIC': b'SAIN', 'math': __import__('math')}
+    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), 'exec'), namespace)
+    cases = [(1, 48, 110, 3, [True]*4, [31., 33., 30., 30.], 'ВЗЛ'),
+             (0, 0, 4095, 1, [False]*4, [0., 100., 50., 30.], ''),
+             (1, 4095, 0, 4, [True]*4, [0., 100., 50., 10.], 'МГ')]
+    rng = random.Random(20261201)
+    for _ in range(128):
+        cases.append((rng.randrange(2), rng.randrange(4096), rng.randrange(4096), rng.randrange(1, 5),
+                      [bool(rng.randrange(2)) for _ in range(4)], [rng.uniform(0, 100) for _ in range(4)],
+                      rng.choice(['', 'НОМ', 'ВЗЛ', 'КР', 'НФМ', 'МГ'])))
+    vectors = []
+    for i, case in enumerate(cases):
+        word = namespace['pack_engine_scale'](*case)
+        enable, x, y, count, enabled, values, caption = case
+        param_id = i * 397 % 65536
+        vectors.append(dict(enable=enable, x=x, y=y, count=count, enabled=enabled, values=values,
+                            caption=['', 'НОМ', 'ВЗЛ', 'КР', 'НФМ', 'МГ'].index(caption), param_id=param_id,
+                            payload=word.to_bytes(19, 'big').hex(), packet=ref['pack_parameters'](param_id, word.to_bytes(19, 'big')).hex()))
+    output.write_text(json.dumps(vectors, indent=2))
+
+
 def generate_pipeline_types(output):
     source = (ROOT / 'docs/Все, что есть по шкалам/tube_config_pkg.sv').read_text()
     enum = source.split('typedef enum int {', 1)[1].split('}', 1)[0]
@@ -326,6 +357,7 @@ def main():
     generate_bank_vectors(args.output/'bank-vectors.json')
     generate_compass_vectors(ref,args.output/'compass-vectors.json')
     generate_pipeline_types(args.output/'pipeline-types.json')
+    generate_engine_vectors(ref, args.output/'engine-vectors.json')
     print('Generated Python position vectors for AvionixProtocolTests.')
 
 

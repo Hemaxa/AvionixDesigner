@@ -50,6 +50,8 @@ public:
     QStringList defaultSchemaNames() const;
     // возвращает каталог объектов, доступных в интерфейсе редактора
     QList<EditorObjectDescriptor> editorObjectCatalog() const;
+    // Сочетания стабильны при расширении каталога.
+    QString creationShortcut(const QString &typeName) const;
 
 private:
     FpgaSchemaRegistry() = default;

@@ -28,6 +28,10 @@
 #include "PitchScaleObject.h"
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
+#include "EngineScaleObject.h"
+#include "windows/StaticPackingDialog.h"
+#include <QDialogButtonBox>
+#include <QCheckBox>
 #include "fpga/model/CompassScaleFormat.h"
 #include "CanvasGeometry.h"
 #include "fpga/model/PitchScaleFormat.h"
@@ -2032,7 +2036,11 @@ private slots:
         auto *group = static_cast<StaticGroupObject *>(p->getObjectAt(0).data());
         QImage image(40, 40, QImage::Format_ARGB32); image.fill(Qt::white);
         group->states = {{0, 0, 40, 40, 0, Qt::white, true}}; group->maskImages = {image};
-        StaticImageEditorPanel editor; editor.resize(1000, 740); editor.show(); editor.setSelectedObjects({0}); editor.beginEditing();
+        StaticImageEditorPanel editor; editor.resize(1240, 900); editor.show(); editor.setSelectedObjects({0}); editor.beginEditing();
+        QTest::qWait(5);
+        auto *statsScroll = editor.findChild<QScrollArea *>("StaticStatsScroll"); QVERIFY(statsScroll);
+        QCOMPARE(statsScroll->verticalScrollBar()->maximum(), 0);
+        QVERIFY(editor.grab().save(QCoreApplication::applicationDirPath() + "/static-editor-overview.png"));
         auto *controls = editor.findChild<QWidget *>("StaticEraserControls"); QVERIFY(controls);
         QVERIFY(!controls->isVisible());
         const auto toolbarTop = editor.findChild<QToolButton *>("StaticDraftUndo")->mapTo(&editor, QPoint()).y();
@@ -2048,8 +2056,12 @@ private slots:
             QVERIFY(button->text().isEmpty()); QVERIFY(!button->icon().isNull()); QCOMPARE(button->size(), QSize(44, 44));
         }
         auto *overview = editor.findChild<StaticImageCanvas *>("StaticPartitionCanvas");
+        const QRect overviewGeometry(overview->mapTo(&editor, QPoint()), overview->size());
+        const auto viewPosition = editor.findChild<QToolButton *>("StaticPreviewBefore")->mapTo(&editor, QPoint());
         QTest::mouseDClick(overview, Qt::LeftButton, Qt::NoModifier, overview->imageTransform().map(QPointF(8, 8)).toPoint()); QTest::qWait(190);
         auto *canvas = editor.findChild<StaticImageCanvas *>("StaticMaskCanvas");
+        QTRY_COMPARE_WITH_TIMEOUT(QRect(canvas->mapTo(&editor, QPoint()), canvas->size()), overviewGeometry, 2000);
+        QCOMPARE(editor.findChild<QToolButton *>("StaticPreviewBefore")->mapTo(&editor, QPoint()), viewPosition);
         auto *slider = editor.findChild<QSlider *>("StaticEraserSlider");
         auto *value = editor.findChild<QLabel *>("StaticEraserValue");
         QVERIFY(slider && value && slider->isEnabled());
@@ -2057,6 +2069,15 @@ private slots:
         slider->setValue(3); QCOMPARE(value->text(), QString("3 px"));
         auto *eraser = editor.findChild<QToolButton *>("StaticEraser");
         QVERIFY(controls->isVisible()); QCOMPARE(controls->parentWidget(), eraser->parentWidget());
+        QCOMPARE(slider->height(), eraser->height());
+        const auto shot = editor.grab();
+        const QPointF corner = slider->mapTo(&editor, QPoint(4, 4));
+        QCOMPARE(shot.toImage().pixelColor((corner * shot.devicePixelRatio()).toPoint()),
+                 AppearanceManager::instance()->color("panel"));
+        auto *select = editor.findChild<QToolButton *>("StaticSelectTool");
+        auto *merge = editor.findChild<QToolButton *>("StaticMaskShapeBuilder");
+        QCOMPARE(merge->geometry().left() - select->geometry().right() - 1, 4);
+        QCOMPARE(eraser->geometry().left() - merge->geometry().right() - 1, 4);
         QVERIFY(controls->geometry().left() > eraser->geometry().right());
         QVERIFY(qAbs(controls->geometry().center().y() - eraser->geometry().center().y()) <= 1);
         QCOMPARE(editor.findChild<QToolButton *>("StaticDraftUndo")->mapTo(&editor, QPoint()).y(), toolbarTop);
@@ -2087,6 +2108,11 @@ private slots:
         editor.grab().save(QCoreApplication::applicationDirPath() + "/static-editor-brush-compact.png");
         editor.findChild<QToolButton *>("StaticPartBack")->click(); QTest::qWait(190);
         QVERIFY(!controls->isVisible());
+        QVERIFY(statsScroll->verticalScrollBar()->maximum() > 0);
+        for (auto *label : editor.findChildren<QLabel *>("StaticStatValue")) {
+            const int right = label->mapTo(statsScroll->viewport(), QPoint(label->width(), 0)).x();
+            QVERIFY(right <= statsScroll->viewport()->width() - 12);
+        }
         QCOMPARE(editor.findChild<QToolButton *>("StaticDraftUndo")->mapTo(&editor, QPoint()).y(), toolbarTop);
         editor.cancelEditing();
     }
@@ -3137,9 +3163,10 @@ private slots:
         QVERIFY(p->undo());
         auto *group=dynamic_cast<StaticGroupObject *>(p->getObjectAt(0).data()); group->states.append(group->states.first()); group->maskImages.append(group->maskImages.first());
         const auto original=p->getObjectAt(0);
-        QVERIFY(p->mergeStaticGroups({0,1},&error)<0); QVERIFY(error.contains("8")); QCOMPARE(p->getObjectCount(),2); QCOMPARE(p->getObjectAt(0),original);
+        QVERIFY(p->mergeStaticGroups({0,1},&error)>=0); QCOMPARE(p->getObjectCount(),1); QVERIFY(!FpgaResourceLimits::inspect(*p->getObjectAt(0)).errors.isEmpty()); QVERIFY(p->undo()); QCOMPARE(p->getObjectCount(),2);
         group->states.resize(1); group->maskImages.resize(1); group->states[0].w=400; group->states[0].h=400;
-        QVERIFY(p->mergeStaticGroups({0,1},&error)<0); QVERIFY(error.contains("65536")); QCOMPARE(p->getObjectCount(),2);
+        QVERIFY(p->mergeStaticGroups({0,1},&error)>=0); QVERIFY(!FpgaResourceLimits::inspect(*p->getObjectAt(0)).errors.isEmpty()); QVERIFY(p->undo()); QCOMPARE(p->getObjectCount(),2);
+        group=dynamic_cast<StaticGroupObject *>(p->getObjectAt(0).data());
         group->states[0].w=16; group->states[0].h=16;
         p->addObject("text"); QVERIFY(p->mergeStaticGroups({0,1},&error)<0); QVERIFY(error.contains("текст"));
         p->createNewProject("Full static bank",640,480,Qt::black); p->addObject("staticgroup"); p->addObject("staticgroup");
@@ -3410,7 +3437,8 @@ private slots:
         auto menus = window.menuBar()->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly);
         int imports = 0;
         for (auto *menu : menus) for (auto *action : menu->actions()) {
-            if (action->text().contains(QStringLiteral("изображение"))) {
+            if (action->text().startsWith(QStringLiteral("Добавить "))
+                && action->text().contains(QStringLiteral("изображение"))) {
                 QCOMPARE(menu->title(), QStringLiteral("Объекты")); ++imports;
             }
         }
@@ -4210,10 +4238,162 @@ private slots:
             QCOMPARE(restored.courseAngle, ScaleFormat::roundEven(compass.courseAngle * 128) / 128.0);
         }
     }
+
+    void engineScalePythonAndProject() {
+        QFile file(QFileInfo(QString::fromUtf8(PROTOCOL_VECTOR_FILE)).absolutePath() + "/engine-vectors.json");
+        QVERIFY(file.open(QIODevice::ReadOnly)); const auto vectors = QJsonDocument::fromJson(file.readAll()).array();
+        QVERIFY(vectors.size() > 128);
+        for (const auto &entry : vectors) {
+            const auto v = entry.toObject(); EngineScaleObject engine;
+            engine.enabled = v["enable"].toInt(); engine.x = v["x"].toInt(); engine.y = v["y"].toInt();
+            engine.engineCount = v["count"].toInt(); engine.caption = v["caption"].toInt();
+            for (int i = 0; i < 4; ++i) { engine.engineEnabled[i] = v["enabled"].toArray()[i].toBool(); engine.values[i] = v["values"].toArray()[i].toDouble(); }
+            const auto word = testInit("engine_scale", engine.serializeParams());
+            QCOMPARE(word.toLower(), v["payload"].toString());
+            FpgaHardwareScene scene; scene.width = 640; scene.height = 480;
+            scene.schemas.insert("engine_scale", FpgaSchemaRegistry::instance()->buildSchema("engine_scale"));
+            scene.objects.append({"engine_scale", false, {word}, v["param_id"].toInt(), -1});
+            QString error; const auto bundle = FpgaPacketCompiler().compile(scene, &error);
+            QVERIFY2(error.isEmpty(), qPrintable(error)); QCOMPARE(bundle.packets.size(), 1);
+            QCOMPARE(bundle.packets[0].bytes.toHex(), v["packet"].toString().toLatin1());
+            EngineScaleObject restored; restored.parse(word, scene.schemas["engine_scale"]);
+            QCOMPARE(testInit("engine_scale", restored.serializeParams()), word);
+        }
+        auto *p = ProjectManager::instance(); QTemporaryDir temp; QString error;
+        QVERIFY(p->createNewProject("Engine", 1920, 1080, Qt::black)); QVERIFY(p->addObject("engine_scale") >= 0);
+        auto engine = qSharedPointerDynamicCast<EngineScaleObject>(p->getObjectAt(0)); QVERIFY(engine);
+        QCOMPARE(engine->getBoundingRect().center(), QPointF(960, 540));
+        QVERIFY(p->setObjectProperty(engine.data(), "Двигатель 1: Тяга (%)", "50"));
+        QVERIFY(p->undo()); QVERIFY(p->redo()); engine = qSharedPointerDynamicCast<EngineScaleObject>(p->getObjectAt(0));
+        const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        QVERIFY(bundle.document.memories.isEmpty()); QCOMPARE(bundle.document.objects[0].iparams.size(), 1);
+        const auto config = FpgaPipelineConfig::fromScene(bundle.document, &error); QCOMPARE(config.stages[0].type, 10);
+        QCOMPARE(config.stages[0].parameterCount, 1); QCOMPARE(config.stages[0].ramId, 0);
+        FpgaSimulator sim; sim.loadBundle(bundle); QImage editor(1920, 1080, QImage::Format_ARGB32); editor.fill(Qt::black);
+        { QPainter painter(&editor); engine->draw(painter); } QCOMPARE(sim.renderFrame(), editor);
+        QVERIFY(editor.save(QCoreApplication::applicationDirPath() + "/engine-scale.png"));
+        const auto properties = engine->getProperties(); QVERIFY(p->saveToFile(temp.filePath("engine.xml")));
+        QVERIFY2(p->loadFromFile(temp.filePath("engine.xml")), qPrintable(p->lastErrorMessage()));
+        QCOMPARE(p->getObjectAt(0)->getProperties(), properties);
+        QCOMPARE(FpgaUartTransport::sceneBytes(FpgaProjectPacketBuilder::buildCurrentProject(&error)), FpgaUartTransport::sceneBytes(bundle));
+        for (int offset : {31, 46, 87, 118, 149}) {
+            auto invalid = p->buildCompiledFpgaXml(); auto init = invalid.documentElement().firstChildElement("objects").firstChildElement("engine_scale").firstChildElement("init");
+            QString hex = init.text(); BitParser::inject(hex, offset, 1, 1); init.firstChild().setNodeValue(hex);
+            QVERIFY(!FpgaSchemaRegistry::instance()->validateXml(invalid, &error));
+        }
+        QVERIFY(!engine->setObjectProperty("Двигатель 1: Тяга (%)", "nan"));
+        QVERIFY(!engine->setObjectProperty("Двигатель 1: Тяга (%)", "101"));
+        QVERIFY(!engine->setObjectProperty("Количество двигателей", "5"));
+        QCOMPARE(FpgaSchemaRegistry::instance()->creationShortcut("engine_scale"), QString("Alt+0"));
+        QCOMPARE(FpgaSchemaRegistry::instance()->creationShortcut("text"), QString("Alt+9"));
+        QCOMPARE(FpgaSchemaRegistry::instance()->creationShortcut("compass_scale"), QString("Alt+6"));
+        MainWindow window; bool foundEngine = false;
+        for (auto *action : window.findChildren<QAction *>()) if (action->text() == "Шкала тяги") {
+            foundEngine = true; QCOMPARE(action->shortcut(), QKeySequence("Alt+0"));
+        }
+        QVERIFY(foundEngine);
+    }
+
+    void staticSharedPackingAndDialog() {
+        StaticImageDocument document; document.size = QSize(80, 8); document.nextId = 11;
+        for (int i = 0; i < 10; ++i) {
+            StaticImageRegion r; r.id = i + 1; r.name = QString("Часть %1").arg(i + 1); r.rect = QRect(i * 8, 0, 8, 8);
+            r.masks.append({r.rect, QColor(i * 20, 120, 80), QByteArray(64, 7), true}); document.regions.append(r);
+        }
+        document.originalCells = document.cells(); QString error; QVERIFY(document.validate(&error));
+        document.packingMode = StaticImageDocument::Compact;
+        QCOMPARE(document.packing().groups.size(), 2); QVERIFY(document.hardwareErrors().isEmpty());
+        document.regions[8].excluded = true; document.regions[9].excluded = true;
+        QCOMPARE(document.initCount(), 8); QCOMPARE(document.packing().groups.size(), 1);
+        OptimizedStaticImageObject optimized; optimized.document = document;
+        const auto groups = optimized.hardwareGroups(); QCOMPARE(groups.size(), 1); QCOMPARE(groups[0]->states.size(), 8);
+        for (int i = 0; i < 8; ++i) QCOMPARE(groups[0]->states[i].addr, i * 64);
+        auto *p = ProjectManager::instance(); QTemporaryDir temp;
+        QVERIFY(p->createNewProject("Packing", 100, 40, Qt::black)); QVERIFY(p->addObject("staticgroup") >= 0);
+        QVERIFY2(p->applyStaticImageDocument(0, document, &error), qPrintable(error));
+        const auto compact = FpgaProjectPacketBuilder::buildCurrentProject(&error); QCOMPARE(compact.document.memories.size(), 1);
+        QVERIFY(p->saveToFile(temp.filePath("packing.xml"))); QVERIFY2(p->loadFromFile(temp.filePath("packing.xml")), qPrintable(p->lastErrorMessage()));
+        QCOMPARE(FpgaUartTransport::sceneBytes(FpgaProjectPacketBuilder::buildCurrentProject(&error)), FpgaUartTransport::sceneBytes(compact));
+        document.packingMode = StaticImageDocument::PerRegion;
+        QVERIFY(p->applyStaticImageDocument(0, document, &error)); const auto separate = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+        QCOMPARE(separate.document.memories.size(), 8); FpgaSimulator a, b; a.loadBundle(compact); b.loadBundle(separate); QCOMPARE(a.renderFrame(), b.renderFrame());
+        StaticPackingDialog dialog(document); dialog.show(); QTest::qWait(10);
+        QCOMPARE(dialog.findChildren<QCheckBox *>().size(), 2);
+        QVERIFY(!dialog.findChild<QTableWidget *>());
+        QCOMPARE(dialog.findChildren<QLabel *>("StaticPackingTitle").size(), 2);
+        QVERIFY(dialog.height() < 380);
+        auto *perRegion = dialog.findChild<QCheckBox *>("StaticPackingChoice0"); QVERIFY(perRegion); perRegion->click();
+        QCOMPARE(dialog.selectedDocument().packing().groups.size(), 8);
+        dialog.findChild<QCheckBox *>("StaticPackingChoice1")->click(); QCOMPARE(dialog.selectedDocument().packing().groups.size(), 1);
+        QVERIFY(dialog.grab().save(QCoreApplication::applicationDirPath() + "/static-packing-dialog.png"));
+        auto settings = ApplicationSettings::create(); const auto old = settings.value("fpga/staticGroupPixels");
+        const auto restore = qScopeGuard([&] { if (old.isValid()) settings.setValue("fpga/staticGroupPixels", old); else settings.remove("fpga/staticGroupPixels"); });
+        settings.setValue("fpga/staticGroupPixels", 128); document.packingMode = StaticImageDocument::Compact;
+        QCOMPARE(document.packing().groups.size(), 4); QVERIFY(document.hardwareErrors().isEmpty());
+        document.packingCellLimit = 65536; document.packingInitLimit = 8;
+        QCOMPARE(document.packing().groups.size(), 1); QVERIFY(!document.hardwareErrors().isEmpty());
+    }
+
+
+    void staticPackingApplicationAndCapacityBoundary() {
+        StaticImageDocument boundary; boundary.size = QSize(257, 256); boundary.nextId = 3;
+        StaticImageRegion full; full.id = 1; full.name = "Full"; full.rect = QRect(0, 0, 256, 256);
+        full.masks.append({full.rect, Qt::white, QByteArray(65536, 7), true});
+        StaticImageRegion extra; extra.id = 2; extra.name = "Extra"; extra.rect = QRect(256, 0, 1, 256);
+        extra.masks.append({QRect(256, 0, 1, 1), Qt::white, QByteArray(1, 7), true});
+        boundary.regions = {full, extra}; boundary.originalCells = 65537; boundary.packingMode = StaticImageDocument::Compact;
+        QString error; QVERIFY(boundary.validate(&error)); QCOMPARE(boundary.packing().groups.size(), 2);
+        QVERIFY(boundary.hardwareErrors().isEmpty()); boundary.regions[1].excluded = true;
+        QCOMPARE(boundary.cells(), qint64(65536)); QCOMPARE(boundary.packing().groups.size(), 1);
+        auto *p = ProjectManager::instance(); QVERIFY(p->createNewProject("Apply dialog", 100, 100, Qt::black));
+        QVERIFY(p->addObject("staticgroup") >= 0);
+        StaticImageEditorPanel editor; editor.resize(1000, 700); editor.show(); editor.setSelectedObjects({0}); editor.beginEditing();
+        const auto source = p->getObjectAt(0); auto *apply = editor.findChild<QPushButton *>("StaticApplyEditing"); QVERIFY(apply);
+        bool cancelled = false;
+        QTimer::singleShot(0, &editor, [&] {
+            for (auto *widget : QApplication::topLevelWidgets()) if (widget->objectName() == "StaticPackingDialog") {
+                cancelled = true; static_cast<QDialog *>(widget)->reject();
+            }
+        });
+        apply->click(); QVERIFY(cancelled); QVERIFY(editor.editing()); QCOMPARE(p->getObjectAt(0), source);
+        bool accepted = false;
+        QTimer::singleShot(0, &editor, [&] {
+            for (auto *widget : QApplication::topLevelWidgets()) if (widget->objectName() == "StaticPackingDialog") {
+                accepted = true; widget->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();
+            }
+        });
+        apply->click(); QVERIFY(accepted); QVERIFY(!editor.editing()); QVERIFY(p->getObjectAt(0)->isStaticImageOptimized());
+        const auto optimized = qSharedPointerDynamicCast<OptimizedStaticImageObject>(p->getObjectAt(0));
+        QCOMPARE(optimized->document.packingMode, int(StaticImageDocument::Compact));
+        QCOMPARE(optimized->document.packingCellLimit, 65536); QCOMPARE(optimized->document.packingInitLimit, 8);
+        QVERIFY(p->undo()); QCOMPARE(p->getObjectAt(0)->getTypeName(), source->getTypeName()); QVERIFY(!p->getObjectAt(0)->isStaticImageOptimized());
+    }
+
+    void mergedStaticHardwarePriorityAndReoptimization() {
+        auto *p = ProjectManager::instance(); QString error; QTemporaryDir temp;
+        QVERIFY(p->createNewProject("Merge hardware", 64, 40, Qt::black));
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(p->addObject("staticgroup") >= 0); auto *group = static_cast<StaticGroupObject *>(p->getObjectAt(0).data());
+            QImage mask(16, 16, QImage::Format_ARGB32); mask.fill(i ? Qt::transparent : Qt::white);
+            if (i) mask.setPixelColor(2, 2, Qt::white);
+            group->states = {{4, 4, 16, 16, 0, i ? Qt::red : Qt::green, true}}; group->maskImages = {mask}; group->groupNumber = 1;
+        }
+        QVERIFY(p->mergeStaticGroups({0, 1}, &error) >= 0); const auto merged = p->getObjectAt(0);
+        const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        FpgaSimulator simulator; simulator.loadBundle(bundle); QImage editor(64, 40, QImage::Format_ARGB32); editor.fill(Qt::black);
+        { QPainter painter(&editor); merged->draw(painter); } QCOMPARE(editor, simulator.renderFrame());
+        QCOMPARE(editor.pixelColor(4, 4), QColor(Qt::black)); QCOMPARE(editor.pixelColor(6, 6), QColor(Qt::red));
+        auto document = StaticImageDocument::fromObject(*merged); document.packingMode = StaticImageDocument::Compact;
+        QVERIFY(p->applyStaticImageDocument(0, document, &error)); QVERIFY(p->addObject("staticgroup") >= 0);
+        QVERIFY2(p->mergeStaticGroups({0, 1}, &error) >= 0, qPrintable(error));
+        QVERIFY(StaticImageDocument::supports(p->getObjectAt(0).data()));
+        QVERIFY(p->undo()); QCOMPARE(p->getObjectCount(), 2); QVERIFY(p->redo()); QCOMPARE(p->getObjectCount(), 1);
+    }
+
     void pipelineTypesMatchProvidedVerilog() {
         QFile file(QFileInfo(QString::fromUtf8(PROTOCOL_VECTOR_FILE)).absolutePath() + "/pipeline-types.json");
         QVERIFY(file.open(QIODevice::ReadOnly));
-        const auto types = QJsonDocument::fromJson(file.readAll()).object(); QCOMPARE(types.size(), 11);
+        const auto types = QJsonDocument::fromJson(file.readAll()).object(); QCOMPARE(types.size(), 12);
         FpgaPipelineConfig config; config.stages = {{10, 1, 0}}; QVERIFY(config.isValid());
         const auto text = config.systemVerilog();
         for (auto it = types.begin(); it != types.end(); ++it) {
@@ -4238,7 +4418,7 @@ private slots:
         QVERIFY2(bundle.document.isValid(), qPrintable(error)); QVERIFY(bundle.document.memories.isEmpty());
         QCOMPARE(bundle.packets.size(), 6); QCOMPARE(bundle.document.objects.size(), 4);
         QCOMPARE(bundle.document.objects[0].iparams, FpgaScalePlaceholder::parameters(true));
-        const QList<int> starts = {0, 3, 4, 5}, types = {6, 8, 9, 10}, counts = {3, 1, 1, 1};
+        const QList<int> starts = {0, 3, 4, 5}, types = {6, 8, 9, 11}, counts = {3, 1, 1, 1};
         const auto config = FpgaPipelineConfig::fromScene(bundle.document, &error);
         QVERIFY2(config.isValid(), qPrintable(error)); QCOMPARE(config.parameterCount(), 6); QCOMPARE(config.stages.size(), 4);
         for (int i = 0; i < 4; ++i) {
@@ -4624,6 +4804,8 @@ private slots:
             if(dialog->objectName()=="UartStreamingDialog") {
                 configured=true;
                 auto *refresh=dialog->findChild<QPushButton *>("SecondaryButton");
+                // Shortcut delivery requires the offscreen window to finish activation.
+                dialog->activateWindow(); QTest::qWait(5);
                 QSignalSpy clicked(refresh,&QPushButton::clicked);
                 QTest::keySequence(dialog,QKeySequence("Alt+R"));
                 QTest::qWait(150);
@@ -4634,7 +4816,7 @@ private slots:
             } else if(auto *box=qobject_cast<QMessageBox *>(dialog)) { warning=true; box->accept(); }
         });
         respond.start(5); panel.startStreaming(); respond.stop();
-        QVERIFY(configured && warning && refreshed); QVERIFY(!p->fpgaConfiguration().isValid());
+        QVERIFY2(configured && warning && refreshed, qPrintable(QString("configured=%1 warning=%2 refreshed=%3").arg(configured).arg(warning).arg(refreshed))); QVERIFY(!p->fpgaConfiguration().isValid());
         QVERIFY(!transport->isRunning()); QVERIFY(failed.isEmpty()); QVERIFY(launch.isEmpty());
         const auto cancelled=temp.filePath("cancelled.sv");
         QTimer::singleShot(0,&panel,[&] {

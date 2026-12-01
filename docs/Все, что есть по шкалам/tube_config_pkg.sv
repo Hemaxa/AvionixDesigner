@@ -11,7 +11,8 @@ package tube_config_pkg;
         TYPE_SYMBOLs = 7,
         TYPE_PITCH_SCALE = 8,
         TYPE_ROLL_SCALE = 9,
-        TYPE_COMPASS_SCALE = 10
+        TYPE_ENGINE_SCALE = 10,
+        TYPE_COMPASS_SCALE = 11
     } stage_type_t;
 
     localparam int N_STAGES = 4;//56;

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(AvionixDesigner VERSION 1.0.15 LANGUAGES CXX)
+project(AvionixDesigner VERSION 1.0.16 LANGUAGES CXX)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Xml Svg SerialPort)
 
@@ -111,6 +111,9 @@ qt_add_executable(AvionixDesigner
     src/objects/BankScaleObject.cpp
     src/objects/CompassScaleObject.h
     src/objects/CompassScaleObject.cpp
+    src/objects/EngineScaleObject.h
+    src/objects/EngineScaleObject.cpp
+    src/fpga/model/EngineScaleFormat.h
     src/objects/ScaleGlyphs.h
     src/objects/RotationObject.h
     src/objects/RotationObject.cpp
@@ -179,6 +182,8 @@ qt_add_executable(AvionixDesigner
     src/windows/NewProjectDialog.cpp
     src/windows/SettingsWindow.h
     src/windows/SettingsWindow.cpp
+    src/windows/StaticPackingDialog.h
+    src/windows/StaticPackingDialog.cpp
     src/windows/FontExportDialog.h
     src/windows/FontExportDialog.cpp
 

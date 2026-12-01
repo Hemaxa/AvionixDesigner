@@ -35,6 +35,9 @@
         <file>icons/library/pitchscale.svg</file>
         <file>icons/library/rollscale.svg</file>
         <file>icons/library/compassscale.svg</file>
+        <file>icons/library/enginescale.svg</file>
+        <file>icons/static-editor/packing-compact.svg</file>
+        <file>icons/static-editor/packing-regions.svg</file>
         <file>icons/library/aviahorizon.svg</file>
         <file>icons/library/three-d-view.svg</file>
         <file>icons/objects/aircraft-position-dot.svg</file>

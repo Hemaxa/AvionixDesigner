@@ -7,6 +7,8 @@
 #include "OptimizedStaticImageObject.h"
 #include "ProjectManager.h"
 #include "StaticGroupObject.h"
+#include "windows/StaticPackingDialog.h"
+#include "fpga/compiler/FpgaResourceLimits.h"
 #include "StaticImageCanvas.h"
 #include <QAbstractItemModel>
 #include <QApplication>
@@ -33,6 +35,7 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStyledItemDelegate>
+#include <QStyleOptionSlider>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -40,6 +43,40 @@
 
 namespace
 {
+// StaticBrushSlider — прозрачный ползунок с нативным управлением и общим рисунком на всех платформах.
+class StaticBrushSlider final : public QSlider
+{
+  public:
+    explicit StaticBrushSlider(QWidget *parent) : QSlider(Qt::Horizontal, parent) {}
+
+  protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QStyleOptionSlider option;
+        initStyleOption(&option);
+        const auto *appearance = AppearanceManager::instance();
+        const qreal diameter = appearance->number("static.brushHandle");
+        const qreal thickness = appearance->number("static.brushTrack");
+        const QRect handle = style()->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderHandle, this);
+        const QPointF center(handle.center().x() + 0.5, height() / 2.0);
+        const QRectF track(diameter / 2, (height() - thickness) / 2, qMax(0.0, width() - diameter), thickness);
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(appearance->color("borderStrong"));
+        painter.drawRoundedRect(track, thickness / 2, thickness / 2);
+        if (isEnabled()) {
+            QRectF filled = track;
+            if (option.upsideDown) filled.setLeft(center.x());
+            else filled.setRight(center.x());
+            painter.setBrush(appearance->color("accent"));
+            painter.drawRoundedRect(filled, thickness / 2, thickness / 2);
+        }
+        painter.setBrush(appearance->color(isEnabled() ? "accent" : "borderStrong"));
+        painter.drawEllipse(QRectF(center.x() - diameter / 2, center.y() - diameter / 2, diameter, diameter));
+    }
+};
+
 // The stamp reads metadata and shared-storage identities, never the mask pixels during a move.
 QByteArray sourceKey(const BaseObject &object)
 {
@@ -51,6 +88,7 @@ QByteArray sourceKey(const BaseObject &object)
     {
         const auto &document = optimized->document;
         stream << document.size << document.originalCells << document.nextId
+               << document.packingMode << document.packingInitLimit << document.packingCellLimit
                << quint64(reinterpret_cast<quintptr>(document.regions.constData()));
     }
     else if (const auto *group = dynamic_cast<const StaticGroupObject *>(&object))
@@ -245,16 +283,17 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     m_partName->hide();
     header->addWidget(m_partName);
     auto *toolbar = new QHBoxLayout;
-    toolbar->setSpacing(8);
+    toolbar->setSpacing(6);
     layout->addLayout(toolbar);
     auto group = [&](const QString &title)
     {
         auto *frame = new QFrame(this);
         frame->setObjectName("StaticToolGroup");
         frame->setAccessibleName(title);
+        frame->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         auto *bar = new QHBoxLayout(frame);
-        bar->setContentsMargins(8, 8, 8, 8);
-        bar->setSpacing(6);
+        bar->setContentsMargins(6, 6, 6, 6);
+        bar->setSpacing(4);
         toolbar->addWidget(frame);
         return bar;
     };
@@ -291,8 +330,8 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     m_brushControls->setObjectName("StaticEraserControls");
     auto *brushLayout = new QHBoxLayout(m_brushControls);
     brushLayout->setContentsMargins(0, 0, 0, 0);
-    brushLayout->setSpacing(6);
-    m_brushSlider = new QSlider(Qt::Horizontal, m_brushControls);
+    brushLayout->setSpacing(8);
+    m_brushSlider = new StaticBrushSlider(m_brushControls);
     m_brushSlider->setObjectName("StaticEraserSlider");
     m_brushSlider->setRange(1, 1);
     m_brushSlider->setAccessibleName(tr("Размер ластика"));
@@ -307,6 +346,7 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     m_partTool->hide();
     m_eraser->hide();
     m_brushControls->hide();
+    toolbar->addStretch();
     auto *viewBar = group(tr("Просмотр"));
     m_hand = tool(viewBar, this, "StaticPan", ":/icons/icons/static-editor/hand.svg",
                   tr("Панорама · также Пробел + перетаскивание, правая или средняя кнопка"));
@@ -320,7 +360,6 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     m_before->setCheckable(true);
     m_after->setCheckable(true);
     m_after->setChecked(true);
-    toolbar->addStretch();
     m_pages = new QStackedWidget(this);
     layout->addWidget(m_pages, 1);
     m_overview = new QWidget(m_pages);
@@ -341,7 +380,7 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     overview->addWidget(sideScroll);
     auto *side = new QWidget;
     auto *sideLayout = new QVBoxLayout(side);
-    sideLayout->setContentsMargins(0, 0, 0, 0);
+    sideLayout->setContentsMargins(0, 0, 16, 0);
     sideLayout->setSpacing(8);
     sideScroll->setWidget(side);
     auto *cutCard = new QFrame;
@@ -384,7 +423,7 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     auto *statsGrid = new QGridLayout(m_stats);
     statsGrid->setContentsMargins(12, 12, 12, 12);
     statsGrid->setHorizontalSpacing(12);
-    statsGrid->setVerticalSpacing(8);
+    statsGrid->setVerticalSpacing(6);
     statsGrid->setColumnStretch(0, 1);
     int row = 0;
     auto section = [&](const QString &title)
@@ -419,8 +458,11 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     stat("saved", tr("Экономия, ячеек"));
     stat("percent", tr("Экономия, %"));
     section(tr("Экспорт в ПЛИС"));
-    stat("groups", tr("STATICGROUP"));
+    stat("groups", tr("Статических изображений"));
     stat("init", tr("Блоков init"));
+    stat("compact", tr("При компактной упаковке"));
+    stat("bank-init", tr("Максимум init в банке"));
+    stat("bank-cells", tr("Максимум ячеек в банке"));
     stat("bits", tr("Маски, бит"), tr("Одна ячейка маски занимает 3 бита."));
     stat("uart", tr("UART масок, байт"),
          tr("В протоколе значение каждой ячейки передаётся отдельным байтом."));
@@ -436,7 +478,7 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     auto *maskPanel = new QWidget(body);
     maskPanel->setObjectName("StaticMaskSidePanel");
     auto *maskSide = new QVBoxLayout(maskPanel);
-    maskSide->setContentsMargins(0, 0, 0, 0);
+    maskSide->setContentsMargins(0, 0, 16, 0);
     maskSide->setSpacing(8);
     auto *maskHeader = new QHBoxLayout;
     maskSide->addLayout(maskHeader);
@@ -485,14 +527,20 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     maskSide->addWidget(m_maskInfo);
     body->setStretchFactor(0, 1);
     body->setStretchFactor(1, 0);
-    body->setSizes({650, 300});
+    body->setSizes({850, 380});
 
     m_hint = new QLabel(this);
     m_hint->setObjectName("StaticEditorHint");
     m_hint->setWordWrap(true);
     m_hint->hide();
-    auto *footer = new QHBoxLayout;
-    layout->addLayout(footer);
+    m_footer = new QWidget(this);
+    m_footer->setObjectName("StaticEditorFooter");
+    auto footerPolicy = m_footer->sizePolicy();
+    footerPolicy.setRetainSizeWhenHidden(true);
+    m_footer->setSizePolicy(footerPolicy);
+    auto *footer = new QHBoxLayout(m_footer);
+    footer->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(m_footer);
     footer->addWidget(m_hint, 1);
     footer->addStretch();
     m_begin = new QPushButton(tr("Начать редактировать"), this);
@@ -515,7 +563,14 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
             });
     connect(m_begin, &QPushButton::clicked, this, &StaticImageEditorPanel::beginEditing);
     connect(m_cancel, &QPushButton::clicked, this, &StaticImageEditorPanel::cancelEditing);
-    connect(m_apply, &QPushButton::clicked, this, [this] { applyEditing(); });
+    connect(m_apply, &QPushButton::clicked, this, [this] {
+        if (!editing()) return;
+        StaticPackingDialog dialog(m_session->document, this);
+        if (dialog.exec() != QDialog::Accepted) return;
+        const auto previous = m_session->document;
+        m_session->document = dialog.selectedDocument();
+        if (!applyEditing() && m_session) { m_session->document = previous; refresh(); }
+    });
     connect(back, &QToolButton::clicked, this, &StaticImageEditorPanel::showOverview);
     connect(fit, &QToolButton::clicked, this, [this] { (m_inDetail ? m_partCanvas : m_canvas)->fit(); });
     for (const auto &entry : {qMakePair(m_selectTool, 0), qMakePair(m_mergeTool, 1), qMakePair(m_partTool, 1),
@@ -988,8 +1043,8 @@ void StaticImageEditorPanel::refresh(bool rebuildList)
     updateCutControls();
     m_begin->setVisible(!editing());
     m_begin->setEnabled(m_session && !m_session->source->isSelectionLocked());
-    m_apply->setVisible(editing() && !m_inDetail);
-    m_cancel->setVisible(editing() && !m_inDetail);
+    m_apply->setVisible(editing());
+    m_cancel->setVisible(editing());
     m_undo->setEnabled(editing() && !m_session->undo.isEmpty());
     m_redo->setEnabled(editing() && !m_session->redo.isEmpty());
     m_name->setText(m_session
@@ -1012,7 +1067,7 @@ void StaticImageEditorPanel::refresh(bool rebuildList)
     m_stats->show();
     m_statsEmpty->hide();
     updateStatistics();
-    m_apply->setEnabled(editing() && !m_showBefore && document->hardwareErrors().isEmpty());
+    m_apply->setEnabled(editing() && !m_showBefore);
     updateHint();
     if (m_part >= 0 && m_part < document->regions.size())
     {
@@ -1074,6 +1129,16 @@ StaticImageEditorPanel::statisticsFor(const StaticImageDocument &document)
         result.init += region.masks.size();
         result.cells += region.cells();
     }
+    const auto plan = document.packing();
+    result.groups = plan.groups.size();
+    for (const auto &bank : plan.groups) {
+        int init = 0; qint64 cells = 0;
+        for (int i : bank) { init += document.regions[i].masks.size(); cells += document.regions[i].cells(); }
+        result.bankInit = qMax(result.bankInit, init); result.bankCells = qMax(result.bankCells, cells);
+    }
+    auto compact = document; compact.packingMode = StaticImageDocument::Compact;
+    compact.packingInitLimit = 0; compact.packingCellLimit = 0;
+    result.compactGroups = compact.packing().groups.size();
     return result;
 }
 
@@ -1103,6 +1168,9 @@ void StaticImageEditorPanel::updateStatistics()
     }
     m_statValues["groups"]->setText(number(statistics.groups));
     m_statValues["init"]->setText(number(statistics.init));
+    m_statValues["compact"]->setText(number(statistics.compactGroups));
+    m_statValues["bank-init"]->setText(tr("%1 / %2").arg(number(statistics.bankInit)).arg(FpgaResourceLimits::staticParameters()));
+    m_statValues["bank-cells"]->setText(tr("%1 / %2").arg(number(statistics.bankCells)).arg(number(FpgaResourceLimits::staticPixels())));
     m_statValues["bits"]->setText(number(statistics.cells * 3));
     m_statValues["uart"]->setText(number(statistics.cells));
 }
@@ -1111,9 +1179,7 @@ void StaticImageEditorPanel::animatePage(bool detail)
 {
     m_transition->stop();
     m_inDetail = detail;
-    m_apply->setVisible(editing() && !detail);
-    m_cancel->setVisible(editing() && !detail);
-    m_begin->setVisible(!editing() && !detail);
+    m_footer->setVisible(!detail);
     updateHint();
     if (detail)
     {

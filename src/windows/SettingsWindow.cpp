@@ -90,7 +90,7 @@ void SettingsWindow::createWidgets()
     generalLayout->addRow(QStringLiteral("Шаг Shift + стрелки:"), m_fastMoveStepSpin);
     settingsLayout->addWidget(generalGroup);
 
-    auto *fpgaGroup = new QGroupBox(QStringLiteral("ПЛИС — STATICGROUP"), this);
+    auto *fpgaGroup = new QGroupBox(QStringLiteral("ПЛИС — статические изображения"), this);
     auto *fpgaLayout = settingsForm(fpgaGroup);
     m_staticGroupPixelsSpin = new ExpressionSpinBox(this);
     m_staticGroupPixelsSpin->setObjectName("StaticGroupPixelsSpin");
@@ -205,7 +205,7 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Удалить объект (Backspace):", new QLabel(QKeySequence(Qt::Key_Backspace).toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Сгруппировать:", new QLabel(QKeySequence("Ctrl+G").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Разгруппировать:", new QLabel(QKeySequence("Ctrl+Shift+G").toString(QKeySequence::NativeText), this));
-    hotkeysLayout->addRow("Объединить в staticgroup:", new QLabel(QKeySequence("Ctrl+Alt+G").toString(QKeySequence::NativeText), this));
+    hotkeysLayout->addRow("Объединить в статическое изображение:", new QLabel(QKeySequence("Ctrl+Alt+G").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Изменить прозрачность:", new QLabel(QKeySequence("Ctrl+Alt+T").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Сохранять пропорции (вкл/выкл):", new QLabel(QKeySequence("Ctrl+Shift+P").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Поворот с шагом 15° (вкл/выкл):", new QLabel(QKeySequence("Ctrl+Shift+R").toString(QKeySequence::NativeText), this));
@@ -263,10 +263,9 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Переименовать объект или группу:", new QLabel(QKeySequence("F2").toString(QKeySequence::NativeText), this));
 
     hotkeysLayout->addRow(new QLabel("<br><b>Добавление объектов:</b>", this));
-    int objectShortcut = 1;
     for (const auto &descriptor : FpgaSchemaRegistry::instance()->editorObjectCatalog())
         if (descriptor.creatableInMenu)
-            hotkeysLayout->addRow(descriptor.title, new QLabel(QKeySequence(QStringLiteral("Alt+%1").arg(objectShortcut++)).toString(QKeySequence::NativeText), this));
+            hotkeysLayout->addRow(descriptor.title, new QLabel(QKeySequence(FpgaSchemaRegistry::instance()->creationShortcut(descriptor.typeName)).toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Добавить статическое изображение:", new QLabel(QKeySequence("Ctrl+I").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Добавить вращающееся изображение:", new QLabel(QKeySequence("Ctrl+Shift+I").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Проверить память ПЛИС:", new QLabel(QKeySequence("Ctrl+Alt+M").toString(QKeySequence::NativeText), this));

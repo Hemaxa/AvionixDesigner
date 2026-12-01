@@ -42,8 +42,9 @@ QString typeLabelForObject(const BaseObject *object) {
 
   const QString typeName = object->getTypeName();
   static const QMap<QString, QString> labels = {
-      {QStringLiteral("StaticGroup"), QStringLiteral("staticgroup")},
-      {QStringLiteral("OptimizedStaticImage"), QStringLiteral("staticgroup")},
+      {QStringLiteral("staticgroup"), QStringLiteral("Статическое изображение")},
+      {QStringLiteral("StaticGroup"), QStringLiteral("Статическое изображение")},
+      {QStringLiteral("OptimizedStaticImage"), QStringLiteral("Статическое изображение")},
       {QStringLiteral("RotationObject"), QStringLiteral("rotationobject")},
       {QStringLiteral("DashedLine"), QStringLiteral("dashline")},
       {QStringLiteral("SpeedScale"), QStringLiteral("SpeedScale")},

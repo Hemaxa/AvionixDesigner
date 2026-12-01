@@ -127,12 +127,14 @@ FpgaCompiledDocument FpgaCompiledDocument::fromDomDocument(const QDomDocument &d
         }
 
         if (object.iparams.isEmpty()) {
-            compiled.warnings.append(QStringLiteral("Object <%1> has no <init> parameters and was kept without parameter packets.")
-                .arg(object.type));
+            compiled.warnings.append(object.type == "staticgroup"
+                ? QStringLiteral("У статического изображения нет параметров инициализации; пакеты параметров не сформированы.")
+                : QStringLiteral("Object <%1> has no <init> parameters and was kept without parameter packets.").arg(object.type));
         }
         if ((object.type == "staticgroup" || object.type == "rotationobject") && object.data.isEmpty()) {
-            compiled.warnings.append(QStringLiteral("Object <%1> has memory kind but empty <data> section.")
-                .arg(object.type));
+            compiled.warnings.append(object.type == "staticgroup"
+                ? QStringLiteral("У статического изображения пустой раздел данных маски.")
+                : QStringLiteral("Object <%1> has memory kind but empty <data> section.").arg(object.type));
         }
 
         if (object.type == QStringLiteral("text")) {

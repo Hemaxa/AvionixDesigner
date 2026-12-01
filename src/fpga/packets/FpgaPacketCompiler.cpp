@@ -148,7 +148,7 @@ FpgaPacketBundle FpgaPacketCompiler::compile(const FpgaHardwareScene &document, 
         if (object.type == QStringLiteral("layer3d"))
             continue;
         if (object.type == "staticgroup" && object.iparams.size() > FpgaResourceLimits::staticParameters())
-            return fail(QStringLiteral("Статическая группа содержит более %1 init.").arg(FpgaResourceLimits::staticParameters()));
+            return fail(QStringLiteral("Статическое изображение содержит более %1 init.").arg(FpgaResourceLimits::staticParameters()));
         if (object.startParamIndex < 0 || object.startParamIndex + object.iparams.size() > 65536)
             return fail(QStringLiteral("Индекс параметра не помещается в 16 бит."));
 

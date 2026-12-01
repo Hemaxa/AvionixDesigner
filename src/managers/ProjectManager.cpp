@@ -29,6 +29,7 @@
 #include "PitchScaleObject.h"
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
+#include "EngineScaleObject.h"
 #include "RotationObject.h"
 #include "StaticGroupObject.h"
 #include "OptimizedStaticImageObject.h"
@@ -274,6 +275,7 @@ void ProjectManager::registerStandardTypes()
     om->registerType("pitch_scale", []() { return new PitchScaleObject(); });
     om->registerType("bank_scale", []() { return new BankScaleObject(); });
     om->registerType("compass_scale", []() { return new CompassScaleObject(); });
+    om->registerType("engine_scale", []() { return new EngineScaleObject(); });
     om->registerType("rotationobject", []() { return new RotationObject(); });
     om->registerType("staticgroup", []() { return new StaticGroupObject(); });
     om->registerType("aviahorizont", []() { return new AviaHorizonObject(); });
@@ -352,6 +354,11 @@ int ProjectManager::addObject(const QString &typeName)
         bank->centerX = qMin(4095.0, m_document.canvasWidth() / 2.0);
         bank->centerY = qMin(4095.0, m_document.canvasHeight() / 2.0);
     }
+    else if (auto engine = dynamic_cast<EngineScaleObject*>(rawObject)) {
+        const QSizeF size = engine->getBoundingRect().size();
+        engine->x = qMin(4095.0, qMax(0.0, m_document.canvasWidth() / 2.0 - size.width() / 2));
+        engine->y = qMin(4095.0, qMax(0.0, m_document.canvasHeight() / 2.0 - size.height() / 2));
+    }
     else if (auto compass = dynamic_cast<CompassScaleObject*>(rawObject)) {
         compass->positionY = qMin(4095.0, m_document.canvasHeight() / 2.0);
     }
@@ -426,11 +433,12 @@ int ProjectManager::addObject(const QString &typeName)
         }
     }
 
+    const QString displayName = rawObject->getDisplayName();
     recordHistory();
     insertObjectAtFront(rawObject, typeName);
 
     emit projectChanged();
-    emit logMessage(tr("Добавлен объект: %1").arg(typeName));
+    emit logMessage(tr("Добавлен объект: %1").arg(displayName));
     return 0;
 }
 
@@ -616,23 +624,24 @@ int ProjectManager::mergeStaticGroups(const QList<int> &indexes, QString *errorM
     }
     std::sort(selected.begin(), selected.end());
     if (selected.size() < 2)
-        return fail(tr("Выберите минимум два статических изображения или статические группы."));
+        return fail(tr("Выберите минимум два статических изображения."));
 
     auto merged = QSharedPointer<StaticGroupObject>::create();
     merged->setEditorLayerId(m_objects[selected.first()]->editorLayerId());
     const bool exportEnabled = m_objects[selected.first()]->isExportEnabled();
     int nextAddress = 0;
     bool resizeLocked = false;
-    // Внутри группы последний init расположен на переднем плане, как при экспорте.
-    for (auto it = selected.crbegin(); it != selected.crend(); ++it) {
+    // Первый init имеет приоритет на ПЛИС. Сверху идут передние объекты сцены.
+    for (auto it = selected.cbegin(); it != selected.cend(); ++it) {
         const auto source = m_objects[*it];
+        if (source->isStaticImageEditing()) return fail(tr("Завершите или отмените редактирование статического изображения перед объединением."));
         for (const auto &object : m_objects) {
             const auto *copy = dynamic_cast<SymmetryCopyObject *>(object.data());
             if (copy && copy->source() == source)
                 return fail(tr("Сначала сделайте зависимые симметричные копии независимыми."));
         }
         if (source->editorLayerId() != merged->editorLayerId())
-            return fail(tr("Для объединения в staticgroup переместите объекты на один слой."));
+            return fail(tr("Для объединения в статическое изображение переместите объекты на один слой."));
         if (source->isSelectionLocked())
             return fail(tr("Заблокированные объекты нельзя объединять."));
         if (source->isExportEnabled() != exportEnabled)
@@ -644,7 +653,7 @@ int ProjectManager::mergeStaticGroups(const QList<int> &indexes, QString *errorM
         QList<QImage> masks;
         if (const auto *image = dynamic_cast<const ImageObject *>(source.data())) {
             if (image->isRotationObject())
-                return fail(tr("Объединять можно только статические изображения и staticgroup. Вращающиеся объекты и текст не поддерживаются."));
+                return fail(tr("Объединять можно только статические изображения. Вращающиеся объекты и текст не поддерживаются."));
             const auto components = image->maskComponents();
             if (components.isEmpty()) {
                 states.append({qRound(image->x), qRound(image->y), qMax(1,qRound(image->width)), qMax(1,qRound(image->height)), 0, image->effectiveMaskColor(), true});
@@ -656,24 +665,27 @@ int ProjectManager::mergeStaticGroups(const QList<int> &indexes, QString *errorM
                     masks.append(component.mask);
                 }
             }
+        } else if (const auto *optimized = dynamic_cast<const OptimizedStaticImageObject *>(source.data())) {
+            for (int region : optimized->document.exportedRegions()) for (const auto &mask : optimized->document.regions[region].masks) {
+                states.append({qRound(optimized->x) + mask.rect.x(), qRound(optimized->y) + mask.rect.y(),
+                    mask.rect.width(), mask.rect.height(), 0, mask.color, mask.enabled});
+                masks.append(mask.image());
+            }
         } else if (const auto *group = dynamic_cast<const StaticGroupObject *>(source.data()); group && !dynamic_cast<const TextObject *>(group)) {
             states = group->states;
             masks = group->maskImages;
         } else {
-            return fail(tr("Объединять можно только статические изображения и staticgroup. Вращающиеся объекты и текст не поддерживаются."));
+            return fail(tr("Объединять можно только статические изображения. Вращающиеся объекты и текст не поддерживаются."));
         }
         if (states.isEmpty() || masks.size() != states.size())
             return fail(tr("В статическом объекте отсутствуют растровые маски."));
-        if (merged->states.size() + states.size() > FpgaResourceLimits::staticParameters())
-            return fail(tr("Объединённой группе требуется %1 init; максимум — %2. Учитываются все цветовые слои изображений.")
-                .arg(merged->states.size() + states.size()).arg(FpgaResourceLimits::staticParameters()));
         for (int i = 0; i < states.size(); ++i) {
             auto state = states[i];
             const qint64 area = qint64(state.w) * state.h;
             if (state.w <= 0 || state.h <= 0 || state.w > 4095 || state.h > 4095 || masks[i].isNull())
                 return fail(tr("Некорректные габариты или маска статического объекта."));
-            if (qint64(nextAddress) + area > FpgaResourceLimits::staticPixels())
-                return fail(tr("Растрам объединённой группы требуется более %1 ячеек. Уменьшите изображения или объедините меньше объектов.").arg(FpgaResourceLimits::staticPixels()));
+            if (qint64(nextAddress) + area > 64 * 1024 * 1024)
+                return fail(tr("Объединённое изображение превышает бюджет редактора в 64 млн ячеек."));
             state.addr = nextAddress;
             nextAddress += int(area);
             merged->states.append(state);
@@ -690,14 +702,16 @@ int ProjectManager::mergeStaticGroups(const QList<int> &indexes, QString *errorM
         }
     }
     merged->groupNumber = merged->states.size();
-    merged->setCustomName(tr("Статическая группа"));
+    merged->setCustomName(tr("Статическое изображение"));
     merged->setExportEnabled(exportEnabled);
     merged->setViewVisible(m_objects[selected.first()]->isViewVisible());
     merged->setResizeLocked(resizeLocked);
     merged->setImportedHardwareObject(resizeLocked);
-    const auto report = FpgaResourceLimits::inspect(*merged);
-    if (!report.errors.isEmpty())
-        return fail(report.errors.join('\n'));
+    QString documentError;
+    StaticImageDocument::fromObject(*merged, &documentError);
+    if (!documentError.isEmpty()) return fail(documentError);
+    // Это исходник для дальнейшего упрощения. Ограничения одного банка не мешают
+    // объединению: аппаратный экспорт проверит их после редактирования.
 
     recordHistory();
     assignObjectName(merged.data());
@@ -720,7 +734,7 @@ int ProjectManager::mergeStaticGroups(const QList<int> &indexes, QString *errorM
     }
     m_groups.erase(std::remove_if(m_groups.begin(),m_groups.end(),[](const ObjectGroup &group){ return group.members.size()<2; }),m_groups.end());
     emit projectChanged();
-    emit logMessage(tr("Объединено статических объектов: %1; init: %2/%4, память: %3/%5.")
+    emit logMessage(tr("Объединено статических изображений: %1; init: %2/%4, память: %3/%5.")
         .arg(selected.size()).arg(merged->states.size()).arg(nextAddress).arg(FpgaResourceLimits::staticParameters()).arg(FpgaResourceLimits::staticPixels()));
     return mergedIndex;
 }
@@ -1414,6 +1428,8 @@ bool ProjectManager::applyStaticImageDocument(int index, const StaticImageDocume
     auto optimized = QSharedPointer<OptimizedStaticImageObject>::create();
     const auto origin = StaticImageDocument::objectOrigin(*source);
     optimized->x = origin.x(); optimized->y = origin.y(); optimized->document = document;
+    if (!optimized->document.packingInitLimit) optimized->document.packingInitLimit = FpgaResourceLimits::staticParameters();
+    if (!optimized->document.packingCellLimit) optimized->document.packingCellLimit = FpgaResourceLimits::staticPixels();
     optimized->setCustomName(source->customName()); optimized->setEditorLayerId(source->editorLayerId());
     optimized->setViewVisible(source->isViewVisible()); optimized->setExportEnabled(source->isExportEnabled());
     optimized->setResizeLocked(true);

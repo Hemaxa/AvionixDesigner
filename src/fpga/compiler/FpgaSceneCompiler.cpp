@@ -185,8 +185,20 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
         object.type = source.type;
         object.leftAnchored = source.leftAnchored;
         object.iparams = source.iparams;
+        if (source.type == QStringLiteral("engine_scale")) {
+            if (source.iparams.size() != 1 || !source.data.isEmpty())
+                return fail(QStringLiteral("ENGINE_SCALE требует одно слово iparam и не использует растровую память."));
+            if (!scene.warnings.contains(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python.")))
+                scene.warnings.append(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python."));
+        }
         if (source.type == QStringLiteral("pitch_scale") && (source.iparams.size() != 1 || !source.data.isEmpty()))
             return fail(QStringLiteral("PITCH_SCALE требует одно слово iparam и не использует растровую память."));
+        if (source.type == QStringLiteral("engine_scale")) {
+            if (source.iparams.size() != 1 || !source.data.isEmpty())
+                return fail(QStringLiteral("ENGINE_SCALE требует одно слово iparam и не использует растровую память."));
+            if (!scene.warnings.contains(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python.")))
+                scene.warnings.append(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python."));
+        }
         if (source.type == QStringLiteral("pitch_scale") && !pitchScaleWarning) {
             scene.warnings.append(QStringLiteral("Шкала тангажа: рисунок редактора и симулятора приближённый; параметры UART соответствуют Python."));
             pitchScaleWarning = true;
@@ -218,7 +230,7 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
         }
         if (source.type == "staticgroup" || source.type == "rotationobject") {
             if (source.type == "staticgroup" && source.iparams.size() > FpgaResourceLimits::staticParameters())
-                return fail(QStringLiteral("Статическая группа содержит более %1 слов init. Разделите группу.").arg(FpgaResourceLimits::staticParameters()));
+                return fail(QStringLiteral("Статическое изображение содержит более %1 слов init. Разделите его на части.").arg(FpgaResourceLimits::staticParameters()));
             if (scene.memories.size() >= memoryBankCount)
                 return fail(QStringLiteral("Сцена требует более 256 банков памяти; идентификатор банка имеет 8 бит."));
             if (source.type == "staticgroup" && source.data.size() > memoryCapacity)

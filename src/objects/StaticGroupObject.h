@@ -62,4 +62,6 @@ private:
 
     // схема параметров (сохраняется при первом вызове parse)
     ParamSchema m_schema;
+    QByteArray m_previewKey;
+    QImage m_hardwarePreview;
 };

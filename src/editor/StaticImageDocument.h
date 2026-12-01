@@ -44,6 +44,13 @@ struct StaticImageRegion
     bool empty() const;
 };
 
+// Одна группа плана — индексы непересекающихся областей с общей памятью.
+struct StaticImagePacking
+{
+    QList<QList<int>> groups;
+    QStringList errors;
+};
+
 // StaticImageDocument — черновик окна и сохраняемая модель оптимизированного объекта.
 class StaticImageDocument
 {
@@ -52,12 +59,18 @@ class StaticImageDocument
     QList<StaticImageRegion> regions;
     qint64 originalCells = 0;
     int nextId = 2;
+    enum PackingMode { PerRegion = 0, Compact = 1 };
+    int packingMode = PerRegion;
+    // Снимок ограничений сохраняет распределение при открытии на другом компьютере.
+    // Возможность экспорта отдельно проверяется по текущим настройкам.
+    int packingInitLimit = 0, packingCellLimit = 0;
 
     static bool supports(const BaseObject *object);
     static QPointF objectOrigin(const BaseObject &object);
     static StaticImageDocument fromObject(const BaseObject &object, QString *error = nullptr);
     bool validate(QString *error = nullptr) const;
     QStringList hardwareErrors() const;
+    StaticImagePacking packing() const;
     int regionAt(const QPointF &point) const;
     QList<int> exportedRegions() const;
     qint64 cells() const;

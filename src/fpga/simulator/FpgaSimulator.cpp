@@ -6,6 +6,7 @@
 #include "PitchScaleObject.h"
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
+#include "EngineScaleObject.h"
 #include "fpga/packets/FpgaPacketFramer.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 #include "RectanglePainting.h"
@@ -446,6 +447,10 @@ QImage FpgaSimulator::renderFrame() const
             bank.parse(paramHex, document.schemas.value(QStringLiteral("bank_scale")));
             QPainter painter(&frame);
             bank.draw(painter);
+        } else if (object.type == QStringLiteral("engine_scale")) {
+            EngineScaleObject engine;
+            engine.parse(paramHex, document.schemas.value(QStringLiteral("engine_scale")));
+            QPainter painter(&frame); engine.draw(painter);
         } else if (object.type == QStringLiteral("compass_scale")) {
             CompassScaleObject compass;
             compass.parse(paramHex, document.schemas.value(QStringLiteral("compass_scale")));
