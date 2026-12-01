@@ -8,6 +8,7 @@
 #include "PitchScaleObject.h"
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
+#include "EngineScaleObject.h"
 #include "AviaHorizonObject.h"
 #include "ImageObject.h"
 #include "RotationObject.h"
@@ -276,6 +277,7 @@ QString objectType(BaseObject *object)
     if (dynamic_cast<PitchScaleObject *>(object)) return "pitch_scale";
     if (dynamic_cast<BankScaleObject *>(object)) return "bank_scale";
     if (dynamic_cast<CompassScaleObject *>(object)) return "compass_scale";
+    if (dynamic_cast<EngineScaleObject *>(object)) return "engine_scale";
     if (dynamic_cast<AviaHorizonObject *>(object)) return "aviahorizont";
     if (dynamic_cast<ThreeDViewObject *>(object)) return "layer3d";
     if (dynamic_cast<ImageObject *>(object)) return "image";
@@ -294,6 +296,7 @@ QSharedPointer<BaseObject> createObject(const QDomElement &n)
     if (type == "pitch_scale") return QSharedPointer<PitchScaleObject>::create();
     if (type == "bank_scale") return QSharedPointer<BankScaleObject>::create();
     if (type == "compass_scale") return QSharedPointer<CompassScaleObject>::create();
+    if (type == "engine_scale") return QSharedPointer<EngineScaleObject>::create();
     if (type == "aviahorizont") return QSharedPointer<AviaHorizonObject>::create();
     if (type == "layer3d") return QSharedPointer<ThreeDViewObject>::create();
     if (type == "text") return QSharedPointer<TextObject>::create();
@@ -345,6 +348,11 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
         a.value("x", v->x); a.value("y", v->y);
         int width = v->document.size.width(), height = v->document.size.height(), original = int(v->document.originalCells);
         a.value("width", width); a.value("height", height); a.value("original-cells", original); a.value("next-id", v->document.nextId);
+        if (!a.reading || a.node.hasAttribute("packing-mode")) {
+            a.value("packing-mode", v->document.packingMode);
+            a.value("packing-init-limit", v->document.packingInitLimit); a.value("packing-cell-limit", v->document.packingCellLimit);
+            if (!v->document.packing().errors.isEmpty()) a.fail(v->document.packing().errors.join('\n'));
+        }
         auto list = a.child("regions");
         auto regionFields = [&](Fields &r, StaticImageRegion &region) {
             r.value("id", region.id); r.text("name", region.name); r.value("excluded", region.excluded);
@@ -400,6 +408,14 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
         a.value("bank-angle", v->bankAngle); a.value("radius", v->radius);
         a.value("tick-color", v->tickColor); a.value("mark20-color", v->mark20Color); a.value("color-valid", v->colorValid);
         if (!v->hasValidParameters()) a.fail("Параметры шкалы крена выходят за диапазоны Python.");
+    } else if (auto *v = dynamic_cast<EngineScaleObject *>(&object)) {
+        a.value("enabled", v->enabled); a.value("x", v->x); a.value("y", v->y);
+        a.value("engine-count", v->engineCount); a.value("caption", v->caption);
+        for (int i = 0; i < 4; ++i) {
+            a.value(QStringLiteral("engine-%1-enabled").arg(i + 1).toLatin1().constData(), v->engineEnabled[i]);
+            a.value(QStringLiteral("engine-%1-value").arg(i + 1).toLatin1().constData(), v->values[i]);
+        }
+        if (!v->hasValidParameters()) a.fail("Некорректные параметры шкалы тяги.");
     } else if (auto *v = dynamic_cast<CompassScaleObject *>(&object)) {
         a.value("position-y", v->positionY); a.value("course-angle", v->courseAngle); a.value("color", v->color);
         if (!v->hasValidParameters()) a.fail("Параметры шкалы курса выходят за диапазоны iparam.");
@@ -587,10 +603,10 @@ bool restoreHardware(BaseObject &object, const QDomElement &element,
         for (auto n = element.firstChildElement("init"); !n.isNull(); n = n.nextSiblingElement("init")) {
             auto get = [&](const char *key) { const auto f = schema.value(key); return qint64(BitParser::extract(n.text(), f.offset, f.size)); };
             if (get("w") <= 0 || get("h") <= 0 || get("addr") + get("w") * get("h") > data.size()) {
-                error = "Маска STATICGROUP выходит за границы data."; return false;
+                error = "Маска статического изображения выходит за границы данных."; return false;
             }
         }
-        if (data.contains(QRegularExpression("[^0-7]"))) { error = "Повреждены уровни маски STATICGROUP."; return false; }
+        if (data.contains(QRegularExpression("[^0-7]"))) { error = "Повреждены уровни маски статического изображения."; return false; }
         group.parseExtraData(element);
         if (auto *image = dynamic_cast<ImageObject *>(&object)) {
             QRect bounds;
@@ -658,7 +674,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
         for (int i = state.objects.size() - 1; i >= 0; --i)
             if (state.objects[i]->isExportEnabled() && !dynamic_cast<ThreeDViewObject *>(state.objects[i].data())) {
                 const auto *optimized = dynamic_cast<OptimizedStaticImageObject *>(state.objects[i].data());
-                const int count = optimized ? optimized->document.exportedRegions().size() : 1;
+                const int count = optimized ? optimized->hardwareGroups().size() : 1;
                 QList<int> indexes; for (int j = 0; j < count; ++j) indexes.append(next++);
                 hardwareIndex.insert(state.objects[i].data(), indexes);
             }
@@ -800,6 +816,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
             }
             else for (int value : indexes) append(references.node, "ref").setAttribute("index", value);
             const auto groups = optimized->hardwareGroups();
+            const auto packing = optimized->document.packing();
             if (indexes.size() != (exported ? groups.size() : 0)) { root.fail("Число аппаратных ссылок оптимизированного изображения не совпадает с частями."); return false; }
             for (int i = 0; i < indexes.size(); ++i) {
                 const int reference = indexes[i];
@@ -818,8 +835,8 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                         words.append(word.toUpper());
                     }
                     QString data;
-                    const auto region = optimized->document.exportedRegions()[i];
-                    for (const auto &mask : optimized->document.regions[region].masks) for (char value : mask.data) data.append(QChar('0' + value));
+                    for (int region : packing.groups[i])
+                        for (const auto &mask : optimized->document.regions[region].masks) for (char value : mask.data) data.append(QChar('0' + value));
                     QStringList actualWords; for (const auto &word : actual.iparams) actualWords.append(word.toUpper());
                     if (words != actualWords || data != actual.data) { root.fail("Аппаратные данные части не совпадают с метаданными редактора."); return false; }
                 }
@@ -840,7 +857,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                 editing.value("restricted-atlas-editing", restricted);
             }
             const bool speedScale = type == "RibonScale" || type == "speed_scale";
-            const bool scaleParameters = (speedScale || type == "pitch_scale" || type == "bank_scale" || type == "compass_scale")
+            const bool scaleParameters = (speedScale || type == "pitch_scale" || type == "bank_scale" || type == "compass_scale" || type == "engine_scale")
                 && (!reading || !object.firstChildElement("parameters").isNull());
             if (reading && speedScale && !scaleParameters
                 && !hardware[reference].firstChildElement("init").nextSiblingElement("init").isNull()) {
@@ -972,9 +989,12 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                 state.fpgaConfiguration.stages.append(stage);
             }
             if (!state.fpgaConfiguration.isValid()) root.fail("Повреждена сохранённая конфигурация ПЛИС.");
+            // Старая конфигурация требует нового экспорта для текущего enum платы.
+            if (configuration.attribute("enum-version") != "2") state.fpgaConfiguration = {};
         }
     } else if (state.fpgaConfiguration.isValid()) {
         configuration = append(editor, "fpga-configuration");
+        configuration.setAttribute("enum-version", "2");
         for (auto stage : state.fpgaConfiguration.stages) {
             Fields fields(append(configuration, "stage"), false, error);
             fields.value("type", stage.type); fields.value("param-count", stage.parameterCount); fields.value("ramid", stage.ramId);

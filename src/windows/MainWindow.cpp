@@ -50,6 +50,8 @@ constexpr int kDefaultAircraftPositionDockWidth = 1030;
 constexpr int kDefaultAircraftPositionDockHeight = 460;
 constexpr int kDefaultLayersDockWidth = 480;
 constexpr int kDefaultLayersDockHeight = 350;
+constexpr int kDefaultStaticEditorDockWidth = 1240;
+constexpr int kDefaultStaticEditorDockHeight = 900;
 
 QString fontExportKey(const QString &family, int pixelSize) {
   return family + QLatin1Char('\n') + QString::number(pixelSize);
@@ -364,9 +366,9 @@ void MainWindow::createWidgets() {
   m_staticImageEditorDock->setAllowedAreas(Qt::AllDockWidgetAreas);
   addDockWidget(Qt::RightDockWidgetArea, m_staticImageEditorDock);
   m_staticImageEditorDock->setFloating(true);
-  m_staticImageEditorDock->resize(1120, 760);
   const QRect staticEditorScreen = screen() ? screen()->availableGeometry() : QRect(0, 0, 1920, 1080);
-  m_staticImageEditorDock->resize(qMin(1120, staticEditorScreen.width() - 32), qMin(760, staticEditorScreen.height() - 48));
+  m_staticImageEditorDock->resize(qMin(kDefaultStaticEditorDockWidth, staticEditorScreen.width() - 32),
+                                 qMin(kDefaultStaticEditorDockHeight, staticEditorScreen.height() - 48));
   m_staticImageEditorDock->move(clampedDockPosition(staticEditorScreen, m_staticImageEditorDock->size(), frameGeometry().topLeft() + QPoint(60, 60)));
   m_staticImageEditorDock->hide();
   applyDefaultFloatingDockSizes();
@@ -415,6 +417,21 @@ void MainWindow::setupDockSizes() {
       Qt::Horizontal);
 
   applyDefaultFloatingDockSizes();
+  // После переноса кнопок по фактической ширине учитываем высоту заголовков
+  // dock и viewport. Предварительная оценка по долям окна может обрезать строку.
+  if (layout()) layout()->activate();
+  {
+    int required = 96;
+    for (auto *dock : {m_viewportSettingsDock, m_objectLibraryDock, m_fpgaStreamingDock}) {
+      auto *scroll = dock->findChild<QScrollArea *>();
+      if (!dock->isVisible() || dock->isFloating() || !scroll || !scroll->widget()
+          || !scroll->widget()->layout()) continue;
+      required = qMax(required, scroll->widget()->layout()->heightForWidth(scroll->viewport()->width())
+          + dock->height() - scroll->viewport()->height());
+    }
+    resizeDocks({m_viewportSettingsDock}, {qMin(required, height() / 3)}, Qt::Vertical);
+    if (layout()) layout()->activate();
+  }
 }
 
 void MainWindow::applyDefaultFloatingDockSizes() {
@@ -581,15 +598,13 @@ void MainWindow::createMenus() {
             [this, typeName]() { createObjectOfType(typeName); });
   };
 
-  int shortcutIndex = 1;
   for (const auto &descriptor :
        FpgaSchemaRegistry::instance()->editorObjectCatalog()) {
     if (!descriptor.creatableInMenu)
       continue;
     addObjectAction(descriptor.title,
-                    QKeySequence(QString("Alt+%1").arg(shortcutIndex)),
+                    QKeySequence(FpgaSchemaRegistry::instance()->creationShortcut(descriptor.typeName)),
                     descriptor.typeName);
-    ++shortcutIndex;
   }
 
   for (bool rotating : {false, true}) {
@@ -600,7 +615,7 @@ void MainWindow::createMenus() {
   }
 
   objectsMenu->addSeparator();
-  auto *mergeStatic = createAction(tr("Объединить в staticgroup"), QKeySequence("Ctrl+Alt+G"), this, SLOT(mergeSelectedStaticGroups()));
+  auto *mergeStatic = createAction(tr("Объединить в статическое изображение"), QKeySequence("Ctrl+Alt+G"), this, SLOT(mergeSelectedStaticGroups()));
   mergeStatic->setObjectName("MergeStaticAction");
   mergeStatic->setIcon(QIcon(":/icons/icons/selection/merge-static.svg"));
   objectsMenu->addAction(mergeStatic);
@@ -836,6 +851,16 @@ void MainWindow::restoreLayoutSettings() {
     if (m_layersDock->isFloating() && m_layersDock->width() < kDefaultLayersDockWidth)
       m_layersDock->resize(kDefaultLayersDockWidth, m_layersDock->height());
     settings.setValue("layersPanelLayoutVersion", 2);
+  }
+  if (settings.value("staticEditorLayoutVersion", 0).toInt() < 1) {
+    if (m_staticImageEditorDock->isFloating()) {
+      const QRect available = screen() ? screen()->availableGeometry() : QRect(0, 0, 1920, 1080);
+      m_staticImageEditorDock->resize(
+          qMin(qMax(m_staticImageEditorDock->width(), kDefaultStaticEditorDockWidth), available.width() - 32),
+          qMin(qMax(m_staticImageEditorDock->height(), kDefaultStaticEditorDockHeight), available.height() - 48));
+      m_staticImageEditorDock->move(clampedDockPosition(available, m_staticImageEditorDock->size(), m_staticImageEditorDock->pos()));
+    }
+    settings.setValue("staticEditorLayoutVersion", 1);
   }
 }
 

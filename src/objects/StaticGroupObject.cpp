@@ -1,6 +1,8 @@
 // StaticGroupObject - класс группы статических растровых объектов с несколькими состояниями.
 
 #include "StaticGroupObject.h"
+#include "editor/StaticImageDocument.h"
+#include <QDataStream>
 #include "AppearanceManager.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 #include "BitParser.h"
@@ -129,28 +131,19 @@ void StaticGroupObject::parseExtraData(const QDomElement &element)
 void StaticGroupObject::draw(QPainter &painter)
 {
     if (states.isEmpty()) return;
-
-    painter.save();
-
-    // рисуем все включённые состояния
+    const auto origin = StaticImageDocument::objectOrigin(*this);
+    QByteArray key; QDataStream stream(&key, QIODevice::WriteOnly);
     for (int i = 0; i < states.size(); ++i) {
-        const GroupState &state = states[i];
-
-        if (!state.enabled) continue;
-
-        if (i < maskImages.size() && !maskImages[i].isNull()) {
-            // рисуем растровую маску в позиции данного состояния
-            painter.drawImage(QPointF(state.x, state.y), maskImages[i]);
-        }
-        else {
-            // если маски нет, рисуем рамку-заглушку
-            QPen pen = AppearanceManager::instance()->pen("pen.selection", AppearanceManager::instance()->color("missingMask.border"));
-            painter.setPen(pen);
-            painter.setBrush(AppearanceManager::instance()->color("missingMask.background"));
-            painter.drawRect(QRectF(state.x, state.y, state.w, state.h));
-        }
+        const auto &s = states[i];
+        stream << QPointF(s.x, s.y) - origin << s.w << s.h << s.color << s.enabled << maskImages.value(i).cacheKey();
     }
-
+    if (m_previewKey != key || m_hardwarePreview.isNull()) {
+        m_hardwarePreview = StaticImageDocument::fromObject(*this).render();
+        m_previewKey = key;
+    }
+    painter.save();
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    painter.drawImage(origin, m_hardwarePreview);
     painter.restore();
 }
 

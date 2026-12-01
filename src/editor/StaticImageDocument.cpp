@@ -275,6 +275,9 @@ bool StaticImageDocument::validate(QString *error) const
             *error = message;
         return false;
     };
+    if (packingMode < PerRegion || packingMode > Compact
+        || packingInitLimit < 0 || packingInitLimit > 65536 || packingCellLimit < 0 || packingCellLimit > 65536)
+        return fail(QStringLiteral("Некорректные параметры упаковки статического изображения."));
     const QRect canvas(QPoint(), size);
     if (size.isEmpty() || qint64(size.width()) * size.height() > maxCells || regions.isEmpty() ||
         regions.size() > 4096 || originalCells < 0 || originalCells > maxCells || nextId <= 0)
@@ -335,17 +338,26 @@ int StaticImageDocument::initCount() const
 
 QStringList StaticImageDocument::hardwareErrors() const
 {
-    QStringList errors;
+    const auto plan = packing();
+    QStringList errors = plan.errors;
+    for (int bank = 0; bank < plan.groups.size(); ++bank) {
+        qint64 cells = 0;
+        int init = 0;
+        for (int i : plan.groups[bank]) { cells += regions[i].cells(); init += regions[i].masks.size(); }
+        if (cells > FpgaResourceLimits::staticPixels() || init > FpgaResourceLimits::staticParameters())
+            errors.append(QStringLiteral("Статическое изображение %1: %2/%3 init, %4/%5 ячеек. Требуется другое распределение по банкам.")
+                .arg(bank + 1).arg(init).arg(FpgaResourceLimits::staticParameters()).arg(cells).arg(FpgaResourceLimits::staticPixels()));
+    }
     for (int i : exportedRegions())
     {
         const auto &region = regions[i];
         if (region.cells() > FpgaResourceLimits::staticPixels())
-            errors.append(QStringLiteral("%1: %2/%3 ячеек памяти.")
+            errors.append(QStringLiteral("%1: %2/%3 ячеек памяти. Добавьте разрез и исключите пустые области.")
                               .arg(region.name)
                               .arg(region.cells())
                               .arg(FpgaResourceLimits::staticPixels()));
         if (region.masks.size() > FpgaResourceLimits::staticParameters())
-            errors.append(QStringLiteral("%1: %2/%3 init.")
+            errors.append(QStringLiteral("%1: %2/%3 init. Добавьте разрез или объедините маски.")
                               .arg(region.name)
                               .arg(region.masks.size())
                               .arg(FpgaResourceLimits::staticParameters()));
@@ -357,6 +369,45 @@ QStringList StaticImageDocument::hardwareErrors() const
             }
     }
     return errors;
+}
+
+StaticImagePacking StaticImageDocument::packing() const
+{
+    StaticImagePacking plan;
+    auto indexes = exportedRegions();
+    if (packingMode < PerRegion || packingMode > Compact
+        || packingInitLimit < 0 || packingInitLimit > 65536 || packingCellLimit < 0 || packingCellLimit > 65536) {
+        plan.errors.append(QStringLiteral("Некорректный способ упаковки статического изображения."));
+        return plan;
+    }
+    const int initLimit = packingInitLimit ? packingInitLimit : FpgaResourceLimits::staticParameters();
+    const int cellLimit = packingCellLimit ? packingCellLimit : FpgaResourceLimits::staticPixels();
+    if (packingMode == PerRegion) {
+        for (int i : indexes) plan.groups.append(QList<int>{i});
+        return plan;
+    }
+    // Сначала крупные части; маски одной части остаются вместе, сохраняя приоритет.
+    std::stable_sort(indexes.begin(), indexes.end(), [&](int a, int b) {
+        const double costA = qMax(double(regions[a].masks.size()) / initLimit, double(regions[a].cells()) / cellLimit);
+        const double costB = qMax(double(regions[b].masks.size()) / initLimit, double(regions[b].cells()) / cellLimit);
+        return costA > costB;
+    });
+    QList<int> init;
+    QList<qint64> cells;
+    for (int i : indexes) {
+        int best = -1;
+        double fullest = -1;
+        for (int b = 0; b < plan.groups.size(); ++b) {
+            if (init[b] + regions[i].masks.size() > initLimit || cells[b] + regions[i].cells() > cellLimit) continue;
+            const double fill = double(init[b]) / initLimit + double(cells[b]) / cellLimit;
+            if (fill > fullest) { best = b; fullest = fill; }
+        }
+        if (best < 0) { best = plan.groups.size(); plan.groups.append(QList<int>{}); init.append(0); cells.append(0); }
+        plan.groups[best].append(i); init[best] += regions[i].masks.size(); cells[best] += regions[i].cells();
+    }
+    for (auto &group : plan.groups) std::sort(group.begin(), group.end());
+    std::sort(plan.groups.begin(), plan.groups.end(), [](const auto &a, const auto &b) { return a.first() < b.first(); });
+    return plan;
 }
 
 int StaticImageDocument::regionAt(const QPointF &point) const

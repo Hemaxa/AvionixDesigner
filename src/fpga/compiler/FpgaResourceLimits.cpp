@@ -9,6 +9,7 @@
 #include "PitchScaleObject.h"
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
+#include "EngineScaleObject.h"
 #include "OptimizedStaticImageObject.h"
 #include "RasterGeometry.h"
 
@@ -37,6 +38,10 @@ Report inspect(const BaseObject &object)
     if (const auto *bank = dynamic_cast<const BankScaleObject *>(&object)) {
         if (!bank->hasValidParameters())
             report.errors.append(QStringLiteral("BANK_SCALE: центр и радиус должны быть 0…4095, крен ±180°, цвета RGB888."));
+        return report;
+    }
+    if (const auto *engine = dynamic_cast<const EngineScaleObject *>(&object)) {
+        if (!engine->hasValidParameters()) report.errors.append(QStringLiteral("ENGINE_SCALE: координаты 0…4095, 1…4 двигателя, тяга 0…100%, режим 0…5."));
         return report;
     }
     if (const auto *compass = dynamic_cast<const CompassScaleObject *>(&object)) {
@@ -72,12 +77,12 @@ Report inspect(const BaseObject &object)
             if (components.isEmpty())
                 pixels = qint64(qMax(1, qRound(image->width))) * qMax(1, qRound(image->height));
             if (pixels > staticPixels())
-                report.warnings.append(QStringLiteral("Память статической группы: %1/%2 ячеек. При экспорте растр будет уменьшен; детализация изменится.")
+                report.warnings.append(QStringLiteral("Память статического изображения: %1/%2 ячеек. При экспорте растр будет уменьшен; детализация изменится.")
                     .arg(pixels).arg(staticPixels()));
             if (largeDimensions)
                 report.warnings.append(QStringLiteral("Габарит маски превышает 4095 пикселей. При экспорте растр будет уменьшен."));
             if (components.size() > staticParameters())
-                report.errors.append(QStringLiteral("Статической группе требуется %1 init; допускается не более %2. Уменьшите число блоков или разделите изображение на несколько групп.")
+                report.errors.append(QStringLiteral("Статическому изображению требуется %1 init; допускается не более %2. Уменьшите число блоков или разделите статическое изображение на части.")
                     .arg(components.size()).arg(staticParameters()));
         }
     } else if (const auto *group = dynamic_cast<const StaticGroupObject *>(&object)) {
@@ -89,10 +94,10 @@ Report inspect(const BaseObject &object)
                 report.errors.append(QStringLiteral("Габариты или адрес статической маски выходят за диапазон полей XML."));
         }
         if (end > staticPixels())
-            report.errors.append(QStringLiteral("Память статической группы: %1/%2 ячеек. Экспорт невозможен: уменьшите растры или разделите группу.")
+            report.errors.append(QStringLiteral("Память статического изображения: %1/%2 ячеек. Экспорт невозможен: уменьшите растры или разделите статическое изображение на части.")
                 .arg(end).arg(staticPixels()));
         if (group->states.size() > staticParameters())
-            report.errors.append(QStringLiteral("В статической группе %1 init; допускается не более %2.")
+            report.errors.append(QStringLiteral("У статического изображения %1 init; допускается не более %2.")
                 .arg(group->states.size()).arg(staticParameters()));
     } else if (const auto *rotation = dynamic_cast<const RotationObject *>(&object)) {
         const qint64 width = rotation->maskImage.isNull() ? qMax(1, qRound(rotation->right - rotation->left)) : rotation->maskImage.width();

@@ -917,7 +917,7 @@ QString ImageObject::xmlExportSummary() const
         ? sourcePixels
         : qMin<qint64>(FpgaResourceLimits::staticPixels(), qMax<qint64>(1, qFloor(sourcePixels * scale * scale)));
 
-    return QStringLiteral("staticgroup, упрощение: %1 (1 объект, %2 init, память %3/%4)")
+    return QStringLiteral("Статическое изображение, упрощение: %1 (1 объект, %2 init, память %3/%4)")
         .arg(scale < 0.999 ? QStringLiteral("да") : QStringLiteral("нет"))
         .arg(qMax(1, components.size()))
         .arg(exportPixels)

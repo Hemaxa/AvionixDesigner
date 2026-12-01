@@ -99,11 +99,9 @@ void ObjectLibraryPanel::createButtons()
 {
     QList<EditorObjectDescriptor> items;
     QMap<QString, QString> shortcutsByType;
-    int shortcutIndex = 1;
     for (const auto &descriptor : FpgaSchemaRegistry::instance()->editorObjectCatalog()) {
         if (descriptor.creatableInMenu) {
-            shortcutsByType.insert(descriptor.typeName, QStringLiteral("Alt+%1").arg(shortcutIndex));
-            ++shortcutIndex;
+            shortcutsByType.insert(descriptor.typeName, FpgaSchemaRegistry::instance()->creationShortcut(descriptor.typeName));
         }
         if (descriptor.creatableInLibrary)
             items.append(descriptor);

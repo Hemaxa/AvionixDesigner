@@ -41,6 +41,9 @@ QString OptimizedStaticImageObject::documentValidationError() const
     if (!m_validationReady || m_validationDocument.size != document.size ||
         m_validationDocument.originalCells != document.originalCells ||
         m_validationDocument.nextId != document.nextId ||
+        m_validationDocument.packingMode != document.packingMode ||
+        m_validationDocument.packingInitLimit != document.packingInitLimit ||
+        m_validationDocument.packingCellLimit != document.packingCellLimit ||
         m_validationDocument.regions.constData() != document.regions.constData())
     {
         m_validationDocument = document;
@@ -58,6 +61,7 @@ QList<QPair<QString, QString>> OptimizedStaticImageObject::getProperties() const
             {"Ширина", QString::number(document.size.width())},
             {"Высота", QString::number(document.size.height())},
             {"Частей", QString::number(document.exportedRegions().size())},
+            {"Статических изображений", QString::number(document.packing().groups.size())},
             {"Память", QStringLiteral("%1 ячеек, %2 init").arg(document.cells()).arg(document.initCount())}};
 }
 
@@ -80,11 +84,11 @@ bool OptimizedStaticImageObject::setObjectProperty(const QString &name, const QS
 QList<QSharedPointer<StaticGroupObject>> OptimizedStaticImageObject::hardwareGroups() const
 {
     QList<QSharedPointer<StaticGroupObject>> groups;
-    for (int index : document.exportedRegions())
+    for (const auto &indexes : document.packing().groups)
     {
         auto group = QSharedPointer<StaticGroupObject>::create();
         int address = 0;
-        for (const auto &mask : document.regions[index].masks)
+        for (int index : indexes) for (const auto &mask : document.regions[index].masks)
         {
             group->states.append({qRound(x) + mask.rect.x(), qRound(y) + mask.rect.y(), mask.rect.width(),
                                   mask.rect.height(), address, mask.color, mask.enabled});

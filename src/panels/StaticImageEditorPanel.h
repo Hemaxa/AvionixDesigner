@@ -43,7 +43,8 @@ class StaticImageEditorPanel : public BasePanel
     struct ImageStatistics
     {
         QSize size;
-        int regions = 0, excluded = 0, groups = 0, init = 0;
+        int regions = 0, excluded = 0, groups = 0, init = 0, compactGroups = 0, bankInit = 0;
+        qint64 bankCells = 0;
         qint64 cells = 0, originalCells = 0;
     };
     // Session — отдельный черновик и локальная история, переживающие смену выделения.
@@ -83,7 +84,7 @@ class StaticImageEditorPanel : public BasePanel
     QHash<BaseObject *, QSharedPointer<Session>> m_sessions;
     QSharedPointer<Session> m_session;
     QStackedWidget *m_pages = nullptr;
-    QWidget *m_overview = nullptr, *m_detail = nullptr, *m_brushControls = nullptr;
+    QWidget *m_overview = nullptr, *m_detail = nullptr, *m_brushControls = nullptr, *m_footer = nullptr;
     StaticImageCanvas *m_canvas = nullptr, *m_partCanvas = nullptr;
     QLabel *m_name = nullptr, *m_partName = nullptr, *m_hint = nullptr, *m_statsEmpty = nullptr;
     QWidget *m_stats = nullptr;

@@ -5,12 +5,19 @@
 #include "fpga/model/PitchScaleFormat.h"
 #include "fpga/model/BankScaleFormat.h"
 #include "fpga/model/CompassScaleFormat.h"
+#include "fpga/model/EngineScaleFormat.h"
 #include "BitParser.h"
 #include <QDomDocument>
 #include <QRegularExpression>
 #include <QSet>
 
 namespace {
+QString schemaLabel(const QString &name)
+{
+    return name == QStringLiteral("staticgroup")
+        ? QStringLiteral("«Статическое изображение»") : QStringLiteral("<%1>").arg(name);
+}
+
 bool hasNonzeroBits(const QString &hex, int offset, int size)
 {
     // extract() читает не более 32 бит; padding шкал может занимать 95 бит.
@@ -240,19 +247,19 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
         const QString name = schema.tagName();
         const auto expected = fieldsForSchema(name);
         if (expected.isEmpty() || schemas.contains(name))
-            return fail(QStringLiteral("Неизвестная или повторная схема <%1>.").arg(name));
+            return fail(QStringLiteral("Неизвестная или повторная схема %1.").arg(schemaLabel(name)));
         schemas.insert(name);
         auto field = schema.firstChildElement();
         for (const auto &definition : expected) {
             if (field.isNull() || field.tagName() != definition.name
                 || field.attribute("offset").toInt() != definition.offset
                 || field.attribute("size").toInt() != definition.size)
-                return fail(QStringLiteral("Схема <%1> не соответствует формату: ожидается %2 (offset=%3, size=%4).")
-                    .arg(name, definition.name).arg(definition.offset).arg(definition.size));
+                return fail(QStringLiteral("Схема %1 не соответствует формату: ожидается %2 (offset=%3, size=%4).")
+                    .arg(schemaLabel(name), definition.name).arg(definition.offset).arg(definition.size));
             field = field.nextSiblingElement();
         }
         if (!field.isNull())
-            return fail(QStringLiteral("Лишний параметр в схеме <%1>: %2.").arg(name, field.tagName()));
+            return fail(QStringLiteral("Лишний параметр в схеме %1: %2.").arg(schemaLabel(name), field.tagName()));
     }
 
     const QRegularExpression initPattern(QStringLiteral("^[0-3][0-9A-Fa-f]{37}$"));
@@ -260,19 +267,19 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
     for (auto object = objects.firstChildElement(); !object.isNull(); object = object.nextSiblingElement()) {
         const QString name = object.tagName();
         if (!schemas.contains(name))
-            return fail(QStringLiteral("Неизвестный тип объекта или отсутствует схема: <%1>.").arg(name));
+            return fail(QStringLiteral("Неизвестный тип объекта или отсутствует схема: %1.").arg(schemaLabel(name)));
         if (name == QStringLiteral("layer3d") && ++layerCount > 1)
             return fail(QStringLiteral("В проекте допускается только один layer3d."));
         if (object.firstChildElement("init").isNull())
-            return fail(QStringLiteral("У объекта <%1> отсутствует <init>.").arg(name));
-        if ((name == "pitch_scale" || name == "bank_scale" || name == "compass_scale")
+            return fail(QStringLiteral("У объекта %1 отсутствует <init>.").arg(schemaLabel(name)));
+        if ((name == "pitch_scale" || name == "bank_scale" || name == "compass_scale" || name == "engine_scale")
             && !object.firstChildElement("init").nextSiblingElement("init").isNull())
             return fail(QStringLiteral("%1 должен содержать одно 150-битное слово init.").arg(name.toUpper()));
         for (auto child = object.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
             const QString tag = child.tagName();
             if (tag == QStringLiteral("init")) {
                 if (!initPattern.match(child.text().trimmed()).hasMatch())
-                    return fail(QStringLiteral("Некорректное 150-битное слово <init> объекта <%1>.").arg(name));
+                    return fail(QStringLiteral("Некорректное 150-битное слово <init> объекта %1.").arg(schemaLabel(name)));
                 if (name == "pitch_scale") {
                     const auto hex = child.text().trimmed();
                     const int pitch = BitParser::extractSigned(hex, PitchScaleFormat::pitchOffset, PitchScaleFormat::angleBits);
@@ -292,6 +299,15 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
                         || BitParser::extract(hex, BankScaleFormat::paddingOffset, BankScaleFormat::paddingBits))
                         return fail(QStringLiteral("Резервные биты BANK_SCALE должны быть нулевыми."));
                 }
+                if (name == "engine_scale") {
+                    using namespace EngineScaleFormat;
+                    const auto hex = child.text().trimmed();
+                    const int count = BitParser::extract(hex, countOffset, 2) + 1;
+                    if (BitParser::extract(hex, captionOffset, 8) > 5
+                        || (BitParser::extract(hex, maskOffset, 4) >> count)
+                        || hasNonzeroBits(hex, reservedOffset, 16) || hasNonzeroBits(hex, paddingOffset, paddingBits))
+                        return fail(QStringLiteral("Некорректные флаги, подпись или резервные биты ENGINE_SCALE."));
+                }
                 if (name == "compass_scale") {
                     const auto hex = child.text().trimmed();
                     if (hasNonzeroBits(hex, CompassScaleFormat::reservedOffset, CompassScaleFormat::reservedBits)
@@ -300,9 +316,9 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
                 }
             } else if (tag == QStringLiteral("data")) {
                 if (name != "staticgroup" && name != "rotationobject" && name != "font" && name != "text")
-                    return fail(QStringLiteral("Объект <%1> не поддерживает <data>.").arg(name));
+                    return fail(QStringLiteral("Объект %1 не поддерживает <data>.").arg(schemaLabel(name)));
             } else if (name != QStringLiteral("font") || tag != QStringLiteral("kerning")) {
-                return fail(QStringLiteral("Недопустимый элемент <%1> в объекте <%2>.").arg(tag, name));
+                return fail(QStringLiteral("Недопустимый элемент <%1> в объекте %2.").arg(tag, schemaLabel(name)));
             }
         }
     }
@@ -331,6 +347,13 @@ QList<FpgaSchemaField> FpgaSchemaRegistry::fieldsForSchema(const QString &schema
         return pitchScaleFields();
     if (schemaName == "bank_scale")
         return bankScaleFields();
+    if (schemaName == "engine_scale") {
+        using namespace EngineScaleFormat;
+        return {{"enable", enableOffset, 1}, {"engine_count", countOffset, 2}, {"engine_mask", maskOffset, 4},
+            {"panel_x", xOffset, 12}, {"panel_y", yOffset, 12}, {"reserved", reservedOffset, 16}, {"caption", captionOffset, 8},
+            {"engine_1", valuesOffset, 8}, {"engine_2", valuesOffset + 8, 8}, {"engine_3", valuesOffset + 16, 8},
+            {"engine_4", valuesOffset + 24, 8}, {"padding", paddingOffset, paddingBits}};
+    }
     if (schemaName == "compass_scale")
         return compassScaleFields();
     if (schemaName == "font")
@@ -352,7 +375,7 @@ ParamSchema FpgaSchemaRegistry::buildSchema(const QString &schemaName) const
 
 QStringList FpgaSchemaRegistry::orderedSchemaNames() const
 {
-    return {"layer3d", "rectangle", "rectangle_a", "rotationobject", "staticgroup", "aviahorizont", "dashline", "RibonScale", "speed_scale", "pitch_scale", "bank_scale", "compass_scale", "font", "text"};
+    return {"layer3d", "rectangle", "rectangle_a", "rotationobject", "staticgroup", "aviahorizont", "dashline", "RibonScale", "speed_scale", "pitch_scale", "bank_scale", "engine_scale", "compass_scale", "font", "text"};
 }
 
 QStringList FpgaSchemaRegistry::defaultSchemaNames() const
@@ -368,6 +391,7 @@ QList<EditorObjectDescriptor> FpgaSchemaRegistry::editorObjectCatalog() const
         {"speed_scale", QStringLiteral("Шкала скорости"), QStringLiteral(":/icons/icons/library/speedscale.svg"), true, true},
         {"pitch_scale", QStringLiteral("Шкала тангажа"), QStringLiteral(":/icons/icons/library/pitchscale.svg"), true, true},
         {"bank_scale", QStringLiteral("Шкала крена"), QStringLiteral(":/icons/icons/library/rollscale.svg"), true, true},
+        {"engine_scale", QStringLiteral("Шкала тяги"), QStringLiteral(":/icons/icons/library/enginescale.svg"), true, true},
         {"compass_scale", QStringLiteral("Шкала курса"), QStringLiteral(":/icons/icons/library/compassscale.svg"), true, true},
         {"aviahorizont", QStringLiteral("Авиагоризонт"), QStringLiteral(":/icons/icons/library/aviahorizon.svg"), true, true},
         {"layer3d", QStringLiteral("3D вид"), QStringLiteral(":/icons/icons/library/three-d-view.svg"), true, true},
@@ -375,4 +399,12 @@ QList<EditorObjectDescriptor> FpgaSchemaRegistry::editorObjectCatalog() const
         {"staticgroup", QStringLiteral("Статическое изображение"), QStringLiteral(":/icons/icons/library/static-image.svg"), false, false},
         {"rotationobject", QStringLiteral("Вращающееся изображение"), QStringLiteral(":/icons/icons/library/rotating-image.svg"), false, false}
     };
+}
+
+QString FpgaSchemaRegistry::creationShortcut(const QString &typeName) const
+{
+    static const QMap<QString, int> digits{{"rectangle", 1}, {"dashline", 2}, {"speed_scale", 3},
+        {"pitch_scale", 4}, {"bank_scale", 5}, {"compass_scale", 6}, {"aviahorizont", 7},
+        {"layer3d", 8}, {"text", 9}, {"engine_scale", 0}};
+    return digits.contains(typeName) ? QStringLiteral("Alt+%1").arg(digits.value(typeName)) : QString();
 }
