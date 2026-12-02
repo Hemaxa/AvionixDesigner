@@ -2859,7 +2859,7 @@ private slots:
         TextLayout layout; QVERIFY(layoutText(text->text,source.fonts.first(),&layout,&error));
         QCOMPARE(text->states.first().w,layout.size.width()); QCOMPARE(text->states.first().h,layout.size.height());
         QImage preview(320,160,QImage::Format_ARGB32); preview.fill(QColor(20,30,40));
-        { QPainter painter(&preview); painter.drawImage(5,7,text->maskImages.first()); }
+        { QPainter painter(&preview); text->draw(painter); }
         FpgaSimulator simulator; simulator.loadBundle(bundle); const auto frame = simulator.renderFrame();
         int maxDifference = 0;
         for (int y=0;y<160;++y) for (int x=0;x<320;++x) {
@@ -2887,6 +2887,49 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(capture.data().size()>=expected.size() || !failed.isEmpty(),3000);
         sender.stopStreaming(); QVERIFY(failed.isEmpty()); QCOMPARE(capture.data(),expected);
 #endif
+    }
+    void takeoffProjectTextPreview() {
+        const auto path = QFINDTESTDATA("../../tests/Взлет.xml");
+        QVERIFY(!path.isEmpty());
+        auto *project = ProjectManager::instance();
+        QVERIFY2(project->loadFromFile(path), qPrintable(project->lastErrorMessage()));
+        QDomDocument xml; QString error;
+        QVERIFY2(ProjectXmlFile::read(path, &xml, &error), qPrintable(error));
+        const auto source = FpgaCompiledDocument::fromDomDocument(xml, &error);
+        QVERIFY2(source.isValid(), qPrintable(error));
+        QCOMPARE(source.fonts.size(), 3);
+        QSet<int> usedFonts;
+        int textCount = 0;
+        for (const auto &object : project->getObjects()) {
+            auto *text = dynamic_cast<TextObject *>(object.data());
+            if (!text) continue;
+            ++textCount;
+            QVERIFY(text->hasFontAtlas());
+            QVERIFY(source.fonts.contains(text->fontIndex));
+            const auto &font = source.fonts[text->fontIndex];
+            QCOMPARE(text->fontAtlas().maskData, font.maskData);
+            QCOMPARE(text->fontAtlas().glyphs.size(), font.glyphs.size());
+            usedFonts.insert(text->fontIndex);
+            QVERIFY(!text->maskImages.isEmpty());
+            const auto state = text->states.first();
+            QImage actual(text->maskImages.first().size(), QImage::Format_ARGB32);
+            actual.fill(Qt::transparent);
+            const auto empty = actual;
+            auto expected = actual;
+            { QPainter painter(&expected); painter.drawImage(0, 0, text->maskImages.first()); }
+            QVERIFY(expected != empty);
+            { QPainter painter(&actual); painter.translate(-state.x, -state.y); text->draw(painter); }
+            QCOMPARE(actual, expected);
+        }
+        QCOMPARE(textCount, 32);
+        QCOMPARE(usedFonts.size(), 3);
+        QImage preview(project->getCanvasWidth(), project->getCanvasHeight(), QImage::Format_ARGB32);
+        preview.fill(project->getBackgroundColor());
+        { QPainter painter(&preview);
+          for (auto it = project->getObjects().crbegin(); it != project->getObjects().crend(); ++it)
+              if ((*it)->isViewVisible()) (*it)->draw(painter);
+        }
+        QVERIFY(preview.save(QCoreApplication::applicationDirPath() + "/takeoff-text-preview.png"));
     }
     void composedTextOverlapAndTrim() {
         QString error;
@@ -4157,12 +4200,51 @@ private slots:
             QImage empty(640, 480, QImage::Format_ARGB32); empty.fill(background); QCOMPARE(disabled, empty);
             QVERIFY(editor != empty);
             if (angle == 0) {
-                QCOMPARE(editor.pixelColor(320, 80), colors ? bank.tickColor : QColor("#D3D3D3"));
+                QCOMPARE(editor.pixelColor(320, 80), background); // Центральной риски больше нет.
                 int marked = 0;
                 for (int y = 0; y < editor.height(); ++y) for (int x = 0; x < editor.width(); ++x)
                     if (editor.pixelColor(x, y) == (colors ? bank.mark20Color : QColor("#9C4868"))) ++marked;
                 QVERIFY(marked > 0);
             }
+        }
+    }
+    void bankScaleReferenceTicks() {
+        BankScaleObject bank;
+        const QColor background("#303840");
+        QImage preview(1920, 1080, QImage::Format_ARGB32); preview.fill(background);
+        { QPainter painter(&preview); bank.draw(painter); }
+        QVERIFY(preview.save(QCoreApplication::applicationDirPath() + "/roll-scale-reference.png"));
+        const auto hasColor = [&](QPointF position, QColor color) {
+            const auto pixel = position.toPoint();
+            for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) {
+                const auto actual = preview.pixelColor(pixel + QPoint(dx, dy));
+                // При повороте Qt может округлять канал RGB на один уровень.
+                if (qAbs(actual.red() - color.red()) <= 1 && qAbs(actual.green() - color.green()) <= 1
+                    && qAbs(actual.blue() - color.blue()) <= 1) return true;
+            }
+            return false;
+        };
+        for (int side : {-1, 1}) for (int angle : {0, 10, 20, 30}) {
+            QTransform transform; transform.translate(960, 540); transform.rotate(side * (90 + angle));
+            const auto middle = transform.map(QPointF(0, -161));
+            const auto edge = transform.map(QPointF(0, -173));
+            QVERIFY2(hasColor(edge, angle == 20 ? bank.mark20Color : bank.tickColor),
+                     qPrintable(QString("side=%1 angle=%2").arg(side).arg(angle)));
+            // Обычные риски контурные, только отметка 20° закрашена.
+            QVERIFY2(hasColor(middle, angle == 20 ? bank.mark20Color : background),
+                     qPrintable(QString("side=%1 angle=%2: fill").arg(side).arg(angle)));
+            if (angle == 20) QVERIFY(!hasColor(middle, background));
+        }
+        // Удалены прежние центральная риска и верхние подписи 30/45/60.
+        for (int y = 340; y < 530; ++y) for (int x = 760; x < 1160; ++x)
+            QCOMPARE(preview.pixelColor(x, y), background);
+        // Единственное значение «30» подписано под крайними рисками с двух сторон.
+        for (int side : {-1, 1}) {
+            const int center = qRound(960 + side * 139.43);
+            int pixels = 0;
+            for (int y = 630; y < 655; ++y) for (int x = center - 18; x < center + 18; ++x)
+                if (preview.pixelColor(x, y) == bank.tickColor) ++pixels;
+            QCOMPARE(pixels, 306); // 34 ячейки цифр 5×7, по 3×3 пикселя.
         }
     }
     void bankScaleIndicatorFollowsRotationPivot() {
