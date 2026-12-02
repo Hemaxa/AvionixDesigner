@@ -121,29 +121,36 @@ QTransform BankScaleObject::drawingTransform() const
 void BankScaleObject::draw(QPainter &painter)
 {
     if (!enabled || !hasValidParameters()) return;
-    // Python задаёт упаковку, но не рисунок RTL. Пока используем общую схему рисок
-    // для редактора/симулятора; radius сохраняется в init и не масштабирует рисунок.
+    // Рисунок по образцу «Шкала крена.png»: 0, 10, 20 и 30° на каждой стороне.
+    // radius сохраняется в init и не масштабирует фиксированную геометрию.
     const QColor tick = colorValid ? tickColor : QColor("#D3D3D3");
     const QColor mark20 = colorValid ? mark20Color : QColor("#9C4868");
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing, false);
     painter.setTransform(drawingTransform(), true);
-    for (int angle : {-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60}) {
-        painter.save();
-        painter.rotate(angle);
-        const QLineF line(0, -BankScaleFormat::fixedRadius, 0, -BankScaleFormat::fixedRadius + BankScaleFormat::tickLength);
-        painter.setPen(QPen(Qt::black, BankScaleFormat::tickWidth + 2, Qt::SolidLine, Qt::SquareCap));
-        painter.drawLine(line);
-        painter.setPen(QPen(std::abs(angle) == 20 ? mark20 : tick, BankScaleFormat::tickWidth, Qt::SolidLine, Qt::SquareCap));
-        painter.drawLine(line);
-        if (std::abs(angle) == 30 || std::abs(angle) == 45 || std::abs(angle) == 60) {
-            const auto text = QString::number(std::abs(angle));
-            ScaleGlyphs::drawNumber(painter, text,
-                QPointF(-ScaleGlyphs::textWidth(text, BankScaleFormat::labelCell) / 2.0,
-                        -BankScaleFormat::fixedRadius - 8 - 7 * BankScaleFormat::labelCell),
-                BankScaleFormat::labelCell, tick);
+    for (int side : {-1, 1}) {
+        for (int angle : {0, 10, 20, 30}) {
+            QTransform rotation;
+            rotation.rotate(side * (90 + angle));
+            const QRectF mark(-BankScaleFormat::tickWidth / 2.0, -BankScaleFormat::fixedRadius,
+                              BankScaleFormat::tickWidth, BankScaleFormat::tickLength);
+            painter.save();
+            painter.setTransform(rotation, true);
+            painter.setBrush(angle == 20 ? QBrush(mark20) : QBrush(Qt::NoBrush));
+            painter.setPen(QPen(Qt::black, 3, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+            painter.drawRect(mark);
+            painter.setPen(QPen(angle == 20 ? mark20 : tick, 1, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+            painter.drawRect(mark);
+            painter.restore();
+            if (angle == 30) {
+                const auto center = rotation.map(mark.center());
+                const auto text = QStringLiteral("30");
+                ScaleGlyphs::drawNumber(painter, text,
+                    QPointF(center.x() - ScaleGlyphs::textWidth(text, BankScaleFormat::labelCell) / 2.0,
+                            center.y() + BankScaleFormat::tickWidth / 2.0 + 8),
+                    BankScaleFormat::labelCell, tick);
+            }
         }
-        painter.restore();
     }
     // Метка входит в ту же геометрию: поворот вокруг перенесённой оси
     // должен преобразовывать её вместе с рисками и подписями.

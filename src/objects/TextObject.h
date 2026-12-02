@@ -24,6 +24,7 @@ public:
 
     // Копирует текст, его атлас, маски предпросмотра и метаданные редактора.
     QSharedPointer<BaseObject> clone() const override;
+    void draw(QPainter &painter) override;
 
     QString getTypeName() const override;
     QString getDisplayName() const override;

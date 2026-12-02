@@ -87,6 +87,18 @@ TextObject::TextObject(QObject *parent) : StaticGroupObject(parent)
     rebuildMask();
 }
 
+void TextObject::draw(QPainter &painter)
+{
+    // Текст использует готовые маски атласа, а не упаковку статических изображений.
+    painter.save();
+    for (int i = 0; i < states.size() && i < maskImages.size(); ++i) {
+        const auto &state = states[i];
+        if (state.enabled)
+            painter.drawImage(QPointF(state.x, state.y), maskImages[i]);
+    }
+    painter.restore();
+}
+
 QString TextObject::getTypeName() const
 {
     return "Text";
