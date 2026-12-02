@@ -4225,7 +4225,7 @@ private slots:
             return false;
         };
         for (int side : {-1, 1}) for (int angle : {0, 10, 20, 30}) {
-            QTransform transform; transform.translate(960, 540); transform.rotate(side * (90 + angle));
+            QTransform transform; transform.translate(960 + side * 16, 540); transform.rotate(side * (90 + angle));
             const auto middle = transform.map(QPointF(0, -161));
             const auto edge = transform.map(QPointF(0, -173));
             QVERIFY2(hasColor(edge, angle == 20 ? bank.mark20Color : bank.tickColor),
@@ -4240,7 +4240,7 @@ private slots:
             QCOMPARE(preview.pixelColor(x, y), background);
         // Единственное значение «30» подписано под крайними рисками с двух сторон.
         for (int side : {-1, 1}) {
-            const int center = qRound(960 + side * 139.43);
+            const int center = qRound(960 + side * (139.43 + 16));
             int pixels = 0;
             for (int y = 630; y < 655; ++y) for (int x = center - 18; x < center + 18; ++x)
                 if (preview.pixelColor(x, y) == bank.tickColor) ++pixels;

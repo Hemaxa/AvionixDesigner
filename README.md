@@ -18,7 +18,7 @@ AvionixDesigner — редактор кадров на C++ и Qt для граф
 
 ## Скриншот
 
-<img width="1840" height="1191" alt="Интерфейс AvionixDesigner, июль 2026" src="https://github.com/user-attachments/assets/55a007be-ea3c-49ce-90be-c08732e55da8" />
+<img width="1840" height="1191" alt="Снимок экрана 2026-12-02 в 10 44 57" src="https://github.com/user-attachments/assets/e3a00b68-e3c3-4786-b2b5-00a8458752fa" />
 
 ## Сборка
 

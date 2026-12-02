@@ -21,6 +21,7 @@ constexpr int paddingBits = 31;
 // Поле radius из Python и фиксированная геометрия PDF описаны независимо.
 constexpr int defaultRadius = 78;
 constexpr int fixedRadius = 173;
+constexpr int sideOffset = 16; // Дополнительный отступ каждой части от центра по горизонтали.
 constexpr int tickLength = 24;
 constexpr int tickWidth = 5;
 constexpr int arrowOffset = 70;
