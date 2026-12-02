@@ -129,6 +129,8 @@ void BankScaleObject::draw(QPainter &painter)
     painter.setRenderHint(QPainter::Antialiasing, false);
     painter.setTransform(drawingTransform(), true);
     for (int side : {-1, 1}) {
+        painter.save();
+        painter.translate(side * BankScaleFormat::sideOffset, 0);
         for (int angle : {0, 10, 20, 30}) {
             QTransform rotation;
             rotation.rotate(side * (90 + angle));
@@ -151,6 +153,7 @@ void BankScaleObject::draw(QPainter &painter)
                     BankScaleFormat::labelCell, tick);
             }
         }
+        painter.restore();
     }
     // Метка входит в ту же геометрию: поворот вокруг перенесённой оси
     // должен преобразовывать её вместе с рисками и подписями.
