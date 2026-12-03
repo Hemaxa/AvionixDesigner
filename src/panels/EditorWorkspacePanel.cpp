@@ -44,6 +44,11 @@ EditorWorkspacePanel::EditorWorkspacePanel(QWidget *parent) : QWidget(parent)
     refresh();
     layout->addWidget(m_viewport, 1);
     layout->addWidget(m_selectionToolStrip);
+    connect(m_selectionToolStrip, &SelectionToolStrip::columnCountChanged, this, [this, layout] {
+        layout->invalidate();
+        layout->activate();
+        m_viewport->resetView();
+    });
 }
 
 ViewportPanel* EditorWorkspacePanel::viewport() const

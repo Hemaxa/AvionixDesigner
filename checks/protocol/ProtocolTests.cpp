@@ -2340,6 +2340,166 @@ private slots:
         QTest::mouseClick(&canvas, Qt::LeftButton, Qt::NoModifier, point(0, 0)); QTest::keyRelease(&canvas, Qt::Key_V);
         QCOMPARE(cuts.size(), 4);
     }
+    void staticCutsPreservePixelsAndAreAtomic() {
+        StaticImageDocument source; source.size = QSize(100, 60);
+        StaticImageRegion region; region.rect = QRect(QPoint(), source.size);
+        QByteArray levels(6000, 0);
+        for (int i = 0; i < levels.size(); ++i) levels[i] = char(i % 8);
+        region.masks = {{region.rect, QColor("#abcdef"), levels, true}};
+        source.regions = {region}; source.originalCells = source.cells();
+        const auto image = source.render();
+        QVERIFY(source.split(0, Qt::Horizontal, 30));
+        auto local = source;
+        QVERIFY(local.splitCuts(0, Qt::Vertical, 20, false, false));
+        QCOMPARE(local.regions.size(), 3); QCOMPARE(local.regions.last().rect, QRect(0, 30, 100, 30));
+        for (bool through : {false, true}) for (bool symmetric : {false, true}) {
+            auto document = source;
+            QVERIFY(document.splitCuts(0, Qt::Vertical, 20, through, symmetric));
+            QCOMPARE(document.regions.size(), 2 + (through ? 2 : 1) * (symmetric ? 2 : 1));
+            QCOMPARE(document.render(), image); QCOMPARE(document.cells(), source.cells());
+            QString error; QVERIFY2(document.validate(&error), qPrintable(error));
+        }
+        auto centered = source;
+        QVERIFY(centered.splitCuts(0, Qt::Vertical, 50, true, true));
+        QCOMPARE(centered.regions.size(), 4); // Центральный разрез не дублируется.
+        auto horizontal = source;
+        QVERIFY(horizontal.splitCuts(0, Qt::Horizontal, 10, true, true));
+        QCOMPARE(horizontal.regions.size(), 4); QCOMPARE(horizontal.render(), image);
+        // Зеркальный разрез, уже совпавший с границей, не мешает основному.
+        auto existing = source; QVERIFY(existing.split(0, Qt::Vertical, 80));
+        QVERIFY(existing.splitCuts(0, Qt::Vertical, 20, false, true));
+        QCOMPARE(existing.regions.size(), 4); QCOMPARE(existing.render(), image);
+        // Если второй разрез превышает лимит, первый также не должен применяться.
+        StaticImageDocument full; full.size = QSize(8190, 2); full.nextId = 4096;
+        for (int i = 0; i < 4095; ++i) {
+            StaticImageRegion part; part.id = i + 1; part.rect = QRect(i * 2, 0, 2, 2);
+            full.regions.append(part);
+        }
+        QVERIFY(!full.splitCuts(0, Qt::Horizontal, 1, true, false));
+        QCOMPARE(full.regions.size(), 4095); QCOMPARE(full.nextId, 4096);
+        for (const auto &part : full.regions) QCOMPARE(part.rect.height(), 2);
+    }
+    void staticEditorFourRulersAndCutModifiers() {
+        auto *project = ProjectManager::instance();
+        project->createNewProject("Four rulers", 200, 120, Qt::black);
+        QVERIFY(project->addObject("staticgroup") >= 0);
+        auto *group = static_cast<StaticGroupObject *>(project->getObjectAt(0).data());
+        QImage mask(100, 60, QImage::Format_ARGB32); mask.fill(Qt::white);
+        group->states = {{0, 0, 100, 60, 0, Qt::white, true}}; group->maskImages = {mask};
+        StaticImageEditorPanel editor; editor.resize(1200, 820); editor.show();
+        editor.setSelectedObjects({0}); editor.beginEditing(); QTest::qWait(5);
+        auto *canvas = editor.findChild<StaticImageCanvas *>("StaticPartitionCanvas"); QVERIFY(canvas);
+        auto *undo = editor.findChild<QToolButton *>("StaticDraftUndo"); QVERIFY(undo);
+        auto *redo = editor.findChild<QToolButton *>("StaticDraftRedo"); QVERIFY(redo);
+        auto point = [&](int x, int y) { return canvas->imageTransform().map(QPointF(x, y)).toPoint(); };
+        auto drag = [&](bool vertical, bool opposite, int coordinate, QPoint target, Qt::KeyboardModifiers modifiers) {
+            const auto ruler = vertical ? canvas->horizontalRulerRect(opposite) : canvas->verticalRulerRect(opposite);
+            const auto at = point(coordinate, coordinate);
+            const QPoint handle = vertical ? QPoint(at.x(), qRound(ruler.center().y()))
+                                          : QPoint(qRound(ruler.center().x()), at.y());
+            QTest::mousePress(canvas, Qt::LeftButton, modifiers, handle);
+            QMouseEvent move(QEvent::MouseMove, target, canvas->mapToGlobal(target),
+                             Qt::NoButton, Qt::LeftButton, modifiers);
+            QApplication::sendEvent(canvas, &move);
+            QTest::mouseRelease(canvas, Qt::LeftButton, modifiers, target);
+        };
+        const auto box = canvas->imageTransform().mapRect(QRectF(0, 0, 100, 60));
+        QCOMPARE(canvas->horizontalRulerRect().bottom(), box.top());
+        QCOMPARE(canvas->horizontalRulerRect(true).top(), box.bottom());
+        QCOMPARE(canvas->verticalRulerRect().right(), box.left());
+        QCOMPARE(canvas->verticalRulerRect(true).left(), box.right());
+        for (const auto ruler : {canvas->horizontalRulerRect(), canvas->horizontalRulerRect(true),
+                                canvas->verticalRulerRect(), canvas->verticalRulerRect(true)})
+            QVERIFY(QRectF(canvas->rect()).contains(ruler));
+        const auto before = editor.draft()->render();
+        drag(false, false, 30, point(50, 30), Qt::NoModifier); // Левая линейка.
+        QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, true, 20, point(20, 15), Qt::ControlModifier | Qt::AltModifier); // Нижняя.
+        QCOMPARE(editor.draft()->regions.size(), 6);
+        QCOMPARE(editor.draft()->render(), before);
+        QVERIFY(editor.grab().save(QCoreApplication::applicationDirPath() + "/static-four-rulers.png"));
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        redo->click(); QCOMPARE(editor.draft()->regions.size(), 6);
+        undo->click();
+        drag(false, true, 10, point(20, 10), Qt::AltModifier); // Правая, зеркальная пара.
+        QCOMPARE(editor.draft()->regions.size(), 4);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, false, 20, point(20, 15), Qt::ControlModifier); // Верхняя, насквозь.
+        QCOMPARE(editor.draft()->regions.size(), 4);
+        undo->click();
+        drag(true, true, 20, point(20, 15), Qt::NoModifier); // Обычный локальный разрез.
+        QCOMPARE(editor.draft()->regions.size(), 3);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, true, 20, QPoint(2, 2), Qt::ControlModifier | Qt::AltModifier);
+        QCOMPARE(editor.draft()->regions.size(), 2);
+        // Модификаторы меняют предпросмотр даже без движения мыши.
+        const auto target = point(20, 15);
+        const QPoint handle(target.x(), qRound(canvas->horizontalRulerRect(true).center().y()));
+        QTest::mousePress(canvas, Qt::LeftButton, Qt::NoModifier, handle);
+        QMouseEvent move(QEvent::MouseMove, target, canvas->mapToGlobal(target),
+                         Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(canvas, &move);
+        const auto localPreview = canvas->grab().toImage();
+        auto key = [&](QEvent::Type type, int code, Qt::KeyboardModifiers modifiers) {
+            QKeyEvent event(type, code, modifiers); QApplication::sendEvent(canvas, &event);
+        };
+        key(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+        const auto throughPreview = canvas->grab().toImage(); QVERIFY(throughPreview != localPreview);
+        key(QEvent::KeyPress, Qt::Key_Alt, Qt::ControlModifier | Qt::AltModifier);
+        QVERIFY(canvas->grab().toImage() != throughPreview);
+        key(QEvent::KeyRelease, Qt::Key_Alt, Qt::ControlModifier);
+        QCOMPARE(canvas->grab().toImage(), throughPreview);
+        key(QEvent::KeyRelease, Qt::Key_Control, Qt::NoModifier);
+        QCOMPARE(canvas->grab().toImage(), localPreview);
+        key(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+        key(QEvent::KeyPress, Qt::Key_Alt, Qt::ControlModifier | Qt::AltModifier);
+        QTest::mouseRelease(canvas, Qt::LeftButton, Qt::ControlModifier | Qt::AltModifier, target);
+        QCOMPARE(editor.draft()->regions.size(), 6);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        editor.cancelEditing();
+    }
+    void workspaceToolStripColumns() {
+        auto *project = ProjectManager::instance();
+        project->createNewProject("Tool columns", 1920, 1080, Qt::black);
+        EditorWorkspacePanel workspace; workspace.resize(1000, 720); workspace.show(); QTest::qWait(5);
+        auto *strip = workspace.selectionToolStrip(); strip->setColumnCount(1); QTest::qWait(5);
+        const auto restore = qScopeGuard([strip] { strip->setColumnCount(1); });
+        auto *grip = strip->findChild<QWidget *>("SelectionToolResizeGrip"); QVERIFY(grip);
+        const int narrow = strip->width(), viewportWidth = workspace.viewport()->width();
+        const QPoint zoomPoint(120, 120);
+        QWheelEvent zoom(zoomPoint, workspace.viewport()->mapToGlobal(zoomPoint), QPoint(), QPoint(0, 120),
+                         Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(workspace.viewport(), &zoom);
+        QVERIFY(workspace.viewport()->getScale() > 1);
+        const auto global = grip->mapToGlobal(grip->rect().center());
+        QTest::mousePress(grip, Qt::LeftButton, Qt::NoModifier, grip->rect().center());
+        auto moveGrip = [&](const QPoint &screen) {
+            QMouseEvent move(QEvent::MouseMove, grip->mapFromGlobal(screen), screen,
+                             Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(grip, &move); QTest::qWait(5);
+        };
+        moveGrip(global - QPoint(40, 0));
+        QCOMPARE(strip->columnCount(), 2); QVERIFY(strip->width() > narrow);
+        QCOMPARE(workspace.viewport()->width(), viewportWidth - (strip->width() - narrow));
+        QVERIFY(workspace.viewport()->geometry().right() < strip->geometry().left());
+        QCOMPARE(workspace.viewport()->getScale(), 1.0);
+        auto *scroll = strip->findChild<QScrollArea *>(); QVERIFY(scroll);
+        const auto buttons = scroll->widget()->findChildren<QToolButton *>(); QCOMPARE(buttons.size(), 18);
+        for (int a = 0; a < buttons.size(); ++a) {
+            QVERIFY(scroll->widget()->rect().contains(buttons[a]->geometry()));
+            for (int b = a + 1; b < buttons.size(); ++b)
+                QVERIFY(!buttons[a]->geometry().intersects(buttons[b]->geometry()));
+        }
+        QCOMPARE(buttons[0]->y(), buttons[1]->y()); QVERIFY(buttons[0]->x() != buttons[1]->x());
+        QVERIFY(workspace.grab().save(QCoreApplication::applicationDirPath() + "/workspace-two-columns.png"));
+        { SelectionToolStrip restored; QCOMPARE(restored.columnCount(), 2); }
+        moveGrip(global);
+        QTest::mouseRelease(grip, Qt::LeftButton, Qt::NoModifier, grip->rect().center());
+        QCOMPARE(strip->columnCount(), 1); QCOMPARE(strip->width(), narrow);
+        QCOMPARE(workspace.viewport()->width(), viewportWidth);
+        QVERIFY(buttons[0]->y() != buttons[1]->y()); QCOMPARE(buttons[0]->x(), buttons[1]->x());
+        QVERIFY(workspace.grab().save(QCoreApplication::applicationDirPath() + "/workspace-one-column.png"));
+    }
     void staticEditorMaskOrderAndCompactLayout() {
         auto *p = ProjectManager::instance(); p->createNewProject("Mask order", 80, 80, Qt::black);
         QVERIFY(p->addObject("staticgroup") >= 0);
@@ -2803,7 +2963,7 @@ private slots:
     void textAddressLimitsAndInvalidXml() {
         QString error;
         auto source = FpgaCompiledDocument::fromDomDocument(textFixture("A"),&error);
-        const int capacity = qMin(FpgaResourceLimits::fontPixels(), FpgaResourceLimits::fontAddressablePixels);
+        const int capacity = FpgaResourceLimits::fontPixels(); // Уже ограничено 16-битным адресом.
         source.fonts[0].maskData = QString(capacity-6,'0') + "707377";
         auto &glyph=source.fonts[0].glyphs['A'];
         glyph.offset = capacity-6;

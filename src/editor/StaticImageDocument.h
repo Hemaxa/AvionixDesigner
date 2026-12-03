@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QImage>
 #include <QList>
+#include <QLineF>
 #include <QRect>
 #include <QString>
 
@@ -76,6 +77,10 @@ class StaticImageDocument
     qint64 cells() const;
     int initCount() const;
     bool split(int region, Qt::Orientation orientation, int coordinate);
+    QList<QLineF> cutLines(int region, Qt::Orientation orientation, int coordinate,
+                          bool through, bool symmetric) const;
+    bool splitCuts(int region, Qt::Orientation orientation, int coordinate,
+                   bool through, bool symmetric);
     bool mergeRegions(QList<int> indexes);
     bool mergeMasks(int region, QList<int> indexes, const QColor &color);
     int maximumEraserSize() const;

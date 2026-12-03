@@ -241,6 +241,14 @@ void SettingsWindow::createWidgets()
     for (int i = 0; i < panelNames.size(); ++i)
         hotkeysLayout->addRow(QStringLiteral("Показать / скрыть: %1").arg(panelNames[i]), new QLabel(QKeySequence(QStringLiteral("Ctrl+Alt+%1").arg(i + 1)).toString(QKeySequence::NativeText), this));
 
+    hotkeysLayout->addRow(new QLabel("<br><b>Редактор статических изображений:</b>", this));
+    hotkeysLayout->addRow("Разрез на месте:", new QLabel("Удерживать H / V + ЛКМ", this));
+    hotkeysLayout->addRow("Разрез через всё изображение:", new QLabel("Ctrl/⌘ + перетаскивание с линейки", this));
+    hotkeysLayout->addRow("Симметричная пара разрезов:", new QLabel("Alt/Option + перетаскивание с линейки", this));
+    hotkeysLayout->addRow("Симметричная пара насквозь:", new QLabel("Ctrl/⌘ + Alt/Option + перетаскивание", this));
+    hotkeysLayout->addRow("Удерживать исходную область разреза:", new QLabel("Shift + перетаскивание", this));
+    hotkeysLayout->addRow("Отменить текущий жест:", new QLabel("Esc", this));
+
     hotkeysLayout->addRow(new QLabel("<br><b>Слои (фокус в панели слоёв):</b>", this));
     hotkeysLayout->addRow("Добавить слой:", new QLabel(QKeySequence("Ctrl+Shift+N").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Дублировать активный слой:", new QLabel(QKeySequence("Ctrl+Shift+D").toString(QKeySequence::NativeText), this));

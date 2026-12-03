@@ -40,6 +40,9 @@ StaticImageCanvas::StaticImageCanvas(QWidget *parent) : QWidget(parent)
     setMinimumSize(240, 240);
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
+    setToolTip(tr("Разрез: перетащите с любой линейки или удерживайте H / V. "
+                  "Ctrl/⌘ — насквозь изображения; Alt/Option — симметричный разрез; "
+                  "Shift — удерживать текущую область. Модификаторы можно сочетать. Esc — отменить."));
     m_clickTimer.setSingleShot(true);
     m_clickTimer.setTimerType(Qt::PreciseTimer);
     connect(&m_clickTimer, &QTimer::timeout, this,
@@ -59,8 +62,10 @@ void StaticImageCanvas::setDocument(const StaticImageDocument *document, int reg
     m_region = region;
     setBrushSize(m_brushSize);
     const int cutKey = changed ? 0 : m_cutKey;
+    const auto cutModifiers = changed ? Qt::KeyboardModifiers(Qt::NoModifier) : m_cutModifiers;
     cancelGesture();
     m_cutKey = cutKey;
+    m_cutModifiers = cutModifiers;
     m_hoverRegion = -1;
     m_preview = document ? document->render(region, region >= 0) : QImage();
     m_analysis.clear();
@@ -212,31 +217,48 @@ QTransform StaticImageCanvas::imageTransform() const
     const auto rect = contentRect();
     if (rect.isEmpty())
         return {};
-    const double scale = qMax(.001, qMin((width() - rulerSize() - 2.0 * canvasMargin()) / rect.width(),
-                                         (height() - rulerSize() - 2.0 * canvasMargin()) / rect.height()) *
+    const auto viewport = imageViewportRect();
+    const double scale = qMax(.001, qMin(double(viewport.width()) / rect.width(),
+                                         double(viewport.height()) / rect.height()) *
                                         m_zoom);
     QTransform transform;
-    transform.translate(rulerSize() + (width() - rulerSize() - rect.width() * scale) / 2.0 + m_pan.x(),
-                        rulerSize() + (height() - rulerSize() - rect.height() * scale) / 2.0 + m_pan.y());
+    transform.translate((width() - rect.width() * scale) / 2.0 + m_pan.x(),
+                        (height() - rect.height() * scale) / 2.0 + m_pan.y());
     transform.scale(scale, scale);
     transform.translate(-rect.x(), -rect.y());
     return transform;
 }
 
-QRectF StaticImageCanvas::horizontalRulerRect() const
+QRect StaticImageCanvas::imageViewportRect() const
+{
+    const int inset = rulerSize() + canvasMargin();
+    return rect().adjusted(inset, inset, -inset, -inset);
+}
+
+bool StaticImageCanvas::onRuler(const QPointF &point) const
+{
+    return horizontalRulerRect().contains(point) || horizontalRulerRect(true).contains(point)
+        || verticalRulerRect().contains(point) || verticalRulerRect(true).contains(point);
+}
+
+QRectF StaticImageCanvas::horizontalRulerRect(bool bottom) const
 {
     const auto box = imageTransform().mapRect(QRectF(contentRect()));
     const double left = qMax(double(rulerSize() + canvasMargin()), box.left());
-    const double right = qMin(double(width() - canvasMargin()), box.right());
-    return QRectF(left, qMax(double(canvasMargin()), box.top() - rulerSize()), qMax(0.0, right - left), rulerSize());
+    const double right = qMin(double(width() - rulerSize() - canvasMargin()), box.right());
+    const double y = qBound(double(canvasMargin()), bottom ? box.bottom() : box.top() - rulerSize(),
+                           double(height() - canvasMargin() - rulerSize()));
+    return QRectF(left, y, qMax(0.0, right - left), rulerSize());
 }
 
-QRectF StaticImageCanvas::verticalRulerRect() const
+QRectF StaticImageCanvas::verticalRulerRect(bool right) const
 {
     const auto box = imageTransform().mapRect(QRectF(contentRect()));
     const double top = qMax(double(rulerSize() + canvasMargin()), box.top());
-    const double bottom = qMin(double(height() - canvasMargin()), box.bottom());
-    return QRectF(qMax(double(canvasMargin()), box.left() - rulerSize()), top, rulerSize(), qMax(0.0, bottom - top));
+    const double bottom = qMin(double(height() - rulerSize() - canvasMargin()), box.bottom());
+    const double x = qBound(double(canvasMargin()), right ? box.right() : box.left() - rulerSize(),
+                           double(width() - canvasMargin() - rulerSize()));
+    return QRectF(x, top, rulerSize(), qMax(0.0, bottom - top));
 }
 
 QPointF StaticImageCanvas::toImage(const QPointF &point) const
@@ -261,7 +283,7 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
     const double scale = transform.m11();
     const auto bounds = contentRect();
     painter.save();
-    painter.setClipRect(rect().adjusted(rulerSize() + canvasMargin(), rulerSize() + canvasMargin(), -canvasMargin(), -canvasMargin()));
+    painter.setClipRect(imageViewportRect());
     painter.setTransform(transform);
     painter.fillRect(bounds, AppearanceManager::instance()->color("panel"));
     // Нейтральная шахматная подложка ограничена изображением, независимо от его пропорций.
@@ -284,7 +306,7 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
     {
         painter.setPen(AppearanceManager::instance()->pen("pen.thin", AppearanceManager::instance()->color("border"), 1 / scale));
         const QRect visible = transform.inverted()
-                                  .mapRect(QRectF(rulerSize(), rulerSize(), width() - rulerSize(), height() - rulerSize()))
+                                  .mapRect(QRectF(imageViewportRect()))
                                   .toAlignedRect()
                                   .intersected(bounds);
         for (int x = visible.x(); x <= visible.x() + visible.width(); ++x)
@@ -363,15 +385,15 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
     }
     if (!m_showBefore && m_cutPreview && m_cutRegion >= 0 && m_cutRegion < m_document->regions.size())
     {
-        const auto rect = m_document->regions[m_cutRegion].rect;
         painter.setPen(AppearanceManager::instance()->pen("pen.cut", accent, 1 / scale));
-        const QLineF cut = m_cutOrientation == Qt::Vertical
-                               ? QLineF(m_cutCoordinate, rect.y(), m_cutCoordinate, rect.y() + rect.height())
-                               : QLineF(rect.x(), m_cutCoordinate, rect.x() + rect.width(), m_cutCoordinate);
-        painter.drawLine(cut);
-        painter.setBrush(accent);
-        painter.drawEllipse(cut.p1(), appearance->number("static.cutEndpointRadius") / scale, appearance->number("static.cutEndpointRadius") / scale);
-        painter.drawEllipse(cut.p2(), appearance->number("static.cutEndpointRadius") / scale, appearance->number("static.cutEndpointRadius") / scale);
+        for (const auto &cut : m_document->cutLines(m_cutRegion, m_cutOrientation, m_cutCoordinate,
+                 m_cutModifiers.testFlag(Qt::ControlModifier), m_cutModifiers.testFlag(Qt::AltModifier)))
+        {
+            painter.drawLine(cut);
+            painter.setBrush(accent);
+            painter.drawEllipse(cut.p1(), appearance->number("static.cutEndpointRadius") / scale, appearance->number("static.cutEndpointRadius") / scale);
+            painter.drawEllipse(cut.p2(), appearance->number("static.cutEndpointRadius") / scale, appearance->number("static.cutEndpointRadius") / scale);
+        }
     }
     if (!m_showBefore && !m_mergeBoundary.isEmpty())
     {
@@ -380,8 +402,7 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
     }
     painter.restore();
 
-    const auto topRuler = horizontalRulerRect(), leftRuler = verticalRulerRect();
-    auto drawRuler = [&](const QRectF &track, bool horizontal)
+    auto drawRuler = [&](const QRectF &track, bool horizontal, bool opposite)
     {
         if (track.isEmpty())
             return;
@@ -423,7 +444,8 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
             const QString label = QString::number(value);
             if (horizontal)
             {
-                painter.drawLine(QPointF(p.x(), track.bottom() - 5), QPointF(p.x(), track.bottom()));
+                const double edge = opposite ? track.top() : track.bottom();
+                painter.drawLine(QPointF(p.x(), edge), QPointF(p.x(), edge + (opposite ? 5 : -5)));
                 const double x =
                     qBound(track.left() + 3, p.x() + 4,
                            qMax(track.left() + 3,
@@ -432,7 +454,8 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
             }
             else
             {
-                painter.drawLine(QPointF(track.right() - 5, p.y()), QPointF(track.right(), p.y()));
+                const double edge = opposite ? track.left() : track.right();
+                painter.drawLine(QPointF(edge, p.y()), QPointF(edge + (opposite ? 5 : -5), p.y()));
                 painter.save();
                 painter.translate(track.left() + 15, p.y() - 4);
                 painter.rotate(-90);
@@ -442,17 +465,25 @@ void StaticImageCanvas::paintEvent(QPaintEvent *)
         }
         if (m_cutPreview && horizontal == (m_cutOrientation == Qt::Vertical))
         {
-            const auto p = transform.map(QPointF(m_cutCoordinate, m_cutCoordinate));
             painter.setPen(AppearanceManager::instance()->pen("pen.emphasis", accent));
-            if (horizontal)
-                painter.drawLine(QPointF(p.x(), track.top()), QPointF(p.x(), track.bottom()));
-            else
-                painter.drawLine(QPointF(track.left(), p.y()), QPointF(track.right(), p.y()));
+            QList<int> coordinates{m_cutCoordinate};
+            if (m_cutModifiers.testFlag(Qt::AltModifier))
+                coordinates.append((horizontal ? m_document->size.width() : m_document->size.height()) - m_cutCoordinate);
+            for (int coordinate : coordinates)
+            {
+                const auto p = transform.map(QPointF(coordinate, coordinate));
+                if (horizontal)
+                    painter.drawLine(QPointF(p.x(), track.top()), QPointF(p.x(), track.bottom()));
+                else
+                    painter.drawLine(QPointF(track.left(), p.y()), QPointF(track.right(), p.y()));
+            }
         }
         painter.restore();
     };
-    drawRuler(topRuler, true);
-    drawRuler(leftRuler, false);
+    drawRuler(horizontalRulerRect(), true, false);
+    drawRuler(horizontalRulerRect(true), true, true);
+    drawRuler(verticalRulerRect(), false, false);
+    drawRuler(verticalRulerRect(true), false, true);
 }
 
 int StaticImageCanvas::maskAt(const QPointF &point) const
@@ -488,15 +519,15 @@ void StaticImageCanvas::updateHover(const QPointF &point)
     }
     const QPointF imagePoint = toImage(point);
     const bool inImage =
-        rect().adjusted(rulerSize() + canvasMargin(), rulerSize() + canvasMargin(), -canvasMargin(), -canvasMargin()).contains(point.toPoint());
+        imageViewportRect().contains(point.toPoint());
     if (inImage)
     {
         m_hoverRegion = m_document->regionAt(imagePoint);
         if (m_hoverRegion >= 0)
             m_activeRegion = m_hoverRegion;
     }
-    const bool verticalRuler = horizontalRulerRect().contains(point);
-    const bool horizontalRuler = verticalRulerRect().contains(point);
+    const bool verticalRuler = horizontalRulerRect().contains(point) || horizontalRulerRect(true).contains(point);
+    const bool horizontalRuler = verticalRulerRect().contains(point) || verticalRulerRect(true).contains(point);
     if (m_extendTool)
     {
         findExtension(imagePoint);
@@ -652,6 +683,7 @@ void StaticImageCanvas::cancelGesture()
     m_spaceHeld = false;
     m_pressedRegion = -1;
     m_cutKey = 0;
+    m_cutModifiers = Qt::NoModifier;
     m_skipRelease = true;
     m_stroke.clear();
     m_mergeBoundary.clear();
@@ -743,6 +775,7 @@ void StaticImageCanvas::mousePressEvent(QMouseEvent *event)
 {
     m_skipRelease = false;
     m_lastMouse = m_pressPosition = event->position();
+    m_cutModifiers = event->modifiers();
     m_pressedRegion = -1;
     setFocus(Qt::MouseFocusReason);
     if (event->button() == Qt::MiddleButton || event->button() == Qt::RightButton ||
@@ -808,6 +841,7 @@ void StaticImageCanvas::mousePressEvent(QMouseEvent *event)
 
 void StaticImageCanvas::mouseMoveEvent(QMouseEvent *event)
 {
+    m_cutModifiers = event->modifiers();
     if (m_erasing)
     {
         m_lastMouse = event->position();
@@ -823,6 +857,7 @@ void StaticImageCanvas::mouseMoveEvent(QMouseEvent *event)
     }
     if (m_cutDragging)
     {
+        m_lastMouse = event->position();
         updateCut(event->position(), event->modifiers().testFlag(Qt::ShiftModifier));
         update();
         return;
@@ -872,14 +907,22 @@ void StaticImageCanvas::mouseReleaseEvent(QMouseEvent *event)
     }
     if (m_cutDragging)
     {
+        m_cutModifiers = event->modifiers();
         m_cutDragging = false;
         updateCut(event->position(), event->modifiers().testFlag(Qt::ShiftModifier));
         const bool valid = m_cutPreview && m_document->regionAt(toImage(event->position())) >= 0 &&
-                           !horizontalRulerRect().contains(event->position()) &&
-                           !verticalRulerRect().contains(event->position());
+                           imageViewportRect().contains(event->position().toPoint()) &&
+                           !onRuler(event->position());
         m_cutPreview = false;
         if (valid)
-            emit splitRequested(m_cutRegion, m_cutOrientation, m_cutCoordinate);
+        {
+            const bool through = m_cutModifiers.testFlag(Qt::ControlModifier);
+            const bool symmetric = m_cutModifiers.testFlag(Qt::AltModifier);
+            if (through || symmetric)
+                emit modifiedSplitRequested(m_cutRegion, m_cutOrientation, m_cutCoordinate, through, symmetric);
+            else
+                emit splitRequested(m_cutRegion, m_cutOrientation, m_cutCoordinate);
+        }
         updateHover(event->position());
         return;
     }
@@ -967,6 +1010,19 @@ void StaticImageCanvas::leaveEvent(QEvent *)
 
 void StaticImageCanvas::keyPressEvent(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_Control || event->key() == Qt::Key_Alt || event->key() == Qt::Key_Shift)
+    {
+        m_cutModifiers = event->modifiers();
+        m_cutModifiers.setFlag(event->key() == Qt::Key_Control ? Qt::ControlModifier
+            : (event->key() == Qt::Key_Alt ? Qt::AltModifier : Qt::ShiftModifier));
+        if (m_cutDragging)
+            updateCut(m_lastMouse, m_cutModifiers.testFlag(Qt::ShiftModifier));
+        else
+            updateHover(m_lastMouse);
+        update();
+        event->accept();
+        return;
+    }
     if (m_eraserTool && m_editable && !m_showBefore &&
         (event->key() == Qt::Key_BracketLeft || event->key() == Qt::Key_BracketRight))
     {
@@ -999,6 +1055,7 @@ void StaticImageCanvas::keyPressEvent(QKeyEvent *event)
     if (m_editable && m_region < 0 && event->modifiers() == Qt::NoModifier &&
         (event->key() == Qt::Key_H || event->key() == Qt::Key_V))
     {
+        m_cutModifiers = event->modifiers();
         m_cutKey = event->key() == Qt::Key_H ? 1 : 2;
         updateHover(m_lastMouse);
         event->accept();
@@ -1009,6 +1066,19 @@ void StaticImageCanvas::keyPressEvent(QKeyEvent *event)
 
 void StaticImageCanvas::keyReleaseEvent(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_Control || event->key() == Qt::Key_Alt || event->key() == Qt::Key_Shift)
+    {
+        const auto released = event->key() == Qt::Key_Control ? Qt::ControlModifier
+            : (event->key() == Qt::Key_Alt ? Qt::AltModifier : Qt::ShiftModifier);
+        m_cutModifiers = event->modifiers() & ~Qt::KeyboardModifiers(released);
+        if (m_cutDragging)
+            updateCut(m_lastMouse, m_cutModifiers.testFlag(Qt::ShiftModifier));
+        else
+            updateHover(m_lastMouse);
+        update();
+        event->accept();
+        return;
+    }
     if (event->key() == Qt::Key_Space && !event->isAutoRepeat())
     {
         m_spaceHeld = false;

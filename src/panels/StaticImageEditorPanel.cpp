@@ -660,15 +660,10 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     connect(m_canvas, &StaticImageCanvas::splitRequested, this,
             [this](int region, Qt::Orientation orientation, int coordinate)
             {
-                if (!editing())
-                    return;
-                auto next = m_session->document;
-                if (!next.split(region, orientation, coordinate))
-                    return;
-                saveHistory();
-                m_session->document = next;
-                refresh();
+                splitRegion(region, orientation, coordinate);
             });
+    connect(m_canvas, &StaticImageCanvas::modifiedSplitRequested,
+            this, &StaticImageEditorPanel::splitRegion);
     connect(m_canvas, &StaticImageCanvas::exclusionRequested, this,
             [this](int region)
             {
@@ -732,6 +727,22 @@ StaticImageEditorPanel::StaticImageEditorPanel(QWidget *parent) : BasePanel(pare
     installEventFilter(this);
     for (auto *widget : findChildren<QWidget *>())
         widget->installEventFilter(this);
+    refresh();
+}
+
+void StaticImageEditorPanel::splitRegion(int region, Qt::Orientation orientation, int coordinate,
+                                       bool through, bool symmetric)
+{
+    if (!editing() || m_showBefore)
+        return;
+    auto next = m_session->document;
+    if (!next.splitCuts(region, orientation, coordinate, through, symmetric))
+    {
+        showError(tr("Не удалось создать разрез: достигнут предел количества областей."));
+        return;
+    }
+    saveHistory();
+    m_session->document = std::move(next);
     refresh();
 }
 

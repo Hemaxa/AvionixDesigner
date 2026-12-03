@@ -5,7 +5,11 @@
 #include <QIcon>
 #include <QScrollArea>
 #include <QToolButton>
-#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QMouseEvent>
+#include <QStyle>
+#include "ApplicationSettings.h"
 #include <utility>
 
 SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
@@ -13,51 +17,54 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
     setPanelName("SelectionToolStrip");
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 
-    auto *outer = new QVBoxLayout(this);
+    auto *outer = new QHBoxLayout(this);
+    outer->setSpacing(2);
+    m_resizeGrip = new QWidget(this);
+    m_resizeGrip->setObjectName("SelectionToolResizeGrip");
+    m_resizeGrip->setFixedWidth(6);
+    m_resizeGrip->setCursor(Qt::SplitHCursor);
+    m_resizeGrip->setToolTip(tr("Потяните влево — два столбца, вправо — один"));
+    m_resizeGrip->setAccessibleName(tr("Ширина панели инструментов"));
+    m_resizeGrip->installEventFilter(this);
+    outer->addWidget(m_resizeGrip);
     outer->setContentsMargins(0, 0, 0, 0);
     auto *scroll = new QScrollArea(this);
 
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     auto *body = new QWidget;
-    auto *layout = new QVBoxLayout(body);
-    layout->setSizeConstraint(QLayout::SetMinimumSize);
+    m_grid = new QGridLayout(body);
+    m_grid->setSizeConstraint(QLayout::SetMinimumSize);
     scroll->setWidget(body);
     outer->addWidget(scroll);
-    layout->setContentsMargins(4, 8, 4, 8);
-    layout->setSpacing(8);
+    m_grid->setContentsMargins(4, 8, 4, 8);
+    m_grid->setSpacing(8);
 
     m_undoButton = createActionButton(QStringLiteral(":/icons/icons/selection/undo.svg"), QStringLiteral("Отменить"), QStringLiteral("Ctrl+Z"));
     connect(m_undoButton, &QToolButton::clicked, this, &SelectionToolStrip::undoRequested);
-    layout->addWidget(m_undoButton);
 
     m_redoButton = createActionButton(QStringLiteral(":/icons/icons/selection/redo.svg"), QStringLiteral("Повторить"), QStringLiteral("Ctrl+Y"));
     connect(m_redoButton, &QToolButton::clicked, this, &SelectionToolStrip::redoRequested);
-    layout->addWidget(m_redoButton);
 
     auto *frontButton = createActionButton(QStringLiteral(":/icons/icons/selection/send-front.svg"), QStringLiteral("Переместить на передний план"), QStringLiteral("Ctrl+]"));
     connect(frontButton, &QToolButton::clicked, this, [this]() {
         emit alignRequested(SendToFront);
     });
     m_selectionButtons.append(frontButton);
-    layout->addWidget(frontButton);
 
     auto *backButton = createActionButton(QStringLiteral(":/icons/icons/selection/send-back.svg"), QStringLiteral("Переместить на задний план"), QStringLiteral("Ctrl+["));
     connect(backButton, &QToolButton::clicked, this, [this]() {
         emit alignRequested(SendToBack);
     });
     m_selectionButtons.append(backButton);
-    layout->addWidget(backButton);
 
     auto *groupButton = createActionButton(QStringLiteral(":/icons/icons/selection/group.svg"), QStringLiteral("Сгруппировать"), QStringLiteral("Ctrl+G"));
     connect(groupButton, &QToolButton::clicked, this, &SelectionToolStrip::groupRequested);
     m_selectionButtons.append(groupButton);
-    layout->addWidget(groupButton);
 
     auto *ungroupButton = createActionButton(QStringLiteral(":/icons/icons/selection/ungroup.svg"), QStringLiteral("Разгруппировать"), QStringLiteral("Ctrl+Shift+G"));
     connect(ungroupButton, &QToolButton::clicked, this, &SelectionToolStrip::ungroupRequested);
     m_selectionButtons.append(ungroupButton);
-    layout->addWidget(ungroupButton);
 
     for (const auto orientation : {Qt::Vertical, Qt::Horizontal}) {
         const bool vertical = orientation == Qt::Vertical;
@@ -67,7 +74,6 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
         button->setObjectName(vertical ? "VerticalSymmetryButton" : "HorizontalSymmetryButton");
         connect(button, &QToolButton::clicked, this, [this, orientation] { emit symmetryRequested(orientation); });
         m_symmetryButtons.append(button);
-        layout->addWidget(button);
     }
 
     auto *mergeButton = createActionButton(QStringLiteral(":/icons/icons/selection/merge-static.svg"),
@@ -75,7 +81,6 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
     mergeButton->setObjectName("MergeStaticButton");
     connect(mergeButton, &QToolButton::clicked, this, &SelectionToolStrip::mergeStaticRequested);
     m_selectionButtons.append(mergeButton);
-    layout->addWidget(mergeButton);
 
     // ActionDef - иконка, подпись, сочетание клавиш и команда кнопки выравнивания.
     struct ActionDef
@@ -101,25 +106,22 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
             emit alignRequested(id);
         });
         m_selectionButtons.append(button);
-        layout->addWidget(button);
     }
-
-    layout->addStretch();
 
     m_copyButton = createActionButton(QStringLiteral(":/icons/icons/selection/copy.svg"), QStringLiteral("Копировать"), QStringLiteral("Ctrl+C"));
     connect(m_copyButton, &QToolButton::clicked, this, &SelectionToolStrip::copyRequested);
     m_selectionButtons.append(m_copyButton);
-    layout->addWidget(m_copyButton);
 
     m_pasteButton = createActionButton(QStringLiteral(":/icons/icons/selection/paste.svg"), QStringLiteral("Вставить"), QStringLiteral("Ctrl+V"));
     connect(m_pasteButton, &QToolButton::clicked, this, &SelectionToolStrip::pasteRequested);
-    layout->addWidget(m_pasteButton);
 
     m_deleteButton = createActionButton(QStringLiteral(":/icons/icons/selection/delete.svg"), QStringLiteral("Удалить объект"), QStringLiteral("Delete / Backspace"));
     connect(m_deleteButton, &QToolButton::clicked, this, &SelectionToolStrip::deleteRequested);
     m_selectionButtons.append(m_deleteButton);
-    layout->addWidget(m_deleteButton);
 
+    m_columns = ApplicationSettings::create().value("editor/toolStripColumns", 1).toInt() == 2 ? 2 : 1;
+    setProperty("columns", m_columns);
+    rebuildGrid();
     setSelectionActive(false);
     setHistoryAvailable(false, false);
     setPasteAvailable(false);
@@ -169,5 +171,65 @@ QToolButton* SelectionToolStrip::createActionButton(const QString &iconPath, con
     button->setIcon(QIcon(iconPath));
     button->setToolTip(shortcutText.isEmpty() ? toolTip : QStringLiteral("%1 (%2)").arg(toolTip, shortcutText));
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    m_actionButtons.append(button);
     return button;
+}
+
+void SelectionToolStrip::rebuildGrid()
+{
+    const int oldRows = m_grid->rowCount();
+    while (auto *item = m_grid->takeAt(0)) delete item;
+    for (int row = 0; row < oldRows; ++row) m_grid->setRowStretch(row, 0);
+    const int mainCount = m_actionButtons.size() - 3;
+    for (int i = 0; i < mainCount; ++i)
+        m_grid->addWidget(m_actionButtons[i], i / m_columns, i % m_columns, Qt::AlignHCenter);
+    const int spacer = (mainCount + m_columns - 1) / m_columns;
+    m_grid->setRowStretch(spacer, 1);
+    for (int i = mainCount; i < m_actionButtons.size(); ++i)
+        m_grid->addWidget(m_actionButtons[i], spacer + 1 + (i - mainCount) / m_columns,
+                          (i - mainCount) % m_columns, Qt::AlignHCenter);
+    m_grid->invalidate();
+}
+
+void SelectionToolStrip::setColumnCount(int columns)
+{
+    columns = qBound(1, columns, 2);
+    if (m_columns == columns) return;
+    m_columns = columns;
+    setProperty("columns", columns);
+    style()->unpolish(this);
+    style()->polish(this);
+    rebuildGrid();
+    updateGeometry();
+    ApplicationSettings::create().setValue("editor/toolStripColumns", columns);
+    emit columnCountChanged(columns);
+}
+
+bool SelectionToolStrip::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched != m_resizeGrip) return BasePanel::eventFilter(watched, event);
+    if (event->type() == QEvent::MouseButtonPress) {
+        auto *mouse = static_cast<QMouseEvent *>(event);
+        if (mouse->button() == Qt::LeftButton) {
+            m_resizing = true;
+            m_resizeAnchor = mouse->globalPosition().x();
+            return true;
+        }
+    } else if (event->type() == QEvent::MouseMove && m_resizing) {
+        const auto x = static_cast<QMouseEvent *>(event)->globalPosition().x();
+        const auto delta = m_resizeAnchor - x;
+        if ((m_columns == 1 && delta > 24) || (m_columns == 2 && delta < -24)) {
+            m_resizeAnchor = x;
+            setColumnCount(m_columns == 1 ? 2 : 1);
+        }
+        return true;
+    } else if (event->type() == QEvent::MouseButtonRelease) {
+        if (static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+            m_resizing = false;
+            return true;
+        }
+    } else if (event->type() == QEvent::UngrabMouse || event->type() == QEvent::Hide) {
+        m_resizing = false;
+    }
+    return BasePanel::eventFilter(watched, event);
 }

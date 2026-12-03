@@ -459,6 +459,69 @@ bool StaticImageDocument::split(int index, Qt::Orientation orientation, int coor
     return true;
 }
 
+QList<QLineF> StaticImageDocument::cutLines(int region, Qt::Orientation orientation, int coordinate,
+                                          bool through, bool symmetric) const
+{
+    if (region < 0 || region >= regions.size())
+        return {};
+    const bool vertical = orientation == Qt::Vertical;
+    const auto source = regions[region].rect;
+    const int start = vertical ? source.x() : source.y();
+    const int length = vertical ? source.width() : source.height();
+    if (coordinate <= start || coordinate >= start + length)
+        return {};
+    const auto bounds = through ? QRect(QPoint(), size) : source;
+    const int from = vertical ? bounds.y() : bounds.x();
+    const int to = from + (vertical ? bounds.height() : bounds.width());
+    QList<int> coordinates{coordinate};
+    const int opposite = (vertical ? size.width() : size.height()) - coordinate;
+    if (symmetric && opposite != coordinate)
+        coordinates.append(opposite);
+    QList<QLineF> lines;
+    for (int position : coordinates)
+        for (const auto &part : regions)
+        {
+            const auto r = part.rect;
+            const int axisStart = vertical ? r.x() : r.y();
+            const int axisEnd = axisStart + (vertical ? r.width() : r.height());
+            const int crossStart = vertical ? r.y() : r.x();
+            const int crossEnd = crossStart + (vertical ? r.height() : r.width());
+            if (position <= axisStart || position >= axisEnd || crossStart >= to || crossEnd <= from)
+                continue;
+            // Сохраняем прямоугольность частей и при несимметричном исходном разбиении.
+            lines.append(vertical ? QLineF(position, crossStart, position, crossEnd)
+                                  : QLineF(crossStart, position, crossEnd, position));
+        }
+    return lines;
+}
+
+bool StaticImageDocument::splitCuts(int region, Qt::Orientation orientation, int coordinate,
+                                   bool through, bool symmetric)
+{
+    const auto lines = cutLines(region, orientation, coordinate, through, symmetric);
+    if (lines.isEmpty())
+        return false;
+    auto next = *this;
+    const bool vertical = orientation == Qt::Vertical;
+    for (const auto &line : lines)
+        for (int i = next.regions.size() - 1; i >= 0; --i)
+        {
+            const auto r = next.regions[i].rect;
+            const int position = qRound(vertical ? line.x1() : line.y1());
+            const int start = vertical ? r.x() : r.y();
+            const int end = start + (vertical ? r.width() : r.height());
+            const int crossStart = vertical ? r.y() : r.x();
+            const int crossEnd = crossStart + (vertical ? r.height() : r.width());
+            const int from = qRound(vertical ? line.y1() : line.x1());
+            const int to = qRound(vertical ? line.y2() : line.x2());
+            if (position > start && position < end && crossStart >= from && crossEnd <= to)
+                if (!next.split(i, orientation, position))
+                    return false;
+        }
+    *this = std::move(next);
+    return true;
+}
+
 bool StaticImageDocument::mergeRegions(QList<int> indexes)
 {
     std::sort(indexes.begin(), indexes.end());
