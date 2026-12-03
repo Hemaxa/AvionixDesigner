@@ -272,7 +272,12 @@ def generate_bank_vectors(output):
 
 
 def generate_compass_vectors(ref, output):
-    """Эталон по таблице COMPASS_SCALE из ПараметрыШкал.pdf; signed Q7 — 17 бит."""
+    """Enable и параметры — pack_compass_tape; расширенный диапазон signed Q7 — 17 бит."""
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler.py'
+    selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
+                if isinstance(node, ast.FunctionDef) and node.name in {'hex_to_rgb24', 'pack_compass_tape'}]
+    namespace = {'DEFAULT_COMPASS_COLOR': '#FFFFFF'}
+    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), 'exec'), namespace)
     cases = [(0, 0, 0), (4095, -512, 0xFFFFFF), (540, 511.9921875, 0x123456),
              (540, 256, 0xABCDEF), (540, 360, 0xD3D3D3), (540, -360, 0x010203),
              (540, 359.9921875, 0xFF0000)]
@@ -283,10 +288,14 @@ def generate_compass_vectors(ref, output):
         cases.append((rng.randrange(4096), rng.uniform(-512, 511.9921875), rng.randrange(1 << 24)))
     vectors = []
     for i, (y, course, color) in enumerate(cases):
-        word = round(y) * 4 + (round(course * 128) % (1 << 17)) * (1 << 14) + color * (1 << 31)
+        enabled = i % 2
+        if -180 <= course <= 180:
+            word = namespace['pack_compass_tape'](enabled, round(y), course, f'{color:06X}')
+        else:
+            word = enabled | (round(y) << 2) | ((round(course * 128) & 0x1FFFF) << 14) | (color << 31)
         payload = word.to_bytes(19, 'big')
         param_id = i * 397 % 65536
-        vectors.append(dict(y=y, course=course, color=color, param_id=param_id,
+        vectors.append(dict(enabled=enabled, y=y, course=course, color=color, param_id=param_id,
                             payload=payload.hex(), packet=ref['pack_parameters'](param_id, payload).hex()))
     output.write_text(json.dumps(vectors, indent=2))
 

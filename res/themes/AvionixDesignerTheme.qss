@@ -819,17 +819,20 @@ QDialog#FontExportDialog QScrollBar::handle:horizontal:hover {
     background: ${accent};
 }
 
-QDialog#UartStreamingDialog {
+QDialog#UartStreamingDialog,
+QDialog#UartDebugDialog {
     background-color: ${window};
 }
 
 QDialog#NewProjectDialog QLabel,
-QDialog#UartStreamingDialog QLabel {
+QDialog#UartStreamingDialog QLabel,
+QDialog#UartDebugDialog QLabel {
     color: ${muted};
 }
 
 QDialog#NewProjectDialog #DialogTitleLabel,
-QDialog#UartStreamingDialog #DialogTitleLabel {
+QDialog#UartStreamingDialog #DialogTitleLabel,
+QDialog#UartDebugDialog #DialogTitleLabel {
     color: ${text};
 }
 
@@ -924,7 +927,8 @@ QScrollBar::sub-page:horizontal {
 /* Высота полей UART задаётся стилем целиком, без конфликта с fixedHeight. */
 QDialog#UartStreamingDialog QComboBox,
 QDialog#UartStreamingDialog QSpinBox,
-QDialog#UartStreamingDialog QPushButton {
+QDialog#UartStreamingDialog QPushButton,
+QDialog#UartDebugDialog QPushButton {
     min-height: 32px; max-height: 32px; padding: 0 10px;
 }
 
@@ -1015,6 +1019,8 @@ QDialog#SettingsWindow #SettingsNavigationList { min-width: 180px; max-width: 18
 #StaticMaskSplitter { qproperty-handleWidth: 10; }
 #NewProjectDialog #DialogFieldLabel { min-width: 92px; }
 #FpgaStreamingSeparator { min-height: 1px; max-height: 1px; background: ${border}; border: none; }
+QDialog#UartDebugDialog #UartDebugStatus { color: ${text}; font-weight: 600; }
+#UartDebugDetails { color: ${muted}; }
 
 /* Стрелки находятся внутри рамки; системные подложки не перекрывают скругления. */
 QComboBox::drop-down {

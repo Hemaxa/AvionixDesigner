@@ -82,6 +82,7 @@ bool ProjectManager::loadFromFile(const QString &fileName)
         return false;
     }
 
+    FpgaSchemaRegistry::instance()->upgradeLegacyCompassScale(doc);
     const auto sourceDocument = FpgaCompiledDocument::fromDomDocument(doc, &m_lastErrorMessage);
     if (!sourceDocument.isValid()) {
         emit logMessage(tr("ОШИБКА: %1").arg(m_lastErrorMessage));

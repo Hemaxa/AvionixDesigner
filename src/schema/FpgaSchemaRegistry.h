@@ -38,6 +38,8 @@ public:
 
     // Проверяет единственный поддерживаемый формат без псевдонимов и старых схем.
     bool validateXml(const QDomDocument &document, QString *errorMessage = nullptr) const;
+    // Старые проекты считали бит Enable резервным; обновляет только эту известную схему.
+    void upgradeLegacyCompassScale(QDomDocument &document) const;
 
     // возвращает поля схемы в аппаратном порядке
     QList<FpgaSchemaField> fieldsForSchema(const QString &schemaName) const;
