@@ -903,8 +903,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
         }
         auto pivotNode = object.firstChildElement("rotation-pivot");
         if ((!reading && ptr->editorRotationPivot()) || (reading && !pivotNode.isNull())) {
-            const auto *image = dynamic_cast<ImageObject *>(ptr.data());
-            if ((!image || !image->isRotationObject()) && !dynamic_cast<RotationObject *>(ptr.data())) {
+            if (!ptr->supportsRotationHandle()) {
                 root.fail("Редакторский центр вращения задан у неподдерживаемого объекта."); return false;
             }
             if (!reading) pivotNode = append(object, "rotation-pivot");

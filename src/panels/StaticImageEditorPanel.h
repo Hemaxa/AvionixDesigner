@@ -62,6 +62,8 @@ class StaticImageEditorPanel : public BasePanel
     static ImageStatistics statisticsFor(const StaticImageDocument &document);
     void updateStatistics();
     void saveHistory();
+    void splitRegion(int region, Qt::Orientation orientation, int coordinate,
+                     bool through = false, bool symmetric = false);
     void undoDraft(bool redo = false);
     void openRegion(int region);
     void showOverview();

@@ -993,7 +993,6 @@ QSlider#StaticEraserSlider::handle:horizontal { width: ${static.brushHandle}px; 
 #StaticImageEditorPanel QPushButton[staticTool="true"] { qproperty-iconSize: 28px 28px; }
 QDialog#SettingsWindow QPushButton#ColorSwatchButton { qproperty-iconSize: ${swatch.settings.width}px ${swatch.settings.height}px; }
 
-#SelectionToolStrip { min-width: 80px; max-width: 80px; }
 #WorkspaceLayerCombo { min-width: 166px; max-width: 166px; }
 QDialog#SettingsWindow #SettingsNavigationList { min-width: 180px; max-width: 180px; }
 #ObjectListTypeLabel, #ObjectListRowLabel { min-height: 24px; }

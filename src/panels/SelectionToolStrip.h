@@ -5,8 +5,11 @@
 #include "BasePanel.h"
 
 #include <QList>
+#include <QPointer>
 
 class QToolButton;
+class QGridLayout;
+class QScrollArea;
 
 // SelectionToolStrip - компактная вертикальная панель быстрых действий над выделением.
 class SelectionToolStrip : public BasePanel
@@ -28,6 +31,8 @@ public:
     };
 
     explicit SelectionToolStrip(QWidget *parent = nullptr);
+    int columnCount() const { return m_columns; }
+    void setColumnCount(int columns);
 
 public slots:
     // включает или выключает команды, которым нужно выделение
@@ -40,6 +45,7 @@ public slots:
     void setCopyAvailable(bool available);
 
 signals:
+    void columnCountChanged(int columns);
     // запрашивает выравнивание или изменение порядка слоёв
     void alignRequested(int actionId);
     // запрашивает отмену последнего действия
@@ -59,11 +65,23 @@ signals:
     void mergeStaticRequested();
     void symmetryRequested(Qt::Orientation orientation);
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
+    void rebuildGrid();
+    void updatePanelWidth();
     // создаёт кнопку панели быстрых действий с иконкой и подсказкой
     QToolButton* createActionButton(const QString &iconPath, const QString &toolTip, const QString &shortcutText = QString());
 
     QList<QToolButton*> m_selectionButtons;
+    QList<QToolButton*> m_actionButtons;
+    QGridLayout *m_grid = nullptr;
+    QScrollArea *m_scroll = nullptr;
+    int m_columns = 1;
+    qreal m_resizeAnchor = 0;
+    bool m_resizing = false;
+    QPointer<QWidget> m_resizeOwner;
     QList<QToolButton*> m_symmetryButtons;
     QToolButton *m_undoButton = nullptr;
     QToolButton *m_redoButton = nullptr;

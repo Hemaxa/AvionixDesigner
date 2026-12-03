@@ -28,6 +28,7 @@
 #include <QSet>
 #include <QUrl>
 #include <QVector>
+#include <QMenu>
 #include "BaseObject.h"
 #include <QtMath>
 
@@ -87,7 +88,12 @@ ViewportPanel::ViewportPanel(QWidget *parent)
     setAcceptDrops(true);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    setToolTip(tr("Alt/Option перед перетаскиванием выделения — переместить копию. При перетаскивании: Shift — движение по одной оси, Alt/Option после начала обычного движения — временно отключить привязки. Равные промежутки показываются автоматически при привязке к объектам. Shift при изменении размера — сохранить пропорции. Shift при повороте — шаг 15°. Ctrl при повороте — шаг 90°. %1 внутри выделенного вращающегося объекта — поставить центр вращения.").arg(EditorGestures::rotationPivotShortcut()));
+    m_objectPickTimer.setSingleShot(true);
+    connect(&m_objectPickTimer, &QTimer::timeout, this, &ViewportPanel::showObjectPicker);
+    connect(ProjectManager::instance(), &ProjectManager::projectLoaded, this, &ViewportPanel::resetObjectPick);
+    connect(ProjectManager::instance(), &ProjectManager::projectChanged, this, &ViewportPanel::resetObjectPick);
+    connect(ProjectManager::instance(), &ProjectManager::editorLayerViewChanged, this, &ViewportPanel::resetObjectPick);
+    setToolTip(tr("Повторные щелчки в одной точке — перебрать объекты сверху вниз. Удержание ЛКМ без движения — список объектов под курсором. Alt/Option перед перетаскиванием выделения — переместить копию. При перетаскивании: Shift — движение по одной оси, Alt/Option после начала обычного движения — временно отключить привязки. Равные промежутки показываются автоматически при привязке к объектам. Shift при изменении размера — сохранить пропорции. Shift при повороте — шаг 15°. Ctrl при повороте — шаг 90°. %1 внутри выделенного вращающегося объекта — поставить центр вращения.").arg(EditorGestures::rotationPivotShortcut()));
 
     // подключаемся к сигналу загрузки проекта
     connect(ProjectManager::instance(), &ProjectManager::projectLoaded, this, QOverload<>::of(&QWidget::update));
@@ -136,6 +142,7 @@ double ViewportPanel::getScale() const
 
 void ViewportPanel::resetView()
 {
+    resetObjectPick();
     // сбрасываем все параметры вида
     m_scale = 1.0;
     m_offsetX = 0;
@@ -156,6 +163,12 @@ QPointF ViewportPanel::pastePosition() const
 
 void ViewportPanel::keyPressEvent(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_Escape && m_pickPending) {
+        resetObjectPick();
+        m_suppressPickRelease = true;
+        m_dragMode = None;
+        event->accept(); return;
+    }
     if (event->key() == Qt::Key_Escape && m_dragMode == Move && (m_dragDuplicatePending || m_dragDuplicating)) {
         const bool duplicated = m_dragDuplicating;
         const auto selection = m_dragOriginalSelection;
@@ -1020,6 +1033,7 @@ void ViewportPanel::paintEvent(QPaintEvent *event)
 
 void ViewportPanel::wheelEvent(QWheelEvent *event)
 {
+    resetObjectPick();
     // масштабирование при зажатом Ctrl
     if (event->modifiers() & Qt::ControlModifier) {
         const double zoomStep = 0.1;
@@ -1036,8 +1050,101 @@ void ViewportPanel::wheelEvent(QWheelEvent *event)
     }
 }
 
+QList<int> ViewportPanel::objectsAt(const QPointF &position) const
+{
+    auto *project = ProjectManager::instance();
+    QList<int> hits;
+    QSet<int> seen;
+    for (int i = 0; i < project->getObjectCount(); ++i) {
+        const auto object = project->getObjectAt(i);
+        if (seen.contains(i) || !project->isObjectVisibleInEditor(object.data())
+            || object->isSelectionLocked() || !object->contains(position)) continue;
+        hits.append(i);
+        for (int member : project->groupMembersForObject(i)) seen.insert(member);
+    }
+    return hits;
+}
+
+void ViewportPanel::selectHitObject(int index)
+{
+    auto *project = ProjectManager::instance();
+    const auto object = project->getObjectAt(index);
+    if (!object || object->isSelectionLocked() || !project->isObjectVisibleInEditor(object.data())) return;
+    auto members = project->groupMembersForObject(index);
+    if (members.isEmpty()) members.append(index);
+    setSelectedIndexes(members);
+    emit objectSelected(m_selectedIndex);
+    emit selectionChanged(m_selectedIndexes);
+    update();
+}
+
+void ViewportPanel::prepareObjectPick(const QPoint &position)
+{
+    m_pickCandidates = objectsAt(mapToCanvas(position));
+    m_pickPending = m_pickCandidates.size() > 1;
+    if (!m_pickPending) { m_cycleCandidates.clear(); return; }
+    const bool repeated = QLineF(position, m_cyclePosition).length() < 5
+        && m_pickCandidates == m_cycleCandidates && m_selectedIndexes == m_cycleSelection;
+    m_nextPick = m_pickCandidates.first();
+    if (repeated) {
+        for (int i = 0; i < m_pickCandidates.size(); ++i)
+            if (m_cycleSelection.contains(m_pickCandidates[i])) {
+                m_nextPick = m_pickCandidates[(i + 1) % m_pickCandidates.size()]; break;
+            }
+    }
+    m_pickPressPosition = position;
+    m_objectPickTimer.start(qMax(400, QApplication::startDragTime()));
+}
+
+void ViewportPanel::showObjectPicker()
+{
+    if (!m_pickPending || !isVisible()) return;
+    m_pickPending = false;
+    m_suppressPickRelease = true;
+    m_dragMode = None;
+    auto *menu = new QMenu(this);
+    menu->setObjectName("ViewportObjectPicker");
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    m_objectPickMenu = menu;
+    menu->addSection(tr("Объекты под курсором"));
+    auto *project = ProjectManager::instance();
+    for (int index : m_pickCandidates) {
+        const auto object = project->getObjectAt(index);
+        if (!object) continue;
+        auto name = object->customName().isEmpty() ? object->getDisplayName() : object->customName();
+        name.replace('&', "&&"); // QMenu не должен превращать имя объекта в мнемонику.
+        auto *action = menu->addAction(name);
+        action->setCheckable(true);
+        action->setChecked(m_selectedIndexes.contains(index));
+        connect(action, &QAction::triggered, this, [this, object] {
+            selectHitObject(ProjectManager::instance()->getObjects().indexOf(object));
+            m_cycleCandidates.clear();
+        });
+    }
+    menu->popup(mapToGlobal(m_pickPressPosition) + QPoint(8, 8));
+}
+
+void ViewportPanel::resetObjectPick()
+{
+    m_objectPickTimer.stop();
+    m_pickPending = false;
+    m_cycleCandidates.clear();
+    m_cycleSelection.clear();
+    if (m_objectPickMenu) m_objectPickMenu->close();
+}
+
+void ViewportPanel::focusOutEvent(QFocusEvent *event)
+{
+    m_objectPickTimer.stop();
+    m_pickPending = false;
+    BasePanel::focusOutEvent(event);
+}
+
 void ViewportPanel::mousePressEvent(QMouseEvent *event)
 {
+    m_objectPickTimer.stop();
+    m_pickPending = false;
+    m_suppressPickRelease = false;
     setFocus(Qt::MouseFocusReason);
     m_dragHistoryRecorded = false;
     m_dragEditedObjects = false;
@@ -1102,6 +1209,8 @@ void ViewportPanel::mousePressEvent(QMouseEvent *event)
             }
         }
 
+        if (event->modifiers() == Qt::NoModifier) prepareObjectPick(event->pos());
+        else m_cycleCandidates.clear();
         const bool additive = !m_dragDuplicatePending && (event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier | Qt::MetaModifier));
         m_marqueeBaseSelection = additive ? m_selectedIndexes : QList<int>{};
         if (additive) {
@@ -1223,6 +1332,7 @@ void ViewportPanel::mousePressEvent(QMouseEvent *event)
             m_marqueeCurrentPos = canvasPos;
         }
     } else if (event->button() == Qt::MiddleButton || event->button() == Qt::RightButton) {
+        resetObjectPick();
         m_dragMode = Pan;
         m_lastMousePos = event->pos(); // Для пана используем экранные координаты
     }
@@ -1230,6 +1340,10 @@ void ViewportPanel::mousePressEvent(QMouseEvent *event)
 
 void ViewportPanel::mouseMoveEvent(QMouseEvent *event)
 {
+    if (m_pickPending) {
+        if ((event->pos() - m_pickPressPosition).manhattanLength() < QApplication::startDragDistance()) return;
+        resetObjectPick();
+    }
     if (m_dragMode == SymmetryAxisMove) {
         const auto position = mapToCanvas(event->pos());
         auto *project = ProjectManager::instance();
@@ -1368,7 +1482,14 @@ void ViewportPanel::mouseMoveEvent(QMouseEvent *event)
 
 void ViewportPanel::mouseReleaseEvent(QMouseEvent *event)
 {
-    Q_UNUSED(event);
+    m_objectPickTimer.stop();
+    if (m_suppressPickRelease) {
+        m_suppressPickRelease = false;
+        m_dragMode = None;
+        return;
+    }
+    const bool pick = m_pickPending && event->button() == Qt::LeftButton && !m_dragEditedObjects;
+    m_pickPending = false;
 
     if (m_dragMode == MarqueeSelect) {
         auto pm = ProjectManager::instance();
@@ -1413,6 +1534,12 @@ void ViewportPanel::mouseReleaseEvent(QMouseEvent *event)
     m_dragEditedObjects = false;
     m_dragDuplicatePending = m_dragDuplicating = false;
     m_dragOriginalSelection.clear();
+    if (pick) {
+        selectHitObject(m_nextPick);
+        m_cyclePosition = event->pos();
+        m_cycleCandidates = m_pickCandidates;
+        m_cycleSelection = m_selectedIndexes;
+    }
     update();
 }
 

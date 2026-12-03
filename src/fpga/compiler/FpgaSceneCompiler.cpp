@@ -185,12 +185,6 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
         object.type = source.type;
         object.leftAnchored = source.leftAnchored;
         object.iparams = source.iparams;
-        if (source.type == QStringLiteral("engine_scale")) {
-            if (source.iparams.size() != 1 || !source.data.isEmpty())
-                return fail(QStringLiteral("ENGINE_SCALE требует одно слово iparam и не использует растровую память."));
-            if (!scene.warnings.contains(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python.")))
-                scene.warnings.append(QStringLiteral("Шкала тяги: рисунок приближённый по фотографиям; параметры соответствуют Python."));
-        }
         if (source.type == QStringLiteral("pitch_scale") && (source.iparams.size() != 1 || !source.data.isEmpty()))
             return fail(QStringLiteral("PITCH_SCALE требует одно слово iparam и не использует растровую память."));
         if (source.type == QStringLiteral("engine_scale")) {

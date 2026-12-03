@@ -53,14 +53,12 @@ compile_commands.json
 
 *_qmlcache.qrc
 
-# Локальные данные, архивы и файлы операционной системы
-/build
-/FrameGUI
-.DS_Store
-/docs/FrameGUI
-/tools
-/Работающая версия
-
 # Python check caches
 __pycache__/
 *.pyc
+
+# Мои добавления
+/build
+.DS_Store
+/docs/FrameGUI
+/tools

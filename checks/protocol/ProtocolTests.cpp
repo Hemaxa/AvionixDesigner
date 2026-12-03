@@ -583,6 +583,115 @@ private slots:
         p->createNewProject("Unsupported pivot",320,240,Qt::black);p->addObject("rectangle");
         QVERIFY(!p->setObjectRotationPivot(0,p->getObjectAt(0)->getBoundingRect().center()));
     }
+    void rotationPivotCoordinateProperties() {
+        auto *project = ProjectManager::instance(); QTemporaryDir temporary;
+        for (const QString type : {QString("rotationobject"), QString("pitch_scale"), QString("bank_scale")}) {
+            project->createNewProject("Exact pivot", 1920, 1080, Qt::black);
+            QVERIFY(project->addObject(type) >= 0);
+            auto object = project->getObjectAt(0);
+            const auto center = object->rotationCenter();
+            const auto bounds = object->getBoundingRect();
+            const auto hardware = project->buildCompiledFpgaXml().toByteArray();
+            ObjectPropertiesPanel properties; properties.resize(420, 820); properties.showSelectedObjects({0}); properties.show();
+            auto *table = properties.findChild<QTableWidget *>("PropertiesTable"); QVERIFY(table);
+            int rowX = -1, rowY = -1;
+            for (int row = 0; row < table->rowCount(); ++row) {
+                if (table->item(row, 0)->text() == "Ось вращения X") rowX = row;
+                if (table->item(row, 0)->text() == "Ось вращения Y") rowY = row;
+            }
+            QVERIFY(rowX >= 0 && rowY >= 0);
+            QVERIFY(table->item(rowX, 1)->flags().testFlag(Qt::ItemIsEditable));
+            table->item(rowX, 1)->setText(QString::number(center.x()) + "+12.5");
+            table->item(rowY, 1)->setText(QString::number(center.y()) + "-7.25");
+            const auto expected = center + QPointF(12.5, -7.25);
+            QVERIFY(QLineF(object->rotationCenter(), expected).length() < 1e-8);
+            QCOMPARE(object->getBoundingRect(), bounds);
+            QCOMPARE(project->buildCompiledFpgaXml().toByteArray(), hardware);
+            QVERIFY(!project->setObjectProperty(object.data(), "Ось вращения X", "1/0"));
+            QVERIFY(!project->setObjectProperty(object.data(), "Ось вращения Y", "nan"));
+            QVERIFY(QLineF(object->rotationCenter(), expected).length() < 1e-8);
+            QVERIFY(project->undo()); object = project->getObjectAt(0);
+            QVERIFY(QLineF(object->rotationCenter(), QPointF(expected.x(), center.y())).length() < 1e-8);
+            QVERIFY(project->redo()); object = project->getObjectAt(0);
+            QVERIFY(QLineF(object->rotationCenter(), expected).length() < 1e-8);
+            const auto path = temporary.filePath(type + ".xml");
+            QVERIFY2(project->saveToFile(path), qPrintable(project->lastErrorMessage()));
+            QVERIFY2(project->loadFromFile(path), qPrintable(project->lastErrorMessage()));
+            QVERIFY(QLineF(project->getObjectAt(0)->rotationCenter(), expected).length() < .02);
+            if (type == "rotationobject") {
+                properties.showSelectedObjects({0}); QTest::qWait(5);
+                QVERIFY(properties.grab().save(QCoreApplication::applicationDirPath() + "/rotation-pivot-properties.png"));
+            }
+        }
+        project->createNewProject("Mixed pivots", 1920, 1080, Qt::black);
+        project->addObject("bank_scale"); project->addObject("pitch_scale");
+        QVERIFY(project->setObjectsProperty(project->getObjects(), "Ось вращения X", "1000.25"));
+        for (const auto &object : project->getObjects()) QVERIFY(qAbs(object->rotationCenter().x() - 1000.25) < 1e-8);
+        QVERIFY(project->undo());
+        for (const auto &object : project->getObjects()) QCOMPARE(object->rotationCenter().x(), 960.0);
+        project->addObject("rectangle"); ObjectPropertiesPanel properties; properties.showSelectedObjects({0});
+        auto *table = properties.findChild<QTableWidget *>("PropertiesTable");
+        for (int row = 0; row < table->rowCount(); ++row) QVERIFY(!BaseObject::isRotationPivotProperty(table->item(row, 0)->text()));
+    }
+    void overlappingCanvasObjectSelection() {
+        auto *project = ProjectManager::instance(); project->createNewProject("Overlap", 640, 480, Qt::black);
+        for (int i = 0; i < 3; ++i) {
+            project->addObject("rectangle");
+            auto *rectangle = static_cast<RectangleObject *>(project->getObjectAt(0).data());
+            rectangle->x = 100; rectangle->y = 100; rectangle->width = 200; rectangle->height = 200;
+            rectangle->setCustomName(QString("Объект %1").arg(3 - i));
+        }
+        ViewportPanel viewport; viewport.resize(640, 480); viewport.show(); QTest::qWait(5);
+        const QPoint point(qRound(16 + 175 * .95), qRound(12 + 180 * .95));
+        const auto before = project->buildCompiledFpgaXml().toByteArray();
+        for (int expected : {0, 1, 2, 0}) {
+            QTest::mouseClick(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+            QCOMPARE(viewport.getSelectedIndexes(), QList<int>{expected});
+        }
+        QCOMPARE(project->buildCompiledFpgaXml().toByteArray(), before);
+        QTest::mousePress(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QTRY_VERIFY_WITH_TIMEOUT(viewport.findChild<QMenu *>("ViewportObjectPicker"), 1200);
+        QPointer<QMenu> menu = viewport.findChild<QMenu *>("ViewportObjectPicker");
+        QVERIFY(menu->isVisible()); QCOMPARE(menu->actions().size(), 4);
+        const auto choice = menu->actionGeometry(menu->actions()[3]).center();
+        QTest::mouseMove(menu, choice);
+        QTest::mouseRelease(menu, Qt::LeftButton, Qt::NoModifier, choice);
+        QTest::mouseRelease(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(viewport.getSelectedIndexes(), QList<int>{2});
+        QCOMPARE(project->buildCompiledFpgaXml().toByteArray(), before);
+        QTest::qWait(5);
+        QTest::mousePress(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QTRY_VERIFY_WITH_TIMEOUT(viewport.findChild<QMenu *>("ViewportObjectPicker"), 1200);
+        menu = viewport.findChild<QMenu *>("ViewportObjectPicker");
+        QVERIFY(viewport.grab().save(QCoreApplication::applicationDirPath() + "/overlapping-objects.png"));
+        QVERIFY(menu->grab().save(QCoreApplication::applicationDirPath() + "/overlapping-object-picker.png"));
+        QTest::keyClick(menu, Qt::Key_Escape);
+        QTest::mouseRelease(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(viewport.getSelectedIndexes(), QList<int>{2});
+        project->getObjectAt(1)->setSelectionLocked(true); viewport.setSelectedIndexes({});
+        for (int expected : {0, 2, 0}) {
+            QTest::mouseClick(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+            QCOMPARE(viewport.getSelectedIndexes(), QList<int>{expected});
+        }
+        project->getObjectAt(1)->setSelectionLocked(false);
+        const auto moving = project->getObjectAt(0); const auto bounds = moving->getBoundingRect();
+        QTest::mousePress(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        const QPoint end = point + QPoint(40, 0);
+        QMouseEvent move(QEvent::MouseMove, end, viewport.mapToGlobal(end), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(&viewport, &move);
+        QTest::mouseRelease(&viewport, Qt::LeftButton, Qt::NoModifier, end);
+        QCOMPARE(viewport.getSelectedIndexes(), QList<int>{0}); QVERIFY(moving->getBoundingRect() != bounds);
+        QVERIFY(project->undo());
+        project->getObjectAt(0)->setViewVisible(false); viewport.setSelectedIndexes({});
+        QTest::mouseClick(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(viewport.getSelectedIndexes(), QList<int>{1});
+        project->getObjectAt(0)->setViewVisible(true);
+        QVERIFY(project->groupObjects({0, 1}) >= 0); viewport.setSelectedIndexes({});
+        QTest::mouseClick(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(viewport.getSelectedIndexes(), (QList<int>{0, 1}));
+        QTest::mouseClick(&viewport, Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(viewport.getSelectedIndexes(), QList<int>{2});
+    }
     void rotationPivotGestureAndRotation() {
         auto *p=ProjectManager::instance();p->createNewProject("Pivot gesture",640,480,Qt::black);p->addObject("rotationobject");
         auto *rotation=dynamic_cast<RotationObject *>(p->getObjectAt(0).data());
@@ -2163,7 +2272,31 @@ private slots:
         canvas.setDocument(&small); QCOMPARE(changed.last().first().toInt(), 1);
     }
     void settingsFieldsShareColumns() {
-        SettingsWindow window; window.show();
+        SettingsWindow window; QCOMPARE(window.width(), 1280); window.show();
+        auto *navigation = window.findChild<QListWidget *>("SettingsNavigationList"); QVERIFY(navigation);
+        navigation->setCurrentRow(1); QTest::qWait(5);
+        auto *hotkeys = window.findChild<QScrollArea *>("HotkeysScrollArea"); QVERIFY(hotkeys);
+        auto *form = qobject_cast<QFormLayout *>(hotkeys->widget()->layout()); QVERIFY(form);
+        QWidget *firstCut = nullptr;
+        int fieldX = -1;
+        for (int row = 0; row < form->rowCount(); ++row) {
+            auto *labelItem = form->itemAt(row, QFormLayout::LabelRole);
+            auto *fieldItem = form->itemAt(row, QFormLayout::FieldRole);
+            if (!labelItem || !fieldItem) continue;
+            auto *label = qobject_cast<QLabel *>(labelItem->widget());
+            auto *field = fieldItem->widget();
+            if (!label || !field) continue;
+            if (fieldX < 0) fieldX = field->x();
+            QCOMPARE(field->x(), fieldX);
+            QVERIFY(field->x() >= label->geometry().right());
+            QVERIFY(qAbs(field->geometry().center().y() - label->geometry().center().y()) <= 1);
+            if (label->text() == "Разрез на месте:") firstCut = label;
+        }
+        QVERIFY(firstCut);
+        QCOMPARE(hotkeys->horizontalScrollBar()->maximum(), 0);
+        hotkeys->verticalScrollBar()->setValue(firstCut->y() - 15); QTest::qWait(5);
+        QVERIFY(window.grab().save(QCoreApplication::applicationDirPath() + "/settings-hotkeys-columns.png"));
+        navigation->setCurrentRow(0);
         for (int width : {1100, 820, 720}) {
             window.resize(width, 900); QTest::qWait(5);
             auto *reference = window.findChild<QSpinBox *>("FastMoveStepSpin"); QVERIFY(reference);
@@ -2339,6 +2472,186 @@ private slots:
         canvas.setDocument(&document); move(point(0, 0)); QTest::keyPress(&canvas, Qt::Key_V);
         QTest::mouseClick(&canvas, Qt::LeftButton, Qt::NoModifier, point(0, 0)); QTest::keyRelease(&canvas, Qt::Key_V);
         QCOMPARE(cuts.size(), 4);
+    }
+    void staticCutsPreservePixelsAndAreAtomic() {
+        StaticImageDocument source; source.size = QSize(100, 60);
+        StaticImageRegion region; region.rect = QRect(QPoint(), source.size);
+        QByteArray levels(6000, 0);
+        for (int i = 0; i < levels.size(); ++i) levels[i] = char(i % 8);
+        region.masks = {{region.rect, QColor("#abcdef"), levels, true}};
+        source.regions = {region}; source.originalCells = source.cells();
+        const auto image = source.render();
+        QVERIFY(source.split(0, Qt::Horizontal, 30));
+        auto local = source;
+        QVERIFY(local.splitCuts(0, Qt::Vertical, 20, false, false));
+        QCOMPARE(local.regions.size(), 3); QCOMPARE(local.regions.last().rect, QRect(0, 30, 100, 30));
+        for (bool through : {false, true}) for (bool symmetric : {false, true}) {
+            auto document = source;
+            QVERIFY(document.splitCuts(0, Qt::Vertical, 20, through, symmetric));
+            QCOMPARE(document.regions.size(), 2 + (through ? 2 : 1) * (symmetric ? 2 : 1));
+            QCOMPARE(document.render(), image); QCOMPARE(document.cells(), source.cells());
+            QString error; QVERIFY2(document.validate(&error), qPrintable(error));
+        }
+        auto centered = source;
+        QVERIFY(centered.splitCuts(0, Qt::Vertical, 50, true, true));
+        QCOMPARE(centered.regions.size(), 4); // Центральный разрез не дублируется.
+        auto horizontal = source;
+        QVERIFY(horizontal.splitCuts(0, Qt::Horizontal, 10, true, true));
+        QCOMPARE(horizontal.regions.size(), 4); QCOMPARE(horizontal.render(), image);
+        // Зеркальный разрез, уже совпавший с границей, не мешает основному.
+        auto existing = source; QVERIFY(existing.split(0, Qt::Vertical, 80));
+        QVERIFY(existing.splitCuts(0, Qt::Vertical, 20, false, true));
+        QCOMPARE(existing.regions.size(), 4); QCOMPARE(existing.render(), image);
+        // Если второй разрез превышает лимит, первый также не должен применяться.
+        StaticImageDocument full; full.size = QSize(8190, 2); full.nextId = 4096;
+        for (int i = 0; i < 4095; ++i) {
+            StaticImageRegion part; part.id = i + 1; part.rect = QRect(i * 2, 0, 2, 2);
+            full.regions.append(part);
+        }
+        QVERIFY(!full.splitCuts(0, Qt::Horizontal, 1, true, false));
+        QCOMPARE(full.regions.size(), 4095); QCOMPARE(full.nextId, 4096);
+        for (const auto &part : full.regions) QCOMPARE(part.rect.height(), 2);
+    }
+    void staticEditorFourRulersAndCutModifiers() {
+        auto *project = ProjectManager::instance();
+        project->createNewProject("Four rulers", 200, 120, Qt::black);
+        QVERIFY(project->addObject("staticgroup") >= 0);
+        auto *group = static_cast<StaticGroupObject *>(project->getObjectAt(0).data());
+        QImage mask(100, 60, QImage::Format_ARGB32); mask.fill(Qt::white);
+        group->states = {{0, 0, 100, 60, 0, Qt::white, true}}; group->maskImages = {mask};
+        StaticImageEditorPanel editor; editor.resize(1200, 820); editor.show();
+        editor.setSelectedObjects({0}); editor.beginEditing(); QTest::qWait(5);
+        auto *canvas = editor.findChild<StaticImageCanvas *>("StaticPartitionCanvas"); QVERIFY(canvas);
+        auto *undo = editor.findChild<QToolButton *>("StaticDraftUndo"); QVERIFY(undo);
+        auto *redo = editor.findChild<QToolButton *>("StaticDraftRedo"); QVERIFY(redo);
+        auto point = [&](int x, int y) { return canvas->imageTransform().map(QPointF(x, y)).toPoint(); };
+        auto drag = [&](bool vertical, bool opposite, int coordinate, QPoint target, Qt::KeyboardModifiers modifiers) {
+            const auto ruler = vertical ? canvas->horizontalRulerRect(opposite) : canvas->verticalRulerRect(opposite);
+            const auto at = point(coordinate, coordinate);
+            const QPoint handle = vertical ? QPoint(at.x(), qRound(ruler.center().y()))
+                                          : QPoint(qRound(ruler.center().x()), at.y());
+            QTest::mousePress(canvas, Qt::LeftButton, modifiers, handle);
+            QMouseEvent move(QEvent::MouseMove, target, canvas->mapToGlobal(target),
+                             Qt::NoButton, Qt::LeftButton, modifiers);
+            QApplication::sendEvent(canvas, &move);
+            QTest::mouseRelease(canvas, Qt::LeftButton, modifiers, target);
+        };
+        const auto box = canvas->imageTransform().mapRect(QRectF(0, 0, 100, 60));
+        QCOMPARE(canvas->horizontalRulerRect().bottom(), box.top());
+        QCOMPARE(canvas->horizontalRulerRect(true).top(), box.bottom());
+        QCOMPARE(canvas->verticalRulerRect().right(), box.left());
+        QCOMPARE(canvas->verticalRulerRect(true).left(), box.right());
+        for (const auto ruler : {canvas->horizontalRulerRect(), canvas->horizontalRulerRect(true),
+                                canvas->verticalRulerRect(), canvas->verticalRulerRect(true)})
+            QVERIFY(QRectF(canvas->rect()).contains(ruler));
+        const auto before = editor.draft()->render();
+        drag(false, false, 30, point(50, 30), Qt::NoModifier); // Левая линейка.
+        QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, true, 20, point(20, 15), Qt::ControlModifier | Qt::AltModifier); // Нижняя.
+        QCOMPARE(editor.draft()->regions.size(), 6);
+        QCOMPARE(editor.draft()->render(), before);
+        QVERIFY(editor.grab().save(QCoreApplication::applicationDirPath() + "/static-four-rulers.png"));
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        redo->click(); QCOMPARE(editor.draft()->regions.size(), 6);
+        undo->click();
+        drag(false, true, 10, point(20, 10), Qt::AltModifier); // Правая, зеркальная пара.
+        QCOMPARE(editor.draft()->regions.size(), 4);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, false, 20, point(20, 15), Qt::ControlModifier); // Верхняя, насквозь.
+        QCOMPARE(editor.draft()->regions.size(), 4);
+        undo->click();
+        drag(true, true, 20, point(20, 15), Qt::NoModifier); // Обычный локальный разрез.
+        QCOMPARE(editor.draft()->regions.size(), 3);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        drag(true, true, 20, QPoint(2, 2), Qt::ControlModifier | Qt::AltModifier);
+        QCOMPARE(editor.draft()->regions.size(), 2);
+        // Модификаторы меняют предпросмотр даже без движения мыши.
+        const auto target = point(20, 15);
+        const QPoint handle(target.x(), qRound(canvas->horizontalRulerRect(true).center().y()));
+        QTest::mousePress(canvas, Qt::LeftButton, Qt::NoModifier, handle);
+        QMouseEvent move(QEvent::MouseMove, target, canvas->mapToGlobal(target),
+                         Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(canvas, &move);
+        const auto localPreview = canvas->grab().toImage();
+        auto key = [&](QEvent::Type type, int code, Qt::KeyboardModifiers modifiers) {
+            QKeyEvent event(type, code, modifiers); QApplication::sendEvent(canvas, &event);
+        };
+        key(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+        const auto throughPreview = canvas->grab().toImage(); QVERIFY(throughPreview != localPreview);
+        key(QEvent::KeyPress, Qt::Key_Alt, Qt::ControlModifier | Qt::AltModifier);
+        QVERIFY(canvas->grab().toImage() != throughPreview);
+        key(QEvent::KeyRelease, Qt::Key_Alt, Qt::ControlModifier);
+        QCOMPARE(canvas->grab().toImage(), throughPreview);
+        key(QEvent::KeyRelease, Qt::Key_Control, Qt::NoModifier);
+        QCOMPARE(canvas->grab().toImage(), localPreview);
+        key(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+        key(QEvent::KeyPress, Qt::Key_Alt, Qt::ControlModifier | Qt::AltModifier);
+        QTest::mouseRelease(canvas, Qt::LeftButton, Qt::ControlModifier | Qt::AltModifier, target);
+        QCOMPARE(editor.draft()->regions.size(), 6);
+        undo->click(); QCOMPARE(editor.draft()->regions.size(), 2);
+        editor.cancelEditing();
+    }
+    void workspaceToolStripColumns() {
+        auto *project = ProjectManager::instance();
+        project->createNewProject("Tool columns", 1920, 1080, Qt::black);
+        EditorWorkspacePanel workspace; workspace.resize(1000, 720); workspace.show(); QTest::qWait(5);
+        auto *strip = workspace.selectionToolStrip(); strip->setColumnCount(1); QTest::qWait(5);
+        const auto restore = qScopeGuard([strip] { strip->setColumnCount(1); });
+        QVERIFY(!strip->findChild<QWidget *>("SelectionToolResizeGrip"));
+        auto *grip = strip;
+        const QPoint edge(2, 20);
+        const int narrow = strip->width(), viewportWidth = workspace.viewport()->width();
+        const QPoint zoomPoint(120, 120);
+        QWheelEvent zoom(zoomPoint, workspace.viewport()->mapToGlobal(zoomPoint), QPoint(), QPoint(0, 120),
+                         Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(workspace.viewport(), &zoom);
+        QVERIFY(workspace.viewport()->getScale() > 1);
+        const auto global = grip->mapToGlobal(edge);
+        QTest::mouseMove(grip, edge); QCOMPARE(grip->cursor().shape(), Qt::SplitHCursor);
+        QTest::mousePress(grip, Qt::LeftButton, Qt::NoModifier, edge);
+        auto moveGrip = [&](const QPoint &screen) {
+            QMouseEvent move(QEvent::MouseMove, grip->mapFromGlobal(screen), screen,
+                             Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(grip, &move); QTest::qWait(5);
+        };
+        moveGrip(global - QPoint(40, 0));
+        QCOMPARE(strip->columnCount(), 2); QVERIFY(strip->width() > narrow);
+        QCOMPARE(workspace.viewport()->width(), viewportWidth - (strip->width() - narrow));
+        QVERIFY(workspace.viewport()->geometry().right() < strip->geometry().left());
+        QCOMPARE(workspace.viewport()->getScale(), 1.0);
+        auto *scroll = strip->findChild<QScrollArea *>(); QVERIFY(scroll);
+        QCOMPARE(scroll->verticalScrollBar()->maximum(), 0);
+        const int withoutScrollbar = strip->width();
+        const auto buttons = scroll->widget()->findChildren<QToolButton *>(); QCOMPARE(buttons.size(), 18);
+        for (int a = 0; a < buttons.size(); ++a) {
+            QVERIFY(scroll->widget()->rect().contains(buttons[a]->geometry()));
+            for (int b = a + 1; b < buttons.size(); ++b)
+                QVERIFY(!buttons[a]->geometry().intersects(buttons[b]->geometry()));
+        }
+        QCOMPARE(buttons[0]->y(), buttons[1]->y()); QVERIFY(buttons[0]->x() != buttons[1]->x());
+        const int horizontalGap = buttons[1]->x() - (buttons[0]->x() + buttons[0]->width());
+        const int verticalGap = buttons[2]->y() - (buttons[0]->y() + buttons[0]->height());
+        QCOMPARE(horizontalGap, verticalGap); QCOMPARE(verticalGap, 4);
+        const auto right = buttons[1]->mapTo(strip, QPoint(buttons[1]->width(), 0)).x();
+        QCOMPARE(strip->width() - right, 4 + scroll->frameWidth());
+        QCOMPARE(buttons[16]->y(), buttons[17]->y());
+        QCOMPARE(buttons[16]->y() - buttons[14]->geometry().bottom() - 1, verticalGap);
+        QVERIFY(workspace.grab().save(QCoreApplication::applicationDirPath() + "/workspace-two-columns.png"));
+        { SelectionToolStrip restored; QCOMPARE(restored.columnCount(), 2); }
+        moveGrip(global);
+        QTest::mouseRelease(grip, Qt::LeftButton, Qt::NoModifier, edge);
+        QCOMPARE(strip->columnCount(), 1); QCOMPARE(strip->width(), narrow);
+        QCOMPARE(workspace.viewport()->width(), viewportWidth);
+        QVERIFY(buttons[0]->y() != buttons[1]->y()); QCOMPARE(buttons[0]->x(), buttons[1]->x());
+        QVERIFY(workspace.grab().save(QCoreApplication::applicationDirPath() + "/workspace-one-column.png"));
+        strip->setColumnCount(2); workspace.resize(640, 320); QTest::qWait(5);
+        QVERIFY(scroll->verticalScrollBar()->maximum() > 0);
+        QCOMPARE(strip->width(), withoutScrollbar + scroll->verticalScrollBar()->sizeHint().width());
+        for (auto *button : buttons)
+            QVERIFY(button->mapTo(scroll->viewport(), QPoint()).x() + button->width() <= scroll->viewport()->width());
+        workspace.resize(1000, 720); QTest::qWait(5);
+        QCOMPARE(scroll->verticalScrollBar()->maximum(), 0);
+        QCOMPARE(strip->width(), withoutScrollbar);
     }
     void staticEditorMaskOrderAndCompactLayout() {
         auto *p = ProjectManager::instance(); p->createNewProject("Mask order", 80, 80, Qt::black);
@@ -2803,7 +3116,7 @@ private slots:
     void textAddressLimitsAndInvalidXml() {
         QString error;
         auto source = FpgaCompiledDocument::fromDomDocument(textFixture("A"),&error);
-        const int capacity = qMin(FpgaResourceLimits::fontPixels(), FpgaResourceLimits::fontAddressablePixels);
+        const int capacity = FpgaResourceLimits::fontPixels(); // Уже ограничено 16-битным адресом.
         source.fonts[0].maskData = QString(capacity-6,'0') + "707377";
         auto &glyph=source.fonts[0].glyphs['A'];
         glyph.offset = capacity-6;
@@ -3012,15 +3325,13 @@ private slots:
         auto restore=qScopeGuard([&]{qputenv("AVIONIX_SETTINGS_FILE",oldPath);});
         qputenv("AVIONIX_SETTINGS_FILE",temp.filePath("symbols.ini").toUtf8());
         auto settings=ApplicationSettings::create();
-        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
-        settings.setValue("fpga/symbolPixels",65536); settings.sync();
-        QCOMPARE(ApplicationSettings::symbolPixels(),65536); // Явный выбор после миграции сохраняется.
-        settings.remove("fpga/symbolPixelsDefaultVersion"); settings.sync();
-        QCOMPARE(ApplicationSettings::symbolPixels(),98304); // Прежнее значение по умолчанию обновляется один раз.
+        QCOMPARE(ApplicationSettings::symbolPixels(),65536);
+        settings.setValue("fpga/symbolPixels",32768); settings.sync();
+        QCOMPARE(ApplicationSettings::symbolPixels(),32768); // Явная ёмкость сохраняется.
         settings.setValue("fpga/symbolPixels",70000); settings.sync();
-        QCOMPARE(FpgaResourceLimits::fontPixels(),70000);
+        QCOMPARE(FpgaResourceLimits::fontPixels(),65536); // Аппаратный адрес имеет 16 бит.
         settings.setValue("fpga/symbolPixels",100000); settings.sync();
-        QCOMPARE(FpgaResourceLimits::fontPixels(),98304);
+        QCOMPARE(FpgaResourceLimits::fontPixels(),65536);
         settings.setValue("fpga/symbolPixels",0); settings.sync();
         QCOMPARE(FpgaResourceLimits::fontPixels(),1);
         settings.setValue("fpga/symbolPixels",17); settings.sync();
@@ -3046,20 +3357,20 @@ private slots:
         QVERIFY2(FpgaPacketCompiler().compile(staticScene,&error).document.isValid(),qPrintable(error));
         SettingsWindow window;
         auto *pixels=window.findChild<QSpinBox *>("SymbolPixelsSpin"); QVERIFY(pixels);
-        QCOMPARE(pixels->value(),1); QCOMPARE(pixels->maximum(),98304);
+        QCOMPARE(pixels->value(),1); QCOMPARE(pixels->maximum(),65536);
         pixels->setValue(32768);
         QVERIFY(QMetaObject::invokeMethod(&window,"saveSettings",Qt::DirectConnection));
         QCOMPARE(ApplicationSettings::symbolPixels(),32768);
         SettingsWindow reopened;
         QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),32768);
-        reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->setValue(98304);
+        reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->setValue(65536);
         QVERIFY(QMetaObject::invokeMethod(&reopened,"saveSettings",Qt::DirectConnection));
-        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
+        QCOMPARE(ApplicationSettings::symbolPixels(),65536);
         SettingsWindow largeBank;
-        QCOMPARE(largeBank.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),98304);
+        QCOMPARE(largeBank.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),65536);
         QVERIFY(QMetaObject::invokeMethod(&reopened,"resetAllSettings",Qt::DirectConnection));
-        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
-        QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),98304);
+        QCOMPARE(ApplicationSettings::symbolPixels(),65536);
+        QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),65536);
     }
     void editorHardwareDataAndExportToggle() {
         auto *p=ProjectManager::instance(); QTemporaryDir temp; QString error;
@@ -4241,13 +4552,13 @@ private slots:
             const auto edge = transform.map(QPointF(0, -173));
             QVERIFY2(hasColor(edge, angle == 20 ? bank.mark20Color : bank.tickColor),
                      qPrintable(QString("side=%1 angle=%2").arg(side).arg(angle)));
-            // Обычные риски контурные, только отметка 20° закрашена.
-            QVERIFY2(hasColor(middle, angle == 20 ? bank.mark20Color : background),
+            // Все восемь рисок закрашены: шесть серых и две отметки 20°.
+            QVERIFY2(hasColor(middle, angle == 20 ? bank.mark20Color : bank.tickColor),
                      qPrintable(QString("side=%1 angle=%2: fill").arg(side).arg(angle)));
-            if (angle == 20) QVERIFY(!hasColor(middle, background));
+            QVERIFY(!hasColor(middle, background));
         }
         // Удалены прежние центральная риска и верхние подписи 30/45/60.
-        for (int y = 340; y < 530; ++y) for (int x = 760; x < 1160; ++x)
+        for (int y = 273; y < 530; ++y) for (int x = 760; x < 1160; ++x)
             QCOMPARE(preview.pixelColor(x, y), background);
         // Единственное значение «30» подписано под крайними рисками с двух сторон.
         for (int side : {-1, 1}) {
@@ -4258,17 +4569,18 @@ private slots:
             QCOMPARE(pixels, 306); // 34 ячейки цифр 5×7, по 3×3 пикселя.
         }
     }
-    void bankScaleIndicatorFollowsRotationPivot() {
-        const QColor indicator("#1E1EE6");
+    void bankScaleTicksFollowRotationPivot() {
+        const QColor mark20("#9C4868");
         auto render = [](BankScaleObject &bank) {
             QImage frame(1920, 1600, QImage::Format_ARGB32); frame.fill(Qt::black);
             QPainter painter(&frame); bank.draw(painter); return frame;
         };
-        auto indicatorCenter = [&](const QImage &frame) {
+        auto markCenter = [&](const QImage &frame, const QPointF &near) {
             qint64 sumX = 0, sumY = 0; int count = 0;
             for (int y = 0; y < frame.height(); ++y) {
                 const auto *row = reinterpret_cast<const QRgb *>(frame.constScanLine(y));
-                for (int x = 0; x < frame.width(); ++x) if (row[x] == indicator.rgba()) {
+                for (int x = 0; x < frame.width(); ++x) if (row[x] == mark20.rgba()
+                    && QLineF(QPointF(x, y), near).length() < 32) {
                     sumX += x; sumY += y; ++count;
                 }
             }
@@ -4278,7 +4590,12 @@ private slots:
             BankScaleObject initial; initial.centerX = 960; initial.centerY = 800;
             initial.setEditorRotationPivot(localPivot);
             const auto pivot = initial.rotationCenter();
-            const auto original = indicatorCenter(render(initial)); QVERIFY(original.x() > 0);
+            // Следим за одной отметкой: разное число пикселей двух тонких рисок
+            // при повороте может смещать их общий растровый центр масс.
+            QTransform mark; mark.translate(initial.centerX + BankScaleFormat::sideOffset, initial.centerY); mark.rotate(110);
+            const auto original = markCenter(render(initial), mark.map(QPointF(0,
+                -BankScaleFormat::fixedRadius + BankScaleFormat::tickLength / 2.0)));
+            QVERIFY(original.x() > 0);
             for (double angle : {-180., -90., 30., 90., 135., 180.}) {
                 auto bank = qSharedPointerDynamicCast<BankScaleObject>(initial.clone()); QVERIFY(bank);
                 bank->setRotation(angle);
@@ -4287,8 +4604,8 @@ private slots:
                 QTransform rotation; rotation.rotate(angle);
                 const auto expected = pivot + rotation.map(original - pivot);
                 const auto frame = render(*bank);
-                const auto actual = indicatorCenter(frame); QVERIFY(actual.x() > 0);
-                // Упаковка округляет центр до пикселя, растеризация меняет край треугольника.
+                const auto actual = markCenter(frame, expected); QVERIFY(actual.x() > 0);
+                // Упаковка округляет центр до пикселя, растеризация меняет края рисок.
                 QVERIFY2(QLineF(actual, expected).length() < 2,
                     qPrintable(QString("angle=%1 actual=(%2,%3) expected=(%4,%5)")
                         .arg(angle).arg(actual.x()).arg(actual.y()).arg(expected.x()).arg(expected.y())));

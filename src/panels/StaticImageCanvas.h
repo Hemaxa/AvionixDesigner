@@ -31,10 +31,12 @@ class StaticImageCanvas : public QWidget
     void setExactCut(int region, Qt::Orientation orientation, int coordinate);
     void fit();
     QTransform imageTransform() const;
-    QRectF horizontalRulerRect() const;
-    QRectF verticalRulerRect() const;
+    QRectF horizontalRulerRect(bool bottom = false) const;
+    QRectF verticalRulerRect(bool right = false) const;
   signals:
     void splitRequested(int region, Qt::Orientation orientation, int coordinate);
+    void modifiedSplitRequested(int region, Qt::Orientation orientation, int coordinate,
+                                bool through, bool symmetric);
     void exclusionRequested(int region);
     void regionsMergeRequested(const QList<int> &indexes);
     void masksMergeRequested(const QList<int> &indexes, int target);
@@ -59,6 +61,8 @@ class StaticImageCanvas : public QWidget
 
   private:
     QRect contentRect() const;
+    QRect imageViewportRect() const;
+    bool onRuler(const QPointF &point) const;
     QPointF toImage(const QPointF &point) const;
     int maskAt(const QPointF &point) const;
     void updateHover(const QPointF &point);
@@ -90,6 +94,7 @@ class StaticImageCanvas : public QWidget
     QPointF m_pressPosition;
     Qt::Orientation m_cutOrientation = Qt::Vertical;
     bool m_cutPreview = false, m_extendPreview = false;
+    Qt::KeyboardModifiers m_cutModifiers = Qt::NoModifier;
     QList<int> m_mergeBoundary;
     QLineF m_boundaryLine;
     QSet<int> m_stroke, m_selectedMasks;

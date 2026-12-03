@@ -7,8 +7,8 @@
 #include <cmath>
 
 namespace {
-// Полный круг вмещает риски при любом крене; локальный размер рамки постоянен.
-constexpr int extent = BankScaleFormat::fixedRadius + BankScaleFormat::arrowOffset + BankScaleFormat::tickLength;
+// Сохраняем рамку, чтобы удаление стрелки не сдвигало сохранённые оси поворота.
+constexpr int extent = BankScaleFormat::fixedRadius + BankScaleFormat::selectionMargin + BankScaleFormat::tickLength;
 const QRectF localBounds(-extent, -extent, 2 * extent, 2 * extent);
 }
 
@@ -138,7 +138,7 @@ void BankScaleObject::draw(QPainter &painter)
                               BankScaleFormat::tickWidth, BankScaleFormat::tickLength);
             painter.save();
             painter.setTransform(rotation, true);
-            painter.setBrush(angle == 20 ? QBrush(mark20) : QBrush(Qt::NoBrush));
+            painter.setBrush(angle == 20 ? mark20 : tick);
             painter.setPen(QPen(Qt::black, 3, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
             painter.drawRect(mark);
             painter.setPen(QPen(angle == 20 ? mark20 : tick, 1, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
@@ -155,12 +155,6 @@ void BankScaleObject::draw(QPainter &painter)
         }
         painter.restore();
     }
-    // Метка входит в ту же геометрию: поворот вокруг перенесённой оси
-    // должен преобразовывать её вместе с рисками и подписями.
-    painter.setPen(QPen(Qt::black, 2));
-    painter.setBrush(QColor("#1E1EE6"));
-    const double arrowY = -BankScaleFormat::fixedRadius - BankScaleFormat::arrowOffset;
-    painter.drawPolygon(QPolygonF({QPointF(0, arrowY), QPointF(-7, arrowY - 18), QPointF(7, arrowY - 18)}));
     painter.restore();
 }
 

@@ -24,6 +24,6 @@ constexpr int fixedRadius = 173;
 constexpr int sideOffset = 16; // Дополнительный отступ каждой части от центра по горизонтали.
 constexpr int tickLength = 24;
 constexpr int tickWidth = 5;
-constexpr int arrowOffset = 70;
+constexpr int selectionMargin = 70;
 constexpr int labelCell = 3;
 }

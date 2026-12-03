@@ -860,7 +860,9 @@ void ImageObject::setColorLayers(const QList<ImageColorLayer> &layers)
         const auto components = extractComponents(source, layers, true);
         m_colorLayers.clear();
         for (const auto &component : components) {
-            ImageColorLayer layer{component.color, component.color, true};
+            ImageColorLayer layer;
+            layer.sourceColor = component.color;
+            layer.maskColor = component.color;
             for (const auto &stored : layers)
                 if (stored.sourceColor == component.color) { layer = stored; break; }
             layer.sourceBounds = relativeBounds(component.bounds, source.size());
