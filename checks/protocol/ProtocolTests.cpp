@@ -4241,13 +4241,13 @@ private slots:
             const auto edge = transform.map(QPointF(0, -173));
             QVERIFY2(hasColor(edge, angle == 20 ? bank.mark20Color : bank.tickColor),
                      qPrintable(QString("side=%1 angle=%2").arg(side).arg(angle)));
-            // Обычные риски контурные, только отметка 20° закрашена.
-            QVERIFY2(hasColor(middle, angle == 20 ? bank.mark20Color : background),
+            // Все восемь рисок закрашены: шесть серых и две отметки 20°.
+            QVERIFY2(hasColor(middle, angle == 20 ? bank.mark20Color : bank.tickColor),
                      qPrintable(QString("side=%1 angle=%2: fill").arg(side).arg(angle)));
-            if (angle == 20) QVERIFY(!hasColor(middle, background));
+            QVERIFY(!hasColor(middle, background));
         }
         // Удалены прежние центральная риска и верхние подписи 30/45/60.
-        for (int y = 340; y < 530; ++y) for (int x = 760; x < 1160; ++x)
+        for (int y = 273; y < 530; ++y) for (int x = 760; x < 1160; ++x)
             QCOMPARE(preview.pixelColor(x, y), background);
         // Единственное значение «30» подписано под крайними рисками с двух сторон.
         for (int side : {-1, 1}) {
@@ -4258,17 +4258,18 @@ private slots:
             QCOMPARE(pixels, 306); // 34 ячейки цифр 5×7, по 3×3 пикселя.
         }
     }
-    void bankScaleIndicatorFollowsRotationPivot() {
-        const QColor indicator("#1E1EE6");
+    void bankScaleTicksFollowRotationPivot() {
+        const QColor mark20("#9C4868");
         auto render = [](BankScaleObject &bank) {
             QImage frame(1920, 1600, QImage::Format_ARGB32); frame.fill(Qt::black);
             QPainter painter(&frame); bank.draw(painter); return frame;
         };
-        auto indicatorCenter = [&](const QImage &frame) {
+        auto markCenter = [&](const QImage &frame, const QPointF &near) {
             qint64 sumX = 0, sumY = 0; int count = 0;
             for (int y = 0; y < frame.height(); ++y) {
                 const auto *row = reinterpret_cast<const QRgb *>(frame.constScanLine(y));
-                for (int x = 0; x < frame.width(); ++x) if (row[x] == indicator.rgba()) {
+                for (int x = 0; x < frame.width(); ++x) if (row[x] == mark20.rgba()
+                    && QLineF(QPointF(x, y), near).length() < 32) {
                     sumX += x; sumY += y; ++count;
                 }
             }
@@ -4278,7 +4279,12 @@ private slots:
             BankScaleObject initial; initial.centerX = 960; initial.centerY = 800;
             initial.setEditorRotationPivot(localPivot);
             const auto pivot = initial.rotationCenter();
-            const auto original = indicatorCenter(render(initial)); QVERIFY(original.x() > 0);
+            // Следим за одной отметкой: разное число пикселей двух тонких рисок
+            // при повороте может смещать их общий растровый центр масс.
+            QTransform mark; mark.translate(initial.centerX + BankScaleFormat::sideOffset, initial.centerY); mark.rotate(110);
+            const auto original = markCenter(render(initial), mark.map(QPointF(0,
+                -BankScaleFormat::fixedRadius + BankScaleFormat::tickLength / 2.0)));
+            QVERIFY(original.x() > 0);
             for (double angle : {-180., -90., 30., 90., 135., 180.}) {
                 auto bank = qSharedPointerDynamicCast<BankScaleObject>(initial.clone()); QVERIFY(bank);
                 bank->setRotation(angle);
@@ -4287,8 +4293,8 @@ private slots:
                 QTransform rotation; rotation.rotate(angle);
                 const auto expected = pivot + rotation.map(original - pivot);
                 const auto frame = render(*bank);
-                const auto actual = indicatorCenter(frame); QVERIFY(actual.x() > 0);
-                // Упаковка округляет центр до пикселя, растеризация меняет край треугольника.
+                const auto actual = markCenter(frame, expected); QVERIFY(actual.x() > 0);
+                // Упаковка округляет центр до пикселя, растеризация меняет края рисок.
                 QVERIFY2(QLineF(actual, expected).length() < 2,
                     qPrintable(QString("angle=%1 actual=(%2,%3) expected=(%4,%5)")
                         .arg(angle).arg(actual.x()).arg(actual.y()).arg(expected.x()).arg(expected.y())));
