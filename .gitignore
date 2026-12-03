@@ -59,6 +59,7 @@ compile_commands.json
 .DS_Store
 /docs/FrameGUI
 /tools
+/Работающая версия
 
 # Python check caches
 __pycache__/

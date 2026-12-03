@@ -417,6 +417,7 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
         }
         if (!v->hasValidParameters()) a.fail("Некорректные параметры шкалы тяги.");
     } else if (auto *v = dynamic_cast<CompassScaleObject *>(&object)) {
+        if (!a.reading || a.node.hasAttribute("enabled")) a.value("enabled", v->enabled);
         a.value("position-y", v->positionY); a.value("course-angle", v->courseAngle); a.value("color", v->color);
         if (!v->hasValidParameters()) a.fail("Параметры шкалы курса выходят за диапазоны iparam.");
     } else if (auto *v = dynamic_cast<AviaHorizonObject *>(&object)) {

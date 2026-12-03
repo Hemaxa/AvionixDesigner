@@ -3,6 +3,7 @@
 #include "FpgaStreamingPanel.h"
 
 #include "ProjectManager.h"
+#include "FpgaSchemaRegistry.h"
 #include "FlowLayout.h"
 #include "ThreeDViewObject.h"
 #include "fpga/packets/FpgaPacketCompiler.h"
@@ -132,11 +133,11 @@ public:
         : QDialog(parent)
     {
         setObjectName(QStringLiteral("UartStreamingDialog"));
-        setWindowTitle(QStringLiteral("UART трансляция"));
+        setWindowTitle(QStringLiteral("Загрузка по UART"));
         setModal(true);
         setMinimumWidth(kConfigurationDialogMinWidth);
 
-        auto *titleLabel = new QLabel(QStringLiteral("UART трансляция"), this);
+        auto *titleLabel = new QLabel(QStringLiteral("Загрузка по UART"), this);
         titleLabel->setObjectName(QStringLiteral("DialogTitleLabel"));
 
         auto *descriptionLabel = new QLabel(
@@ -181,6 +182,18 @@ public:
         m_intervalSpin->setSpecialValueText(QStringLiteral("Без дополнительной паузы"));
         m_intervalSpin->setSuffix(QStringLiteral(" мс"));
 
+        m_modeCombo = new QComboBox(this);
+        m_modeCombo->setObjectName("UartUploadModeCombo");
+        m_modeCombo->addItems({QStringLiteral("Обычная загрузка"), QStringLiteral("Пошаговая отладка")});
+        connect(m_modeCombo, &QComboBox::currentIndexChanged, this, [this, descriptionLabel](int index) {
+            const bool debug = index == 1;
+            m_intervalSpin->setEnabled(!debug);
+            descriptionLabel->setText(debug
+                ? QStringLiteral("Первый объект отправится сразу. Управление пошаговой отправкой откроется в отдельном окне. Фоновые обновления отключены.")
+                : QStringLiteral("Сначала загружается сцена, затем передаются положения самолета. Интервал 0 — без дополнительной паузы."));
+            prepareConfigurationDialog(*this);
+        });
+
         auto *form = new QGridLayout();
         form->setObjectName(QStringLiteral("UartStreamingForm"));
         form->setContentsMargins(0, 0, 0, 0);
@@ -190,6 +203,7 @@ public:
         addFormRow(form, 1, QStringLiteral("Загрузка, бод"), m_loadBaudRateSpin);
         addFormRow(form, 2, QStringLiteral("Управление, бод"), m_baudRateSpin);
         addFormRow(form, 3, QStringLiteral("Интервал"), m_intervalSpin);
+        addFormRow(form, 4, QStringLiteral("Режим"), m_modeCombo);
         form->setColumnStretch(1, 1);
 
         auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -233,6 +247,7 @@ public:
     int loadBaudRate() const { return m_loadBaudRateSpin->value(); }
     int baudRate() const { return m_baudRateSpin->value(); }
     int intervalMs() const { return m_intervalSpin->value(); }
+    bool debugMode() const { return m_modeCombo->currentIndex() == 1; }
     QString configurationPath() const { return m_configuration->filePath(); }
 
 private:
@@ -260,6 +275,7 @@ private:
     }
 
     QComboBox *m_portCombo = nullptr;
+    QComboBox *m_modeCombo = nullptr;
     QSpinBox *m_loadBaudRateSpin = nullptr;
     QSpinBox *m_baudRateSpin = nullptr;
     QSpinBox *m_intervalSpin = nullptr;
@@ -289,10 +305,24 @@ FpgaStreamingPanel::FpgaStreamingPanel(QWidget *parent)
             .arg(m_uartConfig.baudRate).arg(m_uartConfig.intervalMs));
     });
     connect(m_uartTransport, &FpgaUartTransport::positionRequested, this, &FpgaStreamingPanel::transmitUartFrame);
+    connect(m_uartTransport, &FpgaUartTransport::debugObjectStarted, this, [this](int number, int total, int object) {
+        updateDebugProgress(number, total, object, false);
+    });
+    connect(m_uartTransport, &FpgaUartTransport::debugObjectSent, this, [this](int number, int total, int object) {
+        updateDebugProgress(number, total, object, true);
+    });
+    connect(m_uartTransport, &QThread::finished, this, [this] {
+        if (!m_uartStreaming || !m_uartConfig.debugMode || m_uartTransport->isRunning()) return;
+        m_uartStreaming = false; m_uartScene = {};
+        if (m_debugNextButton) m_debugNextButton->setEnabled(false);
+        if (m_debugStopButton) m_debugStopButton->setText(QStringLiteral("Закрыть"));
+        setRunning(simulatorModeActive());
+    });
     connect(m_uartTransport, &FpgaUartTransport::failed, this, [this](const QString &error) {
         stopUartStreaming();
         setRunning(simulatorModeActive());
-        QMessageBox::warning(this, QStringLiteral("UART"), error);
+        QMessageBox::warning(m_debugDialog && m_debugDialog->isVisible() ? static_cast<QWidget *>(m_debugDialog) : this,
+                             QStringLiteral("UART"), error);
     });
 
     auto *flow = createFlowPanel(this);
@@ -310,6 +340,79 @@ FpgaStreamingPanel::FpgaStreamingPanel(QWidget *parent)
 }
 
 FpgaStreamingPanel::~FpgaStreamingPanel() { stopUartStreaming(); }
+
+void FpgaStreamingPanel::createDebugDialog()
+{
+    if (m_debugDialog) return;
+    m_debugDialog = new QDialog(this);
+    m_debugDialog->setObjectName("UartDebugDialog");
+    m_debugDialog->setWindowTitle(QStringLiteral("Пошаговая загрузка по UART"));
+    m_debugDialog->setModal(false);
+    auto *box = new QVBoxLayout(m_debugDialog);
+    box->setContentsMargins(22, 20, 22, 18); box->setSpacing(14);
+    auto *title = new QLabel(QStringLiteral("Пошаговая отладка"), m_debugDialog);
+    title->setObjectName("DialogTitleLabel");
+    m_debugStatus = new QLabel(m_debugDialog); m_debugStatus->setObjectName("UartDebugStatus");
+    m_debugStatus->setWordWrap(true);
+    m_debugDetails = new QLabel(m_debugDialog); m_debugDetails->setObjectName("UartDebugDetails");
+    m_debugDetails->setWordWrap(true); m_debugDetails->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_debugDetails->setMinimumHeight(m_debugDetails->fontMetrics().lineSpacing() * 2);
+    m_debugNextButton = new QPushButton(QStringLiteral("Следующий объект"), m_debugDialog);
+    m_debugNextButton->setObjectName("UartDebugNextButton");
+    m_debugNextButton->setToolTip(QStringLiteral("Отправить все параметры и маски следующего аппаратного объекта"));
+    m_debugNextButton->setDefault(true);
+    m_debugStopButton = new QPushButton(QStringLiteral("Остановить"), m_debugDialog);
+    m_debugStopButton->setObjectName("UartDebugStopButton");
+    m_debugStopButton->setAutoDefault(false);
+    connect(m_debugNextButton, &QPushButton::clicked, this, [this] {
+        if (m_uartTransport->advanceDebugObject()) {
+            m_debugNextButton->setEnabled(false);
+            m_debugStatus->setText(QStringLiteral("Отправка следующего объекта…"));
+        }
+    });
+    connect(m_debugStopButton, &QPushButton::clicked, this, [this] {
+        if (m_uartStreaming && m_uartConfig.debugMode) {
+            stopUartStreaming();
+            setRunning(simulatorModeActive());
+        } else m_debugDialog->close();
+    });
+    connect(m_debugDialog, &QDialog::finished, this, [this] {
+        if (m_uartStreaming && m_uartConfig.debugMode) {
+            stopUartStreaming();
+            setRunning(simulatorModeActive());
+        }
+    });
+    box->addWidget(title); box->addWidget(m_debugStatus); box->addWidget(m_debugDetails);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch(); buttons->addWidget(m_debugStopButton); buttons->addWidget(m_debugNextButton);
+    box->addLayout(buttons);
+}
+
+void FpgaStreamingPanel::updateDebugProgress(int number, int total, int objectIndex, bool sent)
+{
+    if (!m_uartStreaming || !m_uartConfig.debugMode || !m_debugStatus) return;
+    const bool complete = sent && number == total;
+    m_debugStatus->setText(complete ? QStringLiteral("Отправка завершена · %1 объектов").arg(total)
+        : (sent ? QStringLiteral("Отправлен объект %1 из %2") : QStringLiteral("Отправка объекта %1 из %2…")).arg(number).arg(total));
+    m_debugNextButton->setEnabled(sent && !complete);
+    if (objectIndex >= 0 && objectIndex < m_uartScene.objects.size()) {
+        const auto &object = m_uartScene.objects[objectIndex];
+        QString title = object.type;
+        for (const auto &entry : FpgaSchemaRegistry::instance()->editorObjectCatalog())
+            if (entry.typeName == object.type) title = entry.title;
+        if (object.type == "staticgroup") title = QStringLiteral("Статическое изображение");
+        else if (object.type == "symbols") title = QStringLiteral("Текст");
+        else if (object.type == "rectangle_a") title = QStringLiteral("Прямоугольник");
+        else if (object.type == "RibonScale") title = QStringLiteral("Шкала скорости");
+        QString details = object.type == "layer3d" ? QStringLiteral("3D-вид · сторона и начальное положение")
+            : QStringLiteral("%1 · Параметры %2–%3").arg(title).arg(object.startParamIndex)
+                .arg(object.startParamIndex + object.iparams.size() - 1);
+        if (object.memId >= 0) details += QStringLiteral(" · RAM %1").arg(object.memId);
+        m_debugDetails->setText(details);
+    }
+    if (sent) emit ProjectManager::instance()->logMessage(
+        QStringLiteral("UART отладка: отправлен объект %1/%2. %3").arg(number).arg(total).arg(m_debugDetails->text()));
+}
 
 bool FpgaStreamingPanel::compilePackets()
 {
@@ -453,6 +556,7 @@ bool FpgaStreamingPanel::configureUartStreaming()
     m_uartConfig.intervalMs = dialog.intervalMs();
     m_uartConfig.writeInitialZero = true;
     m_uartConfig.writeTimeoutMs = 5000;
+    m_uartConfig.debugMode = dialog.debugMode();
 
     settings.setValue(QStringLiteral("fpga/uartPort"), m_uartConfig.portName);
     settings.setValue(QStringLiteral("fpga/uartLoadBaudRate"), m_uartConfig.loadBaudRate);
@@ -463,6 +567,16 @@ bool FpgaStreamingPanel::configureUartStreaming()
 
 void FpgaStreamingPanel::startUartStreaming()
 {
+    if (m_uartConfig.debugMode) {
+        createDebugDialog();
+        m_debugStatus->setText(QStringLiteral("Подключение к UART…"));
+        m_debugDetails->clear(); m_debugNextButton->setEnabled(false);
+        m_debugStopButton->setText(QStringLiteral("Остановить"));
+        m_debugDetails->ensurePolished();
+        m_debugDetails->setMinimumHeight(m_debugDetails->fontMetrics().lineSpacing() * 2);
+        prepareConfigurationDialog(*m_debugDialog);
+        m_debugDialog->show(); m_debugDialog->raise(); m_debugDialog->activateWindow();
+    } else if (m_debugDialog) m_debugDialog->hide();
     m_lastSceneRevision = ProjectManager::instance()->sceneRevision();
     QString error;
     m_uartStreaming = m_uartTransport->startStreaming(m_bundle, m_uartConfig, &error);
@@ -472,6 +586,11 @@ void FpgaStreamingPanel::startUartStreaming()
 
 void FpgaStreamingPanel::stopUartStreaming()
 {
+    if (m_uartStreaming && m_uartConfig.debugMode && m_debugStatus) {
+        m_debugStatus->setText(QStringLiteral("Отладка остановлена"));
+        m_debugNextButton->setEnabled(false);
+        m_debugStopButton->setText(QStringLiteral("Закрыть"));
+    }
     m_uartStreaming = false;
     m_uartScene = {};
     if (m_uartTransport) m_uartTransport->stopStreaming();
@@ -480,7 +599,7 @@ void FpgaStreamingPanel::stopUartStreaming()
 void FpgaStreamingPanel::transmitUartFrame()
 {
     m_updateScheduled = false;
-    if (!m_uartStreaming) return;
+    if (!m_uartStreaming || m_uartConfig.debugMode) return;
     auto *project = ProjectManager::instance();
     if (project->sceneRevision() != m_lastSceneRevision) {
         QString error;

@@ -3,11 +3,12 @@
 
 #include "BaseObject.h"
 
-// CompassScaleObject — три документированных поля; неописанные биты всегда нулевые.
+// CompassScaleObject — Enable, положение, курс и цвет ленты.
 class CompassScaleObject : public BaseObject
 {
     Q_OBJECT
 public:
+    bool enabled = true;
     double positionY = 540.0;
     double courseAngle = 0.0;
     QColor color = QColor("#D3D3D3");

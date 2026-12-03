@@ -174,7 +174,7 @@ QList<FpgaSchemaField> bankScaleFields()
 QList<FpgaSchemaField> compassScaleFields()
 {
     using namespace CompassScaleFormat;
-    return {{"reserved", reservedOffset, reservedBits}, {"position_y", yOffset, coordinateBits},
+    return {{"enable", enableOffset, 1}, {"reserved", reservedOffset, reservedBits}, {"position_y", yOffset, coordinateBits},
         {"course_angle", courseOffset, courseBits}, {"color", colorOffset, colorBits},
         {"padding", paddingOffset, paddingBits}};
 }
@@ -217,6 +217,45 @@ FpgaSchemaRegistry* FpgaSchemaRegistry::instance()
 {
     static FpgaSchemaRegistry registry;
     return &registry;
+}
+
+void FpgaSchemaRegistry::upgradeLegacyCompassScale(QDomDocument &document) const
+{
+    auto schema = document.documentElement().firstChildElement("parameters").firstChildElement("compass_scale");
+    auto legacy = compassScaleFields();
+    legacy.removeFirst();
+    legacy[0] = {"reserved", 0, 2};
+    auto field = schema.firstChildElement();
+    for (const auto &expected : legacy) {
+        if (field.isNull() || field.tagName() != expected.name
+            || field.attribute("offset").toInt() != expected.offset
+            || field.attribute("size").toInt() != expected.size) return;
+        field = field.nextSiblingElement();
+    }
+    if (!field.isNull()) return;
+    const QRegularExpression wordPattern("^[0-3][0-9A-Fa-f]{37}$");
+    auto objects = document.documentElement().firstChildElement("objects");
+    for (auto object = objects.firstChildElement("compass_scale"); !object.isNull(); object = object.nextSiblingElement("compass_scale"))
+        for (auto init = object.firstChildElement("init"); !init.isNull(); init = init.nextSiblingElement("init"))
+            if (!wordPattern.match(init.text().trimmed()).hasMatch() || BitParser::extract(init.text().trimmed(), 0, 2)) return;
+
+    // QDomDocument разделяет узлы при копировании: исходный документ вызывающего не меняем.
+    document = document.cloneNode(true).toDocument();
+    schema = document.documentElement().firstChildElement("parameters").firstChildElement("compass_scale");
+    auto reserved = schema.firstChildElement();
+    auto enable = document.createElement("enable"); enable.setAttribute("offset", 0); enable.setAttribute("size", 1);
+    schema.insertBefore(enable, reserved);
+    reserved.setAttribute("offset", 1); reserved.setAttribute("size", 1);
+    objects = document.documentElement().firstChildElement("objects");
+    for (auto object = objects.firstChildElement("compass_scale"); !object.isNull(); object = object.nextSiblingElement("compass_scale"))
+        for (auto init = object.firstChildElement("init"); !init.isNull(); init = init.nextSiblingElement("init")) {
+            QString word = init.text().trimmed(); BitParser::inject(word, 0, 1, 1);
+            init.firstChild().setNodeValue(word);
+        }
+    const auto scene = document.documentElement().firstChildElement("editor").firstChildElement("scene");
+    for (auto object = scene.firstChildElement("object"); !object.isNull(); object = object.nextSiblingElement("object"))
+        if (object.attribute("type") == "compass_scale" && !object.firstChildElement("parameters").isNull())
+            object.firstChildElement("parameters").setAttribute("enabled", "true");
 }
 
 bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *errorMessage) const

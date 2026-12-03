@@ -8,6 +8,9 @@
 #include "fpga/config/FpgaPipelineConfig.h"
 
 class QToolButton;
+class QDialog;
+class QLabel;
+class QPushButton;
 
 // FpgaStreamingPanel - панель выбора способа загрузки пакетов ПЛИС.
 class FpgaStreamingPanel : public BasePanel
@@ -46,6 +49,8 @@ private:
     void stopUartStreaming();
     void setRunning(bool running);
     void invalidatePackets();
+    void createDebugDialog();
+    void updateDebugProgress(int number, int total, int objectIndex, bool sent);
     bool saveConfiguration(const QString &path);
     QString defaultConfigurationPath() const;
 
@@ -55,6 +60,11 @@ private:
     QToolButton *m_startButton = nullptr;
     QToolButton *m_stopButton = nullptr;
     QToolButton *m_exportConfigurationButton = nullptr;
+    QDialog *m_debugDialog = nullptr;
+    QLabel *m_debugStatus = nullptr;
+    QLabel *m_debugDetails = nullptr;
+    QPushButton *m_debugNextButton = nullptr;
+    QPushButton *m_debugStopButton = nullptr;
     FpgaPipelineConfig m_uartConfiguration;
     FpgaHardwareScene m_uartScene;
 

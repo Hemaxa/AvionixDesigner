@@ -19,6 +19,7 @@ CompassScaleObject::CompassScaleObject(QObject *parent) : BaseObject(parent) {}
 QSharedPointer<BaseObject> CompassScaleObject::clone() const
 {
     auto copy = QSharedPointer<CompassScaleObject>::create();
+    copy->enabled = enabled;
     copy->positionY = positionY; copy->courseAngle = courseAngle; copy->color = color;
     copyEditorStateTo(*copy);
     return copy;
@@ -26,6 +27,8 @@ QSharedPointer<BaseObject> CompassScaleObject::clone() const
 
 void CompassScaleObject::parse(const QString &hexInit, const ParamSchema &schema)
 {
+    const auto enable = schema.value("enable");
+    enabled = !schema.contains("enable") || BitParser::extract(hexInit, enable.offset, enable.size) != 0;
     const auto y = schema.value("position_y");
     const auto course = schema.value("course_angle");
     const auto rgb = schema.value("color");
@@ -44,19 +47,24 @@ bool CompassScaleObject::hasValidParameters() const
 
 QMap<QString, quint32> CompassScaleObject::serializeParams() const
 {
-    return {{"position_y", ScaleFormat::coordinate(positionY)},
+    return {{"enable", enabled ? 1u : 0u}, {"position_y", ScaleFormat::coordinate(positionY)},
         {"course_angle", CompassScaleFormat::course(courseAngle)}, {"color", color.rgb() & 0xffffffu}};
 }
 
 QList<QPair<QString, QString>> CompassScaleObject::getProperties() const
 {
-    return {{"Координата Y", QString::number(positionY, 'g', 12)},
+    return {{"Включен", enabled ? "да" : "нет"}, {"Координата Y", QString::number(positionY, 'g', 12)},
         {"Курс (°)", QString::number(courseAngle, 'g', 12)}, {"Цвет шкалы", color.name()}};
 }
 
 bool CompassScaleObject::setObjectProperty(const QString &name, const QString &value)
 {
-    if (name == "Цвет шкалы") {
+    if (name == "Включен") {
+        const auto text = value.trimmed().toLower();
+        if (text == "да" || text == "yes" || text == "true" || text == "1") enabled = true;
+        else if (text == "нет" || text == "no" || text == "false" || text == "0") enabled = false;
+        else return false;
+    } else if (name == "Цвет шкалы") {
         const QColor rgb(value.trimmed());
         if (!rgb.isValid() || rgb.alpha() != 255) {
             setValidationMessage(tr("Цвет должен быть непрозрачным RGB888.")); return false;
@@ -100,7 +108,7 @@ void CompassScaleObject::draw(QPainter &painter)
 
 void CompassScaleObject::drawForWidth(QPainter &painter, int width) const
 {
-    if (!hasValidParameters() || width <= 0) return;
+    if (!enabled || !hasValidParameters() || width <= 0) return;
     // В PDF нет font5x7_row и формул MAJ_LEN/MIN_LEN/LBL_OFF. Эти размеры — предпросмотр.
     const double pixelsPerDegree = width / (4.0 * CompassScaleFormat::fixedStepQ4 / 16.0);
     const double heading = ScaleFormat::quantizedAngle(courseAngle);

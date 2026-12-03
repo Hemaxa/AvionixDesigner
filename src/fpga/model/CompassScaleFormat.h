@@ -1,11 +1,12 @@
-// CompassScaleFormat — документированная раскладка COMPASS_SCALE из ПараметрыШкал.pdf.
+// CompassScaleFormat — COMPASS_TAPE из актуального scale_controler.py; бит 0 — Enable.
 #pragma once
 
 #include "ScaleFormat.h"
 
 namespace CompassScaleFormat {
-constexpr int reservedOffset = 0;
-constexpr int reservedBits = 2;
+constexpr int enableOffset = 0;
+constexpr int reservedOffset = 1;
+constexpr int reservedBits = 1;
 constexpr int yOffset = 2;
 constexpr int coordinateBits = 12;
 constexpr int courseOffset = 14;

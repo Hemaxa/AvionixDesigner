@@ -16,6 +16,7 @@ struct FpgaUartConfig
     int intervalMs = 20; // между началами пакетов; ноль отключает дополнительную паузу
     bool writeInitialZero = true;
     int writeTimeoutMs = 5000;
+    bool debugMode = false; // Пауза после полного аппаратного объекта; без фоновых обновлений.
 };
 
 // Порт принадлежит рабочему потоку на весь сеанс. В очереди остаются только
@@ -31,12 +32,15 @@ public:
     void stopStreaming();
     void updateScene(const FpgaPacketBundle &bundle);
     void updatePosition(const QByteArray &packet);
+    bool advanceDebugObject();
     static QByteArray sceneBytes(const FpgaPacketBundle &bundle);
 
 signals:
     void positionRequested();
     void failed(const QString &message);
     void setupComplete();
+    void debugObjectStarted(int number, int total, int objectIndex);
+    void debugObjectSent(int number, int total, int objectIndex);
 
 protected:
     void run() override;
@@ -50,4 +54,6 @@ private:
     bool m_scenePending = false;
     QByteArray m_position;
     bool m_stop = false;
+    bool m_debugWaiting = false;
+    bool m_debugAdvance = false;
 };

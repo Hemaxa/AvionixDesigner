@@ -70,7 +70,9 @@ bool FpgaUartTransport::startStreaming(const FpgaPacketBundle &bundle, const Fpg
         const QMutexLocker lock(&m_mutex);
         m_config = config;
         m_stop = false;
-        m_scene = scenePackets(bundle);
+        m_debugWaiting = false;
+        m_debugAdvance = false;
+        m_scene = config.debugMode ? bundle.packets : scenePackets(bundle);
         m_scenePending = true;
         m_position.clear();
     }
@@ -91,6 +93,7 @@ void FpgaUartTransport::stopStreaming()
 void FpgaUartTransport::updateScene(const FpgaPacketBundle &bundle)
 {
     const QMutexLocker lock(&m_mutex);
+    if (m_config.debugMode) return;
     m_scene = scenePackets(bundle);
     m_scenePending = true;
     m_changed.wakeAll();
@@ -99,8 +102,19 @@ void FpgaUartTransport::updateScene(const FpgaPacketBundle &bundle)
 void FpgaUartTransport::updatePosition(const QByteArray &packet)
 {
     const QMutexLocker lock(&m_mutex);
+    if (m_config.debugMode) return;
     m_position = packet;
     m_changed.wakeAll();
+}
+
+bool FpgaUartTransport::advanceDebugObject()
+{
+    const QMutexLocker lock(&m_mutex);
+    if (m_stop || !m_config.debugMode || !m_debugWaiting) return false;
+    m_debugWaiting = false;
+    m_debugAdvance = true;
+    m_changed.wakeAll();
+    return true;
 }
 
 bool FpgaUartTransport::stopping()
@@ -167,6 +181,47 @@ void FpgaUartTransport::run()
         }
         return !stopping();
     };
+    if (config.debugMode) {
+        int total = 0;
+        for (qsizetype i = 0; i < sent.size(); ++i)
+            if (i == 0 || sent[i].objectIndex != sent[i - 1].objectIndex) ++total;
+        bool success = !config.writeInitialZero || write(QByteArray(1, char(0)));
+        int number = 0;
+        for (qsizetype first = 0; success && first < sent.size() && !stopping();) {
+            qsizetype end = first + 1;
+            while (end < sent.size() && sent[end].objectIndex == sent[first].objectIndex) ++end;
+            emit debugObjectStarted(++number, total, sent[first].objectIndex);
+            QByteArray bytes;
+            for (qsizetype i = first; success && i < end; ++i) {
+                const auto &packet = sent[i];
+                if (packet.type == FpgaPacketType::Layer3d && packet.payloadSize != 1) {
+                    // Как при обычной загрузке: первое положение идёт на скорости управления.
+                    success = write(bytes); bytes.clear();
+                    if (success && !port.setBaudRate(config.baudRate)) {
+                        error = port.errorString(); success = false;
+                    }
+                    if (success) success = write(packet.bytes);
+                } else bytes.append(packet.bytes);
+            }
+            success = success && write(bytes);
+            if (!success) break;
+            {
+                const QMutexLocker lock(&m_mutex);
+                m_debugWaiting = end < sent.size();
+            }
+            emit debugObjectSent(number, total, sent[first].objectIndex);
+            if (end < sent.size()) {
+                QMutexLocker lock(&m_mutex);
+                while (!m_stop && !m_debugAdvance) m_changed.wait(&m_mutex);
+                m_debugAdvance = false;
+                m_debugWaiting = false;
+            }
+            first = end;
+        }
+        port.close();
+        if (!success && !stopping()) emit failed(QStringLiteral("UART %1: %2").arg(config.portName, error));
+        return;
+    }
     QByteArray initialScene = packetBytes(sent);
     if (config.writeInitialZero) initialScene.prepend(char(0));
     bool success = write(initialScene);

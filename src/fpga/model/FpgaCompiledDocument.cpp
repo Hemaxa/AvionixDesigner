@@ -73,8 +73,10 @@ QMap<QString, ParamSchema> parseSchemas(const QDomElement &root)
 }
 }
 
-FpgaCompiledDocument FpgaCompiledDocument::fromDomDocument(const QDomDocument &dom, QString *errorMessage)
+FpgaCompiledDocument FpgaCompiledDocument::fromDomDocument(const QDomDocument &input, QString *errorMessage)
 {
+    QDomDocument dom = input;
+    FpgaSchemaRegistry::instance()->upgradeLegacyCompassScale(dom);
     if (errorMessage)
         errorMessage->clear();
 

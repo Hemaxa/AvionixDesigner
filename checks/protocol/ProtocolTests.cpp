@@ -2803,7 +2803,7 @@ private slots:
     void textAddressLimitsAndInvalidXml() {
         QString error;
         auto source = FpgaCompiledDocument::fromDomDocument(textFixture("A"),&error);
-        const int capacity = FpgaResourceLimits::fontPixels();
+        const int capacity = qMin(FpgaResourceLimits::fontPixels(), FpgaResourceLimits::fontAddressablePixels);
         source.fonts[0].maskData = QString(capacity-6,'0') + "707377";
         auto &glyph=source.fonts[0].glyphs['A'];
         glyph.offset = capacity-6;
@@ -3012,9 +3012,15 @@ private slots:
         auto restore=qScopeGuard([&]{qputenv("AVIONIX_SETTINGS_FILE",oldPath);});
         qputenv("AVIONIX_SETTINGS_FILE",temp.filePath("symbols.ini").toUtf8());
         auto settings=ApplicationSettings::create();
-        QCOMPARE(ApplicationSettings::symbolPixels(),65536);
+        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
+        settings.setValue("fpga/symbolPixels",65536); settings.sync();
+        QCOMPARE(ApplicationSettings::symbolPixels(),65536); // Явный выбор после миграции сохраняется.
+        settings.remove("fpga/symbolPixelsDefaultVersion"); settings.sync();
+        QCOMPARE(ApplicationSettings::symbolPixels(),98304); // Прежнее значение по умолчанию обновляется один раз.
         settings.setValue("fpga/symbolPixels",70000); settings.sync();
-        QCOMPARE(FpgaResourceLimits::fontPixels(),65536);
+        QCOMPARE(FpgaResourceLimits::fontPixels(),70000);
+        settings.setValue("fpga/symbolPixels",100000); settings.sync();
+        QCOMPARE(FpgaResourceLimits::fontPixels(),98304);
         settings.setValue("fpga/symbolPixels",0); settings.sync();
         QCOMPARE(FpgaResourceLimits::fontPixels(),1);
         settings.setValue("fpga/symbolPixels",17); settings.sync();
@@ -3040,15 +3046,20 @@ private slots:
         QVERIFY2(FpgaPacketCompiler().compile(staticScene,&error).document.isValid(),qPrintable(error));
         SettingsWindow window;
         auto *pixels=window.findChild<QSpinBox *>("SymbolPixelsSpin"); QVERIFY(pixels);
-        QCOMPARE(pixels->value(),1); QCOMPARE(pixels->maximum(),65536);
+        QCOMPARE(pixels->value(),1); QCOMPARE(pixels->maximum(),98304);
         pixels->setValue(32768);
         QVERIFY(QMetaObject::invokeMethod(&window,"saveSettings",Qt::DirectConnection));
         QCOMPARE(ApplicationSettings::symbolPixels(),32768);
         SettingsWindow reopened;
         QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),32768);
+        reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->setValue(98304);
+        QVERIFY(QMetaObject::invokeMethod(&reopened,"saveSettings",Qt::DirectConnection));
+        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
+        SettingsWindow largeBank;
+        QCOMPARE(largeBank.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),98304);
         QVERIFY(QMetaObject::invokeMethod(&reopened,"resetAllSettings",Qt::DirectConnection));
-        QCOMPARE(ApplicationSettings::symbolPixels(),65536);
-        QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),65536);
+        QCOMPARE(ApplicationSettings::symbolPixels(),98304);
+        QCOMPARE(reopened.findChild<QSpinBox *>("SymbolPixelsSpin")->value(),98304);
     }
     void editorHardwareDataAndExportToggle() {
         auto *p=ProjectManager::instance(); QTemporaryDir temp; QString error;
@@ -4293,6 +4304,42 @@ private slots:
             }
         }
     }
+    void compassEnableAndLegacyXml() {
+        auto *p = ProjectManager::instance(); QTemporaryDir temp; QString error;
+        p->createNewProject("Compass enable", 1920, 1080, Qt::black); p->addObject("compass_scale");
+        auto compass = qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0)); QVERIFY(compass);
+        QVERIFY(compass->enabled);
+        const auto enabled = FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        const auto enabledWord = enabled.document.objects.first().iparams.first();
+        QCOMPARE(BitParser::extract(enabledWord, 0, 1), quint32(1));
+        QVERIFY(p->setObjectProperty(compass.data(), "Включен", "нет"));
+        QVERIFY(p->undo()); QVERIFY(qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0))->enabled);
+        QVERIFY(p->redo()); QVERIFY(!qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0))->enabled);
+        const auto disabled = FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        const auto disabledWord = disabled.document.objects.first().iparams.first();
+        auto restoredWord = disabledWord; BitParser::inject(restoredWord, 0, 1, 1); QCOMPARE(restoredWord, enabledWord);
+        FpgaSimulator sim; sim.loadBundle(disabled);
+        QImage blank(1920, 1080, QImage::Format_ARGB32); blank.fill(Qt::black); QCOMPARE(sim.renderFrame(), blank);
+        const auto path = temp.filePath("compass.xml"); QVERIFY(p->saveToFile(path)); QVERIFY(p->loadFromFile(path));
+        QVERIFY(!qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0))->enabled);
+        QVERIFY(p->setObjectProperty(p->getObjectAt(0).data(), "Включен", "да")); QVERIFY(p->saveToFile(path));
+        QDomDocument legacy; QVERIFY(ProjectXmlFile::read(path, &legacy, &error));
+        auto schema = legacy.documentElement().firstChildElement("parameters").firstChildElement("compass_scale");
+        schema.removeChild(schema.firstChildElement("enable")); schema.firstChildElement("reserved").setAttribute("offset", 0);
+        schema.firstChildElement("reserved").setAttribute("size", 2);
+        auto init = legacy.documentElement().firstChildElement("objects").firstChildElement("compass_scale").firstChildElement("init");
+        auto word = init.text(); BitParser::inject(word, 0, 1, 0); init.firstChild().setNodeValue(word);
+        legacy.documentElement().firstChildElement("editor").firstChildElement("scene").firstChildElement("object")
+            .firstChildElement("parameters").removeAttribute("enabled");
+        const auto before = legacy.toByteArray();
+        const auto source = FpgaCompiledDocument::fromDomDocument(legacy, &error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(source.objects.first().iparams.first(), enabledWord); QCOMPARE(legacy.toByteArray(), before);
+        QDomDocument legacyFile; legacyFile.appendChild(legacyFile.importNode(legacy.documentElement(), true));
+        const auto oldPath = temp.filePath("legacy.xml"); QVERIFY(ProjectXmlFile::write(oldPath, legacyFile, &error));
+        QVERIFY2(p->loadFromFile(oldPath), qPrintable(p->lastErrorMessage()));
+        QVERIFY(qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0))->enabled);
+        QCOMPARE(FpgaUartTransport::sceneBytes(FpgaProjectPacketBuilder::buildCurrentProject(&error)), FpgaUartTransport::sceneBytes(enabled));
+    }
     void compassScalePythonPackets() {
         QFile file(QFileInfo(QString::fromUtf8(PROTOCOL_VECTOR_FILE)).absolutePath() + "/compass-vectors.json");
         QVERIFY2(file.open(QIODevice::ReadOnly), "Run packet_reference to generate compass vectors.");
@@ -4300,7 +4347,7 @@ private slots:
         QVERIFY(vectors.size() > 140);
         for (const auto &entry : vectors) {
             const auto v = entry.toObject();
-            CompassScaleObject compass;
+            CompassScaleObject compass; compass.enabled = v["enabled"].toInt();
             compass.positionY = v["y"].toDouble(); compass.courseAngle = v["course"].toDouble();
             compass.color = QColor::fromRgb(v["color"].toInt());
             QVERIFY(compass.hasValidParameters());
@@ -4541,10 +4588,10 @@ private slots:
         for (const auto &type : {"pitch_scale", "bank_scale", "compass_scale"}) QVERIFY(p->addObject(type) >= 0);
         auto compass = qSharedPointerDynamicCast<CompassScaleObject>(p->getObjectAt(0)); QVERIFY(compass);
         QVERIFY(!compass->canResize()); QVERIFY(!compass->supportsRotationHandle());
-        QCOMPARE(compass->getProperties().size(), 3);
+        QCOMPARE(compass->getProperties().size(), 4);
         for (const auto &invalid : QList<QPair<QString, QString>>{{"Координата Y", "-1"}, {"Координата Y", "4096"},
             {"Курс (°)", "512"}, {"Курс (°)", "-512.1"}, {"Курс (°)", "nan"},
-            {"Цвет шкалы", "bad-color"}, {"Цвет шкалы", "#80123456"}, {"Включен", "да"}}) {
+            {"Цвет шкалы", "bad-color"}, {"Цвет шкалы", "#80123456"}, {"Включен", "неизвестно"}}) {
             const auto params = compass->serializeParams();
             QVERIFY(!compass->setObjectProperty(invalid.first, invalid.second)); QCOMPARE(compass->serializeParams(), params);
         }
@@ -4556,7 +4603,7 @@ private slots:
         QCOMPARE(compass->positionY, 15.); QTest::keyClick(&viewport, Qt::Key_Down); QCOMPARE(compass->positionY, 16.);
         const auto baseline = p->buildCompiledFpgaXml();
         const QMap<QString, QList<int>> reserved = {{"pitch_scale", {58, 89, 90, 121, 149}},
-            {"bank_scale", {1, 26, 41, 119, 149}}, {"compass_scale", {0, 1, 55, 86, 87, 118, 149}}};
+            {"bank_scale", {1, 26, 41, 119, 149}}, {"compass_scale", {1, 55, 86, 87, 118, 149}}};
         for (auto it = reserved.cbegin(); it != reserved.cend(); ++it) for (int bit : it.value()) {
             auto invalid = baseline.cloneNode(true).toDocument();
             auto init = invalid.documentElement().firstChildElement("objects").firstChildElement(it.key()).firstChildElement("init");
@@ -4979,6 +5026,120 @@ private slots:
         QVERIFY(simulator.minimumSizeHint().height()<=320);
         auto *warnings=simulator.findChild<QScrollArea *>();QVERIFY(warnings);
         QVERIFY(warnings->verticalScrollBar()->maximum()>0);
+    }
+    void uartDebugObjectsAndCancellation() {
+#ifndef Q_OS_UNIX
+        QSKIP("UART byte capture uses a Unix pseudo-terminal.");
+#else
+        FpgaHardwareScene scene; scene.width = 640; scene.height = 480;
+        const QString word(38, '0');
+        scene.memories = {{FpgaMemoryKind::StaticMask, QString(8192, '7')}, {FpgaMemoryKind::FontAtlas, QString(32, '7')}};
+        scene.objects = {{"staticgroup", false, {word, word}, 0, 0}, {"symbols", false, {word}, 2, 1},
+                         {"rectangle", false, {word}, 3, -1}, {"symbols", false, {word}, 4, 1},
+                         {"layer3d", false, {word}, 5, -1}};
+        QString error; const auto bundle = FpgaPacketCompiler().compile(scene, &error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        QList<QByteArray> steps(5);
+        for (const auto &packet : bundle.packets) steps[packet.objectIndex].append(packet.bytes);
+        QVERIFY(steps[0].size() > 1024); // Несколько init и блоков маски должны уйти одним шагом.
+        QCOMPARE(steps[3].size(), 34); // Общий шрифт повторно не загружается.
+        PtyCapture capture; QVERIFY(capture.master >= 0);
+        FpgaUartTransport sender;
+        QSignalSpy sent(&sender, &FpgaUartTransport::debugObjectSent), failed(&sender, &FpgaUartTransport::failed);
+        QSignalSpy requested(&sender, &FpgaUartTransport::positionRequested), setup(&sender, &FpgaUartTransport::setupComplete);
+        FpgaUartConfig config; config.portName = QString::fromLocal8Bit(capture.name); config.loadBaudRate = 57600; config.debugMode = true;
+        QVERIFY(sender.startStreaming(bundle, config, &error));
+        QTRY_VERIFY_WITH_TIMEOUT(sent.count() == 1 || !failed.isEmpty(), 3000); QVERIFY(failed.isEmpty());
+        QByteArray expected = QByteArray(1, char(0)) + steps[0];
+        QTRY_COMPARE_WITH_TIMEOUT(capture.data(), expected, 1000);
+        auto changed = bundle; changed.packets.last().bytes = "must not be sent";
+        sender.updateScene(changed); sender.updatePosition("must not be sent");
+        QTest::qWait(60); QCOMPARE(capture.data(), expected); QCOMPARE(sent.count(), 1);
+        for (int i = 1; i < steps.size(); ++i) {
+            QVERIFY(sender.advanceDebugObject());
+            QTRY_COMPARE_WITH_TIMEOUT(sent.count(), i + 1, 1500);
+            expected += steps[i]; QTRY_COMPARE_WITH_TIMEOUT(capture.data(), expected, 1000);
+            if (i < steps.size() - 1) { QTest::qWait(30); QCOMPARE(capture.data(), expected); }
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!sender.isRunning(), 1000);
+        QByteArray fullScene(1, char(0)); for (const auto &packet : bundle.packets) fullScene += packet.bytes;
+        QCOMPARE(expected, fullScene); // Включая одно начальное положение 3D, без дальнейшей трансляции.
+        QVERIFY(requested.isEmpty()); QVERIFY(setup.isEmpty()); QVERIFY(!sender.advanceDebugObject());
+        sent.clear(); QVERIFY(sender.startStreaming(bundle, config, &error));
+        QTRY_COMPARE_WITH_TIMEOUT(sent.count(), 1, 1500);
+        QElapsedTimer timer; timer.start(); sender.stopStreaming(); QVERIFY(timer.elapsed() < 500);
+        expected += QByteArray(1, char(0)) + steps[0]; QTRY_COMPARE_WITH_TIMEOUT(capture.data(), expected, 1000);
+        QVERIFY(failed.isEmpty());
+#endif
+    }
+    void uartDebugInterface() {
+#ifndef Q_OS_UNIX
+        QSKIP("UART UI check uses a Unix pseudo-terminal.");
+#else
+        auto *p = ProjectManager::instance(); QTemporaryDir temp; QString error;
+        p->createNewProject("UART debug", 640, 480, Qt::black); p->addObject("rectangle"); p->addObject("rectangle");
+        const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(error.isEmpty(), qPrintable(error));
+        PtyCapture capture; QVERIFY(capture.master >= 0);
+        FpgaStreamingPanel panel; panel.resize(480, 130); panel.show(); panel.toggleSimulatorMode(); panel.toggleUartMode();
+        const int panelLayoutItems = panel.layout()->count();
+        auto *transport = panel.findChild<FpgaUartTransport *>(); QVERIFY(transport);
+        QSignalSpy sent(transport, &FpgaUartTransport::debugObjectSent);
+        bool configured = false;
+        const auto configure = [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()); if (!dialog) return;
+            auto *mode = dialog->findChild<QComboBox *>("UartUploadModeCombo"); if (!mode) { dialog->reject(); return; }
+            mode->setCurrentIndex(1); configured = true;
+            dialog->findChild<QComboBox *>("UartPortCombo")->setCurrentText(QString::fromLocal8Bit(capture.name));
+            dialog->findChild<QSpinBox *>("UartLoadBaudRateSpin")->setValue(57600);
+            dialog->findChild<QLineEdit *>("FpgaConfigurationPathEdit")->setText(temp.filePath("tube_config_pkg.sv"));
+            configured = configured && !dialog->findChild<QSpinBox *>("UartIntervalSpin")->isEnabled();
+            dialog->grab().save(QCoreApplication::applicationDirPath() + "/uart-debug-dialog.png"); dialog->accept();
+        };
+        QTimer::singleShot(0, &panel, configure);
+        panel.startStreaming(); QVERIFY(configured);
+        QTRY_COMPARE_WITH_TIMEOUT(sent.count(), 1, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(capture.data(), QByteArray(1, char(0)) + bundle.packets.first().bytes, 1000);
+        auto *progress = panel.findChild<QDialog *>("UartDebugDialog");
+        QVERIFY(progress && progress->isWindow() && progress->isVisible() && !progress->isModal());
+        QCOMPARE(panel.layout()->count(), panelLayoutItems); QVERIFY(!panel.findChild<QWidget *>("UartDebugControls"));
+        auto *next = progress->findChild<QPushButton *>("UartDebugNextButton"); QVERIFY(next && next->isEnabled() && next->isVisible());
+        auto *stop = progress->findChild<QPushButton *>("UartDebugStopButton"); QVERIFY(stop && stop->isEnabled());
+        auto *status = progress->findChild<QLabel *>("UartDebugStatus"); QVERIFY(status && status->text().contains("1 из 2"));
+        QVERIFY(progress->findChild<QLabel *>("UartDebugDetails")->text().contains("Параметры 0–0"));
+        QList<QRect> occupied;
+        for (auto *widget : progress->findChildren<QWidget *>()) {
+            if (!qobject_cast<QLabel *>(widget) && !qobject_cast<QPushButton *>(widget)) continue;
+            const QRect rect(widget->mapTo(progress, QPoint()), widget->size());
+            QVERIFY(progress->rect().contains(rect));
+            for (const auto &other : occupied) QVERIFY(!other.intersects(rect));
+            occupied.append(rect);
+        }
+        progress->grab().save(QCoreApplication::applicationDirPath() + "/uart-debug-progress.png");
+        panel.grab().save(QCoreApplication::applicationDirPath() + "/fpga-controls-during-debug.png");
+        // Редактирование проекта во время паузы не меняет снимок отправляемой сцены.
+        const auto paused = capture.data(); QVERIFY(p->setObjectProperty(p->getObjectAt(0).data(), "X", "100"));
+        QTest::qWait(40); QCOMPARE(capture.data(), paused);
+        next->click(); QTRY_COMPARE_WITH_TIMEOUT(sent.count(), 2, 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(!transport->isRunning(), 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(status->text().contains("завершена"), 1000); QVERIFY(!next->isEnabled());
+        QTRY_COMPARE_WITH_TIMEOUT(capture.data(), QByteArray(1, char(0)) + FpgaUartTransport::sceneBytes(bundle), 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(stop->text(), QString("Закрыть"), 1000);
+        stop->click(); QVERIFY(!progress->isVisible());
+        for (int action = 0; action < 3; ++action) {
+            sent.clear(); QTimer::singleShot(0, &panel, configure); panel.startStreaming();
+            QTRY_COMPARE_WITH_TIMEOUT(sent.count(), 1, 1500);
+            QVERIFY(progress->isVisible()); QCOMPARE(stop->text(), QString("Остановить"));
+            QTest::qWait(20); const auto pausedBytes = capture.data();
+            if (action == 0) {
+                stop->click(); QVERIFY(progress->isVisible()); QCOMPARE(stop->text(), QString("Закрыть"));
+                QVERIFY(status->text().contains("остановлена")); stop->click();
+            } else if (action == 1) progress->close();
+            else QTest::keyClick(progress, Qt::Key_Escape);
+            QTRY_VERIFY_WITH_TIMEOUT(!transport->isRunning(), 1000);
+            QVERIFY(!progress->isVisible()); QTest::qWait(30); QCOMPARE(capture.data(), pausedBytes);
+            QCOMPARE(panel.layout()->count(), panelLayoutItems);
+        }
+        panel.stopStreaming();
+#endif
     }
     void serialSession() {
 #ifndef Q_OS_UNIX
