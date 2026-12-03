@@ -9,6 +9,10 @@
 #include <QColor>
 #include <QMap>
 #include <QPolygonF>
+#include <QPointer>
+#include <QTimer>
+
+class QMenu;
 
 // ViewportPanel - панель рабочей области приложения.
 class ViewportPanel : public BasePanel
@@ -34,6 +38,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
+    void focusOutEvent(QFocusEvent *event) override;
 
     // обработка мыши для выделения и изменения объектов
     void mousePressEvent(QMouseEvent *event) override;
@@ -69,6 +74,19 @@ private:
 
     int m_selectedIndex = -1; // Индекс выделенного объекта
     QList<int> m_selectedIndexes; // Индексы выделенных объектов
+
+    // Короткий щелчок перебирает стопку, удержание открывает именованный список.
+    QTimer m_objectPickTimer;
+    QPointer<QMenu> m_objectPickMenu;
+    QPoint m_pickPressPosition, m_cyclePosition;
+    QList<int> m_pickCandidates, m_cycleCandidates, m_cycleSelection;
+    int m_nextPick = -1;
+    bool m_pickPending = false, m_suppressPickRelease = false;
+    QList<int> objectsAt(const QPointF &position) const;
+    void selectHitObject(int index);
+    void prepareObjectPick(const QPoint &position);
+    void showObjectPicker();
+    void resetObjectPick();
 
     // DragMode - текущее действие мыши: выделение, перемещение, размер, поворот или панорамирование.
     enum DragMode { None, Move, Resize, Rotate, LineEndpoint, Pan, MarqueeSelect, SymmetryAxisMove };

@@ -31,7 +31,7 @@ SettingsWindow::SettingsWindow(QWidget *parent) : QDialog(parent)
     setObjectName("SettingsWindow");
     setModal(true);
     setMinimumSize(720, 480);
-    resize(820, 600);
+    resize(1280, 600);
 
     createWidgets();
     loadSettings();
@@ -180,7 +180,8 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->setHorizontalSpacing(22);
     hotkeysLayout->setVerticalSpacing(12);
     hotkeysLayout->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    hotkeysLayout->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    hotkeysLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
+    hotkeysLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
     hotkeysLayout->addRow(new QLabel("<b>Файл:</b>", this));
     hotkeysLayout->addRow("Создать проект:", new QLabel(QKeySequence(QKeySequence::New).toString(QKeySequence::NativeText), this));
@@ -228,6 +229,8 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Панорамирование:", new QLabel("Зажать среднюю или правую кнопку мыши", this));
     hotkeysLayout->addRow("Добавить к выделению:", new QLabel("Shift + ЛКМ / Shift + рамка", this));
     hotkeysLayout->addRow("Переключить выделение объекта:", new QLabel("Ctrl + ЛКМ", this));
+    hotkeysLayout->addRow("Перебрать объекты под курсором:", new QLabel("Повторные щелчки ЛКМ в одной точке", this));
+    hotkeysLayout->addRow("Выбрать объект из списка под курсором:", new QLabel("Удерживать ЛКМ без движения", this));
     hotkeysLayout->addRow("Переместить ось симметрии:", new QLabel("ЛКМ + перетаскивание оси", this));
     hotkeysLayout->addRow("Отменить перетаскивание оси симметрии:", new QLabel(QKeySequence("Esc").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Сбросить масштаб:", new QLabel(QKeySequence("Ctrl+0").toString(QKeySequence::NativeText), this));
@@ -248,6 +251,10 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Симметричная пара насквозь:", new QLabel("Ctrl/⌘ + Alt/Option + перетаскивание", this));
     hotkeysLayout->addRow("Удерживать исходную область разреза:", new QLabel("Shift + перетаскивание", this));
     hotkeysLayout->addRow("Отменить текущий жест:", new QLabel("Esc", this));
+    hotkeysLayout->addRow("Размер ластика:", new QLabel("[ / ] · Shift — шаг 4 · Ctrl/⌘ + колесо", this));
+    hotkeysLayout->addRow("Переместить выбранные маски:", new QLabel("Alt/Option + ↑ / ↓ · Shift — в начало / конец", this));
+    hotkeysLayout->addRow("Панорама статического изображения:", new QLabel("Пробел + перетаскивание · ПКМ / СКМ", this));
+    hotkeysLayout->addRow("Вписать статическое изображение:", new QLabel("Ctrl/⌘ + 0", this));
 
     hotkeysLayout->addRow(new QLabel("<br><b>Слои (фокус в панели слоёв):</b>", this));
     hotkeysLayout->addRow("Добавить слой:", new QLabel(QKeySequence("Ctrl+Shift+N").toString(QKeySequence::NativeText), this));
@@ -324,6 +331,10 @@ void SettingsWindow::createWidgets()
     aircraftHint->setWordWrap(true);
     hotkeysLayout->addRow(aircraftHint);
 
+    // Длинное сочетание переносится внутри правой колонки, сохраняя общую сетку.
+    for (int row = 0; row < hotkeysLayout->rowCount(); ++row)
+        if (auto *item = hotkeysLayout->itemAt(row, QFormLayout::FieldRole))
+            if (auto *label = qobject_cast<QLabel *>(item->widget())) label->setWordWrap(true);
     hotkeysScroll->setWidget(hotkeysWidget);
     m_stackedWidget->addWidget(hotkeysScroll);
 

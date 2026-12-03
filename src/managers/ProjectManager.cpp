@@ -1410,8 +1410,8 @@ bool ProjectManager::isObjectPropertyEditable(const BaseObject *object, const QS
         if (candidate.data() != object) continue;
         const auto probe = candidate->clone();
         if (!probe) return false;
-        for (const auto &property : candidate->getProperties())
-            if (property.first == name) return probe->setObjectProperty(name, property.second);
+        for (const auto &property : candidate->editorProperties())
+            if (property.first == name) return probe->setEditorProperty(name, property.second);
     }
     return false;
 }
@@ -1496,12 +1496,12 @@ bool ProjectManager::setObjectsProperty(const QList<QSharedPointer<BaseObject>> 
             m_lastErrorMessage = tr("Размер и содержимое зафиксированы в окне редактирования статического изображения.");
             return false;
         }
-        const auto properties = object->getProperties();
+        const auto properties = object->editorProperties();
         const auto it = std::find_if(properties.cbegin(), properties.cend(), [&name](const auto &p) { return p.first == name; });
         if (it == properties.cend()) return false;
         if (it->second == resolvedValue || changed.contains(object)) continue;
         const auto probe = object->clone();
-        if (!probe || !probe->setObjectProperty(name, resolvedValue)) {
+        if (!probe || !probe->setEditorProperty(name, resolvedValue)) {
             m_lastErrorMessage = probe ? probe->lastValidationMessage() : QString();
             if (m_lastErrorMessage.isEmpty()) m_lastErrorMessage = tr("Значение параметра «%1» недопустимо для одного из выбранных объектов.").arg(name);
             return false;
@@ -1512,8 +1512,8 @@ bool ProjectManager::setObjectsProperty(const QList<QSharedPointer<BaseObject>> 
             m_lastErrorMessage = tr("Координаты должны быть конечными числами, а размеры не могут быть отрицательными.");
             return false;
         }
-        CanvasGeometry::keepInside(probe.data(), getCanvasWidth(), getCanvasHeight());
-        if (!symmetryFitsCanvas(object.data(), probe->getBoundingRect())) {
+        if (!BaseObject::isRotationPivotProperty(name)) CanvasGeometry::keepInside(probe.data(), getCanvasWidth(), getCanvasHeight());
+        if (!BaseObject::isRotationPivotProperty(name) && !symmetryFitsCanvas(object.data(), probe->getBoundingRect())) {
             m_lastErrorMessage = tr("Изменение выводит симметричную копию за границы холста. Переместите ось или уменьшите объект.");
             return false;
         }
@@ -1522,8 +1522,8 @@ bool ProjectManager::setObjectsProperty(const QList<QSharedPointer<BaseObject>> 
     if (changed.isEmpty()) return !objects.isEmpty();
     recordHistory();
     for (const auto &object : changed) {
-        object->setObjectProperty(name, resolvedValue);
-        CanvasGeometry::keepInside(object.data(), m_document.canvasWidth(), m_document.canvasHeight());
+        object->setEditorProperty(name, resolvedValue);
+        if (!BaseObject::isRotationPivotProperty(name)) CanvasGeometry::keepInside(object.data(), m_document.canvasWidth(), m_document.canvasHeight());
     }
     emit projectChanged();
     return true;

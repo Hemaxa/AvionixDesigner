@@ -42,12 +42,6 @@ bool isStaticImage(const QSharedPointer<BaseObject> &object)
     return StaticImageDocument::supports(object.data());
 }
 
-bool isLayerColor(const QString &name)
-{
-    return (name.startsWith(QStringLiteral("Слой ")) || name.startsWith(QStringLiteral("Состояние ")))
-        && name.endsWith(QStringLiteral(": Цвет"));
-}
-
 // PropertyValueDelegate - выбор редакторов свойств и размещение составного поля прозрачности.
 class PropertyValueDelegate : public QStyledItemDelegate
 {
@@ -324,11 +318,11 @@ QList<QPair<QString, QString>> ObjectPropertiesPanel::commonProperties() const
 {
     m_mixedProperties.clear();
     if (m_currentObjects.isEmpty()) return {};
-    auto props = m_currentObjects.first()->getProperties();
+    auto props = m_currentObjects.first()->editorProperties();
     QList<QMap<QString, QString>> propertyMaps;
     for (const auto &object : m_currentObjects) {
         QMap<QString, QString> map;
-        for (const auto &property : object->getProperties()) map.insert(property.first, property.second);
+        for (const auto &property : object->editorProperties()) map.insert(property.first, property.second);
         propertyMaps.append(map);
     }
     for (int i = props.size() - 1; i >= 0; --i) {
@@ -418,6 +412,9 @@ void ObjectPropertiesPanel::updateValueItem(int row, const QString &name, const 
         return object->isNumericProperty(name);
     });
     item->setToolTip(!readOnly && numeric ? NumericExpression::helpText() : value);
+    if (BaseObject::isRotationPivotProperty(name))
+        item->setToolTip(tr("Координата оси в пикселях холста. Ось может находиться за пределами объекта.\n%1")
+                            .arg(NumericExpression::helpText()));
     item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
     if (!readOnly && !isColorProperty(name) && name != tr("Слой") && name != QStringLiteral("Прозрачность"))
         item->setFlags(item->flags() | Qt::ItemIsEditable);

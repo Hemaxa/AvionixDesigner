@@ -4,12 +4,15 @@
 
 #include <QIcon>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QTimer>
 #include <QToolButton>
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QMouseEvent>
 #include <QStyle>
 #include "ApplicationSettings.h"
+#include "AppearanceManager.h"
 #include <utility>
 
 SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
@@ -18,27 +21,25 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 
     auto *outer = new QHBoxLayout(this);
-    outer->setSpacing(2);
-    m_resizeGrip = new QWidget(this);
-    m_resizeGrip->setObjectName("SelectionToolResizeGrip");
-    m_resizeGrip->setFixedWidth(6);
-    m_resizeGrip->setCursor(Qt::SplitHCursor);
-    m_resizeGrip->setToolTip(tr("Потяните влево — два столбца, вправо — один"));
-    m_resizeGrip->setAccessibleName(tr("Ширина панели инструментов"));
-    m_resizeGrip->installEventFilter(this);
-    outer->addWidget(m_resizeGrip);
+    outer->setSpacing(0);
+    setToolTip(tr("Потяните левый край панели: влево — два столбца, вправо — один"));
     outer->setContentsMargins(0, 0, 0, 0);
-    auto *scroll = new QScrollArea(this);
+    m_scroll = new QScrollArea(this);
 
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_scroll->setWidgetResizable(true);
+    m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     auto *body = new QWidget;
     m_grid = new QGridLayout(body);
     m_grid->setSizeConstraint(QLayout::SetMinimumSize);
-    scroll->setWidget(body);
-    outer->addWidget(scroll);
-    m_grid->setContentsMargins(4, 8, 4, 8);
-    m_grid->setSpacing(8);
+    m_scroll->setWidget(body);
+    outer->addWidget(m_scroll);
+    m_grid->setContentsMargins(4, 4, 4, 4);
+    m_grid->setSpacing(4);
+    connect(m_scroll->verticalScrollBar(), &QScrollBar::rangeChanged,
+            this, &SelectionToolStrip::updatePanelWidth);
+    connect(AppearanceManager::instance(), &AppearanceManager::styleChanged, this, [this] {
+        QTimer::singleShot(0, this, &SelectionToolStrip::updatePanelWidth);
+    });
 
     m_undoButton = createActionButton(QStringLiteral(":/icons/icons/selection/undo.svg"), QStringLiteral("Отменить"), QStringLiteral("Ctrl+Z"));
     connect(m_undoButton, &QToolButton::clicked, this, &SelectionToolStrip::undoRequested);
@@ -126,6 +127,13 @@ SelectionToolStrip::SelectionToolStrip(QWidget *parent) : BasePanel(parent)
     setHistoryAvailable(false, false);
     setPasteAvailable(false);
     setSymmetryAvailable(false);
+    // Край перехватывает мышь поверх существующего содержимого, не занимая места.
+    installEventFilter(this);
+    setMouseTracking(true);
+    for (auto *widget : findChildren<QWidget *>()) {
+        widget->setMouseTracking(true);
+        widget->installEventFilter(this);
+    }
 }
 
 void SelectionToolStrip::setSymmetryAvailable(bool available)
@@ -178,17 +186,28 @@ QToolButton* SelectionToolStrip::createActionButton(const QString &iconPath, con
 void SelectionToolStrip::rebuildGrid()
 {
     const int oldRows = m_grid->rowCount();
+    const int oldColumns = m_grid->columnCount();
     while (auto *item = m_grid->takeAt(0)) delete item;
     for (int row = 0; row < oldRows; ++row) m_grid->setRowStretch(row, 0);
-    const int mainCount = m_actionButtons.size() - 3;
-    for (int i = 0; i < mainCount; ++i)
+    for (int column = 0; column < oldColumns; ++column) m_grid->setColumnStretch(column, 0);
+    for (int i = 0; i < m_actionButtons.size(); ++i)
         m_grid->addWidget(m_actionButtons[i], i / m_columns, i % m_columns, Qt::AlignHCenter);
-    const int spacer = (mainCount + m_columns - 1) / m_columns;
-    m_grid->setRowStretch(spacer, 1);
-    for (int i = mainCount; i < m_actionButtons.size(); ++i)
-        m_grid->addWidget(m_actionButtons[i], spacer + 1 + (i - mainCount) / m_columns,
-                          (i - mainCount) % m_columns, Qt::AlignHCenter);
+    m_grid->setRowStretch((m_actionButtons.size() + m_columns - 1) / m_columns, 1);
+    m_grid->setColumnStretch(m_columns, 1);
     m_grid->invalidate();
+    updatePanelWidth();
+}
+
+void SelectionToolStrip::updatePanelWidth()
+{
+    // Под полосу прокрутки отводим место только при непустом диапазоне.
+    const auto *bar = m_scroll->verticalScrollBar();
+    const int scrollbarWidth = bar->maximum() > bar->minimum() ? bar->sizeHint().width() : 0;
+    const int panelWidth = m_grid->minimumSize().width() + 2 * m_scroll->frameWidth() + scrollbarWidth;
+    if (minimumWidth() != panelWidth || maximumWidth() != panelWidth) {
+        setFixedWidth(panelWidth);
+        updateGeometry();
+    }
 }
 
 void SelectionToolStrip::setColumnCount(int columns)
@@ -207,29 +226,41 @@ void SelectionToolStrip::setColumnCount(int columns)
 
 bool SelectionToolStrip::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched != m_resizeGrip) return BasePanel::eventFilter(watched, event);
-    if (event->type() == QEvent::MouseButtonPress) {
+    auto *widget = qobject_cast<QWidget *>(watched);
+    if (!widget) return BasePanel::eventFilter(watched, event);
+    if (event->type() == QEvent::Leave && !m_resizing) widget->unsetCursor();
+    if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseMove) {
         auto *mouse = static_cast<QMouseEvent *>(event);
-        if (mouse->button() == Qt::LeftButton) {
+        const auto local = mapFromGlobal(mouse->globalPosition().toPoint());
+        const bool edge = local.x() >= 0 && local.x() < 5;
+        if (edge || m_resizing) widget->setCursor(Qt::SplitHCursor);
+        else widget->unsetCursor();
+        if (event->type() == QEvent::MouseButtonPress && mouse->button() == Qt::LeftButton && edge) {
             m_resizing = true;
+            m_resizeOwner = widget;
             m_resizeAnchor = mouse->globalPosition().x();
             return true;
         }
-    } else if (event->type() == QEvent::MouseMove && m_resizing) {
-        const auto x = static_cast<QMouseEvent *>(event)->globalPosition().x();
-        const auto delta = m_resizeAnchor - x;
-        if ((m_columns == 1 && delta > 24) || (m_columns == 2 && delta < -24)) {
-            m_resizeAnchor = x;
-            setColumnCount(m_columns == 1 ? 2 : 1);
-        }
-        return true;
-    } else if (event->type() == QEvent::MouseButtonRelease) {
-        if (static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
-            m_resizing = false;
+        if (event->type() == QEvent::MouseMove && m_resizing) {
+            const auto x = mouse->globalPosition().x();
+            const auto delta = m_resizeAnchor - x;
+            if ((m_columns == 1 && delta > 24) || (m_columns == 2 && delta < -24)) {
+                m_resizeAnchor = x;
+                setColumnCount(m_columns == 1 ? 2 : 1);
+            }
             return true;
         }
-    } else if (event->type() == QEvent::UngrabMouse || event->type() == QEvent::Hide) {
+    } else if (event->type() == QEvent::MouseButtonRelease && m_resizing) {
+        if (static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+            m_resizing = false;
+            m_resizeOwner.clear();
+            widget->unsetCursor();
+            return true;
+        }
+    } else if ((event->type() == QEvent::UngrabMouse || event->type() == QEvent::Hide)
+               && (widget == m_resizeOwner || widget == this)) {
         m_resizing = false;
+        m_resizeOwner.clear();
     }
     return BasePanel::eventFilter(watched, event);
 }

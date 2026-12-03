@@ -53,6 +53,7 @@ public:
     // Числовые свойства допускают арифметические выражения в редакторе.
     virtual bool isNumericProperty(const QString &name) const
     {
+        if (isRotationPivotProperty(name)) return supportsRotationHandle();
         for (const auto &property : getProperties()) {
             if (property.first != name) continue;
             bool numeric = false;
@@ -116,6 +117,42 @@ public:
 
     // устанавливает значение свойства по имени, возвращает true при успехе
     virtual bool setObjectProperty(const QString &name, const QString &value) { Q_UNUSED(name); Q_UNUSED(value); return false; }
+
+    // Общие поля редактора отделены от аппаратных параметров конкретного типа.
+    static bool isRotationPivotProperty(const QString &name)
+    {
+        return name == QStringLiteral("Ось вращения X") || name == QStringLiteral("Ось вращения Y");
+    }
+    QList<QPair<QString, QString>> editorProperties() const
+    {
+        auto properties = getProperties();
+        if (supportsRotationHandle()) {
+            const auto center = rotationCenter();
+            properties.append({QStringLiteral("Ось вращения X"), QString::number(center.x(), 'g', 15)});
+            properties.append({QStringLiteral("Ось вращения Y"), QString::number(center.y(), 'g', 15)});
+        }
+        return properties;
+    }
+    bool setEditorProperty(const QString &name, const QString &value)
+    {
+        if (!isRotationPivotProperty(name)) return setObjectProperty(name, value);
+        if (!supportsRotationHandle() || isSelectionLocked()) return false;
+        bool ok = false;
+        const double coordinate = value.toDouble(&ok);
+        if (!ok || !qIsFinite(coordinate)) {
+            setValidationMessage(tr("Координата оси должна быть конечным числом.")); return false;
+        }
+        auto center = rotationCenter();
+        (name.endsWith(QLatin1Char('X')) ? center.rx() : center.ry()) = coordinate;
+        bool invertible = false;
+        const auto inverse = rotationFrame().inverted(&invertible);
+        const auto local = inverse.map(center);
+        if (!invertible || !qIsFinite(local.x()) || !qIsFinite(local.y())) {
+            setValidationMessage(tr("Нельзя задать ось вращения у объекта с нулевым размером.")); return false;
+        }
+        setEditorRotationPivot(local);
+        return true;
+    }
 
     // возвращает карту {имя_параметра_схемы → сырое значение} для сериализации в HEX
     virtual QMap<QString, quint32> serializeParams() const { return {}; }
