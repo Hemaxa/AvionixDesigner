@@ -2302,7 +2302,7 @@ private slots:
             auto *reference = window.findChild<QSpinBox *>("FastMoveStepSpin"); QVERIFY(reference);
             auto *referenceForm = qobject_cast<QFormLayout *>(reference->parentWidget()->layout()); QVERIFY(referenceForm);
             auto *referenceLabel = referenceForm->labelForField(reference); QVERIFY(referenceLabel);
-            for (const auto *name : {"StaticGroupPixelsSpin", "StaticGroupElementsSpin", "SymbolPixelsSpin", "GridStepSpin"}) {
+            for (const auto *name : {"FpgaParameterArraySizeSpin", "StaticGroupPixelsSpin", "StaticGroupElementsSpin", "SymbolPixelsSpin", "GridStepSpin"}) {
                 auto *field = window.findChild<QSpinBox *>(name); QVERIFY(field);
                 QCOMPARE(field->mapTo(&window, QPoint()).x(), reference->mapTo(&window, QPoint()).x());
                 QVERIFY2(field->size() == reference->size(), qPrintable(QString("window=%1 field=%2 actual=%3x%4 reference=%5x%6")
@@ -3135,7 +3135,7 @@ private slots:
         source = FpgaCompiledDocument::fromDomDocument(textFixture(),&error);
         const auto originalText=source.objects.first();
         for (int i = 0; i < 256; ++i) source.objects.append(originalText);
-        QVERIFY(!FpgaSceneCompiler().compile(source,&error).isValid()); QVERIFY(error.contains("200"));
+        QVERIFY(!FpgaSceneCompiler().compile(source,&error).isValid()); QVERIFY(error.contains(QString::number(ApplicationSettings::fpgaParameterArraySize())));
         source.fonts.clear(); source.objects.clear();
         FpgaCompiledObject many; many.type="rectangle"; many.iparams.fill(QString(38,'0'),65537); source.objects.append(many);
         QVERIFY(!FpgaSceneCompiler().compile(source,&error).isValid()); QVERIFY(error.contains("65536"));
@@ -5123,10 +5123,14 @@ private slots:
             QCOMPARE(FpgaPipelineConfig::fromScene(scene,&error).stages.first().type,entry.second);
         }
         scene.objects={};
-        for(int i=0;i<200;++i) { auto r=rectangle; r.startParamIndex=i; scene.objects.append(r); }
-        QVERIFY(FpgaPipelineConfig::fromScene(scene,&error).isValid());
-        auto extra=rectangle; extra.startParamIndex=200; scene.objects.append(extra);
-        QVERIFY(!FpgaPipelineConfig::fromScene(scene,&error).isValid()); QVERIFY(error.contains("200"));
+        const int limit=ApplicationSettings::fpgaParameterArraySize();
+        for(int i=0;i<limit;++i) { auto r=rectangle; r.startParamIndex=i; scene.objects.append(r); }
+        const auto fullConfig=FpgaPipelineConfig::fromScene(scene,&error); QVERIFY2(fullConfig.isValid(),qPrintable(error));
+        QCOMPARE(fullConfig.stages.size(),limit); QCOMPARE(fullConfig.parameterCount(),limit);
+        const auto fullBundle=FpgaPacketCompiler().compile(scene,&error); QVERIFY2(fullBundle.document.isValid(),qPrintable(error));
+        QCOMPARE(fullBundle.packets.size(),limit); QCOMPARE(fullBundle.packets.last().objId,limit-1);
+        auto extra=rectangle; extra.startParamIndex=limit; scene.objects.append(extra);
+        QVERIFY(!FpgaPipelineConfig::fromScene(scene,&error).isValid()); QVERIFY(error.contains(QString::number(limit)));
         scene.objects={rotation}; scene.objects[0].startParamIndex=0; scene.objects[0].memId=-1;
         QVERIFY(!FpgaPipelineConfig::fromScene(scene,&error).isValid());
         scene.objects={rectangle}; scene.objects[0].type="unsupported";
@@ -5134,6 +5138,93 @@ private slots:
         scene.objects={rectangle}; scene.objects[0].startParamIndex=1;
         QVERIFY(!FpgaPipelineConfig::fromScene(scene,&error).isValid());
         scene.objects={view}; QVERIFY(!FpgaPipelineConfig::fromScene(scene,&error).isValid());
+    }
+    void configurablePipelineParameterLimit() {
+        QTemporaryDir temp;
+        const auto oldPath=qgetenv("AVIONIX_SETTINGS_FILE");
+        auto restore=qScopeGuard([&]{qputenv("AVIONIX_SETTINGS_FILE",oldPath);});
+        qputenv("AVIONIX_SETTINGS_FILE",temp.filePath("pipeline.ini").toUtf8());
+        QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),200);
+        auto *p=ProjectManager::instance(); QString error;
+        p->createNewProject("Parameter limit",320,160,Qt::black); p->addObject("rectangle");
+        const auto bundle=FpgaProjectPacketBuilder::buildCurrentProject(&error); QVERIFY2(bundle.document.isValid(),qPrintable(error));
+        const auto original=FpgaPipelineConfig::fromScene(bundle.document,&error); QVERIFY2(original.isValid(),qPrintable(error));
+        QCOMPARE(original.parameterArraySize,200);
+        SettingsWindow cancelled; cancelled.show(); QTest::qWait(5);
+        auto *field=cancelled.findChild<QSpinBox *>("FpgaParameterArraySizeSpin"); QVERIFY(field);
+        QCOMPARE(field->value(),200); QCOMPARE(field->minimum(),1); QCOMPARE(field->maximum(),65536);
+        QVERIFY(cancelled.grab().save(QCoreApplication::applicationDirPath()+"/settings-pipeline-limit.png"));
+        field->setValue(1000); cancelled.close();
+        QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),200);
+        SettingsWindow window;
+        window.findChild<QSpinBox *>("FpgaParameterArraySizeSpin")->setValue(1000);
+        const auto revision=p->sceneRevision();
+        QVERIFY(QMetaObject::invokeMethod(&window,"saveSettings",Qt::DirectConnection));
+        QCOMPARE(ApplicationSettings::create().value("fpga/parameterArraySize").toInt(),1000);
+        QVERIFY(p->sceneRevision()>revision);
+        SettingsWindow reopened;
+        QCOMPARE(reopened.findChild<QSpinBox *>("FpgaParameterArraySizeSpin")->value(),1000);
+        const auto expanded=FpgaPipelineConfig::fromScene(bundle.document,&error); QVERIFY2(expanded.isValid(),qPrintable(error));
+        QVERIFY(expanded!=original); QCOMPARE(expanded.parameterArraySize,1000);
+        auto expected=original.systemVerilog(); expected.replace("PARAM_ARRAY_SIZE = 200;","PARAM_ARRAY_SIZE = 1000;");
+        QCOMPARE(expanded.systemVerilog(),expected);
+        FpgaHardwareScene many=bundle.document; many.objects.clear();
+        for (int i=0;i<1000;++i) {
+            auto object=bundle.document.objects.first(); object.startParamIndex=i; many.objects.append(object);
+        }
+        const auto full=FpgaPipelineConfig::fromScene(many,&error); QVERIFY2(full.isValid(),qPrintable(error));
+        QCOMPARE(full.parameterCount(),1000);
+        auto extra=many.objects.last(); extra.startParamIndex=1000; many.objects.append(extra);
+        QVERIFY(!FpgaPipelineConfig::fromScene(many,&error).isValid()); QVERIFY(error.contains("1000"));
+        const auto textSource=FpgaCompiledDocument::fromDomDocument(textFixture(QString(201,'A')),&error);
+        QVERIFY2(FpgaSceneCompiler().compile(textSource,&error).isValid(),qPrintable(error));
+        TextObject text;
+        QVERIFY(text.setObjectProperty("Позиции ПЛИС (0 — авто)","1000"));
+        QVERIFY(!text.setObjectProperty("Позиции ПЛИС (0 — авто)","1001"));
+        const auto sv=temp.filePath("tube_config_pkg.sv"), project=temp.filePath("project.xml");
+        QVERIFY2(p->exportFpgaConfiguration(sv,bundle.document,&error),qPrintable(error));
+        QVERIFY2(p->saveToFile(project),qPrintable(p->lastErrorMessage()));
+        QDomDocument saved; QVERIFY(ProjectXmlFile::read(project,&saved,&error));
+        QCOMPARE(saved.documentElement().firstChildElement("editor").firstChildElement("fpga-configuration").attribute("parameter-array-size"),QString("1000"));
+        // ProjectXmlFile::write сам добавляет декларацию кодировки перед DOM.
+        if (saved.firstChild().isProcessingInstruction()) saved.removeChild(saved.firstChild());
+        QVERIFY(QMetaObject::invokeMethod(&reopened,"resetAllSettings",Qt::DirectConnection));
+        QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),200);
+        QCOMPARE(reopened.findChild<QSpinBox *>("FpgaParameterArraySizeSpin")->value(),200);
+        QVERIFY(!FpgaSceneCompiler().compile(textSource,&error).isValid()); QVERIFY(error.contains("200"));
+        // Проверка доступности поля повторно устанавливает текущее значение.
+        QVERIFY(text.setObjectProperty("Позиции ПЛИС (0 — авто)","1000"));
+        QVERIFY(!text.setObjectProperty("Позиции ПЛИС (0 — авто)","201"));
+        QVERIFY(text.setObjectProperty("Позиции ПЛИС (0 — авто)","200"));
+        many.objects.removeLast();
+        QVERIFY(!FpgaPipelineConfig::fromScene(many,&error).isValid()); QVERIFY(error.contains("200"));
+        // Сохранённый экспорт помнит свой лимит; открытие проекта не меняет глобальные настройки.
+        QVERIFY2(p->loadFromFile(project),qPrintable(p->lastErrorMessage()));
+        QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),200); QCOMPARE(p->fpgaConfiguration(),expanded);
+        QCOMPARE(p->fpgaConfiguration().systemVerilog(),expected);
+        QVERIFY(FpgaPipelineConfig::fromScene(bundle.document,&error)!=p->fpgaConfiguration());
+        const auto invalid=temp.filePath("invalid.xml");
+        for (const auto &value : {QString("0"),QString("65537"),QString("invalid")}) {
+            auto doc=saved.cloneNode(true).toDocument();
+            doc.documentElement().firstChildElement("editor").firstChildElement("fpga-configuration").setAttribute("parameter-array-size",value);
+            QVERIFY(ProjectXmlFile::write(invalid,doc,&error)); QVERIFY(!p->loadFromFile(invalid));
+            QVERIFY(p->lastErrorMessage().contains("конфигурац") || p->lastErrorMessage().contains("parameter-array-size"));
+            QCOMPARE(p->fpgaConfiguration(),expanded);
+        }
+        // Старый профиль с обычным лимитом 200 остаётся совместимым.
+        auto legacy=saved.cloneNode(true).toDocument();
+        auto configuration=legacy.documentElement().firstChildElement("editor").firstChildElement("fpga-configuration");
+        configuration.removeAttribute("parameter-array-size");
+        QVERIFY(ProjectXmlFile::write(invalid,legacy,&error)); QVERIFY2(p->loadFromFile(invalid),qPrintable(p->lastErrorMessage()));
+        QCOMPARE(p->fpgaConfiguration(),original);
+        // У старого большого профиля лимит неизвестен: сцена открывается для нового экспорта.
+        const auto stage=configuration.firstChildElement("stage");
+        for (int i=1;i<1000;++i) configuration.appendChild(stage.cloneNode(true));
+        QVERIFY(ProjectXmlFile::write(invalid,legacy,&error)); QVERIFY2(p->loadFromFile(invalid),qPrintable(p->lastErrorMessage()));
+        QVERIFY(!p->fpgaConfiguration().isValid());
+        auto settings=ApplicationSettings::create();
+        settings.setValue("fpga/parameterArraySize",0); settings.sync(); QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),1);
+        settings.setValue("fpga/parameterArraySize",70000); settings.sync(); QCOMPARE(ApplicationSettings::fpgaParameterArraySize(),65536);
     }
     void pipelineConfigPersistence() {
         auto *p=ProjectManager::instance(); QTemporaryDir temp; QString error;

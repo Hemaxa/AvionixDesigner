@@ -14,6 +14,8 @@ QString FpgaPipelineConfig::stageTypeName(int type)
 
 int FpgaPipelineConfig::parameterCount() const
 {
+    if (parameterArraySize < 1 || parameterArraySize > ApplicationSettings::maximumFpgaParameterArraySize)
+        return -1;
     int total = 0;
     for (const auto &stage : stages) {
         if (stage.parameterCount < 1 || stage.parameterCount > parameterArraySize || total > parameterArraySize - stage.parameterCount)
@@ -57,8 +59,8 @@ FpgaPipelineConfig FpgaPipelineConfig::fromScene(const FpgaHardwareScene &scene,
         if (!types.contains(object.type)) return fail(QStringLiteral("Тип «%1» отсутствует в шаблоне конвейера ПЛИС.").arg(object.type));
         const int type = types.value(object.type);
         const int count = object.iparams.size();
-        if (count < 1 || count > parameterArraySize - nextParameter)
-            return fail(QStringLiteral("Конвейер превышает PARAM_ARRAY_SIZE = %1 или содержит этап без параметров.").arg(parameterArraySize));
+        if (count < 1 || count > config.parameterArraySize - nextParameter)
+            return fail(QStringLiteral("Конвейер превышает PARAM_ARRAY_SIZE = %1 или содержит этап без параметров.").arg(config.parameterArraySize));
         if (object.startParamIndex != nextParameter)
             return fail(QStringLiteral("Индексы параметров сцены не соответствуют последовательному распределению конвейера."));
         const bool memory = type == 1 || type == 2 || type == 7;

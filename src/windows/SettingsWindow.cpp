@@ -90,6 +90,17 @@ void SettingsWindow::createWidgets()
     generalLayout->addRow(QStringLiteral("Шаг Shift + стрелки:"), m_fastMoveStepSpin);
     settingsLayout->addWidget(generalGroup);
 
+    auto *pipelineGroup = new QGroupBox(QStringLiteral("ПЛИС — конвейер"), this);
+    auto *pipelineLayout = settingsForm(pipelineGroup);
+    m_fpgaParameterArraySizeSpin = new ExpressionSpinBox(this);
+    m_fpgaParameterArraySizeSpin->setObjectName("FpgaParameterArraySizeSpin");
+    m_fpgaParameterArraySizeSpin->setRange(1, ApplicationSettings::maximumFpgaParameterArraySize);
+    m_fpgaParameterArraySizeSpin->setToolTip(QStringLiteral(
+        "Общий лимит слов параметров конвейера. По умолчанию — 200. "
+        "При изменении значения экспортируйте конфигурацию и пересоберите прошивку ПЛИС."));
+    pipelineLayout->addRow(QStringLiteral("Количество слов параметров:"), m_fpgaParameterArraySizeSpin);
+    settingsLayout->addWidget(pipelineGroup);
+
     auto *fpgaGroup = new QGroupBox(QStringLiteral("ПЛИС — статические изображения"), this);
     auto *fpgaLayout = settingsForm(fpgaGroup);
     m_staticGroupPixelsSpin = new ExpressionSpinBox(this);
@@ -429,6 +440,7 @@ void SettingsWindow::loadSettings()
     auto settings = ApplicationSettings::create();
     m_autoLoadCheck->setChecked(settings.value("autoLoad", false).toBool());
     m_fastMoveStepSpin->setValue(ApplicationSettings::fastMoveStep());
+    m_fpgaParameterArraySizeSpin->setValue(ApplicationSettings::fpgaParameterArraySize());
     m_staticGroupPixelsSpin->setValue(ApplicationSettings::staticGroupPixels());
     m_staticGroupElementsSpin->setValue(ApplicationSettings::staticGroupElements());
     m_symbolPixelsSpin->setValue(ApplicationSettings::symbolPixels());
@@ -457,6 +469,7 @@ void SettingsWindow::saveSettings()
     auto settings = ApplicationSettings::create();
     settings.setValue("autoLoad", m_autoLoadCheck->isChecked());
     settings.setValue("editor/fastMoveStep", m_fastMoveStepSpin->value());
+    settings.setValue("fpga/parameterArraySize", m_fpgaParameterArraySizeSpin->value());
     settings.setValue("fpga/staticGroupPixels", m_staticGroupPixelsSpin->value());
     settings.setValue("fpga/staticGroupElements", m_staticGroupElementsSpin->value());
     settings.setValue("fpga/symbolPixels", m_symbolPixelsSpin->value());

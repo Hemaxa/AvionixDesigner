@@ -1,7 +1,7 @@
 // TextObject - редакторский объект текста, экспортируемый в FPGA XML через font/text ресурсы.
 
 #include "TextObject.h"
-#include "fpga/config/FpgaPipelineConfig.h"
+#include "ApplicationSettings.h"
 
 #include "ProportionalResize.h"
 #include "text/FontRasterizer.h"
@@ -209,8 +209,11 @@ bool TextObject::setObjectProperty(const QString &name, const QString &value)
     }
     else if (name == "Позиции ПЛИС (0 — авто)") {
         const int count = value.toInt(&ok);
-        if (!ok || count < 0 || count > FpgaPipelineConfig::parameterArraySize) {
-            setValidationMessage(QStringLiteral("Число позиций должно быть от 0 до %1.").arg(FpgaPipelineConfig::parameterArraySize));
+        const int limit = ApplicationSettings::fpgaParameterArraySize();
+        // Повторная установка текущего резерва сохраняет доступность поля
+        // после снижения лимита: пользователь сможет уменьшить старое значение.
+        if (!ok || count < 0 || (count > limit && count != symbolCapacity)) {
+            setValidationMessage(QStringLiteral("Число позиций должно быть от 0 до %1.").arg(limit));
             return false;
         }
         symbolCapacity = count;

@@ -1766,7 +1766,7 @@ bool ProjectManager::exportFpgaConfiguration(const QString &path, const FpgaHard
     if (!configuration.isValid() || !configuration.writeFile(path, error)) return false;
     m_fpgaConfiguration = configuration;
     emit logMessage(tr("Конфигурация ПЛИС сохранена: %1; этапов: %2, параметров: %3/%4. Пересборка и программирование платы выполняются отдельно.")
-        .arg(path).arg(configuration.stages.size()).arg(configuration.parameterCount()).arg(FpgaPipelineConfig::parameterArraySize));
+        .arg(path).arg(configuration.stages.size()).arg(configuration.parameterCount()).arg(configuration.parameterArraySize));
     return true;
 }
 

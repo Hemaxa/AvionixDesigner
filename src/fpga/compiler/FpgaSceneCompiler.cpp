@@ -3,7 +3,7 @@
 #include "fpga/compiler/FpgaSceneCompiler.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 #include "fpga/compiler/FpgaScalePlaceholder.h"
-#include "fpga/config/FpgaPipelineConfig.h"
+#include "ApplicationSettings.h"
 
 #include "BitParser.h"
 #include "FpgaSchemaRegistry.h"
@@ -61,6 +61,7 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
     scene.warnings = document.warnings;
 
     const int memoryCapacity = FpgaResourceLimits::staticPixels();
+    const int parameterLimit = ApplicationSettings::fpgaParameterArraySize();
     const QString disabled(38, '0');
     const QRect screen(0, 0, scene.width, scene.height);
     QMap<int, int> fontBanks;
@@ -96,9 +97,9 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
                                                "Увеличьте резерв и экспортируйте новый tube_config_pkg.sv.").arg(capacity).arg(count));
                 scene.textFields.append({fontIndex, capacity});
                 if (!capacity) continue;
-                if (nextParameter + capacity > FpgaPipelineConfig::parameterArraySize)
+                if (nextParameter + capacity > parameterLimit)
                     return fail(QStringLiteral("Для сцены доступно %1 слов параметров. Сократите надписи или число объектов.")
-                        .arg(FpgaPipelineConfig::parameterArraySize));
+                        .arg(parameterLimit));
 
                 const auto fontIt = document.fonts.constFind(fontIndex);
                 if (fontIt == document.fonts.cend())
@@ -246,9 +247,9 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
     }
     if (loaded && scene.textFields.size() != loaded->textFields.size())
         return fail(QStringLiteral("Изменился состав текстовых полей. Требуется новая конфигурация ПЛИС."));
-    if (!scene.fonts.isEmpty() && nextParameter > FpgaPipelineConfig::parameterArraySize)
+    if (!scene.fonts.isEmpty() && nextParameter > parameterLimit)
         return fail(QStringLiteral("Для сцены доступно %1 слов параметров. Сократите надписи или число объектов.")
-            .arg(FpgaPipelineConfig::parameterArraySize));
+            .arg(parameterLimit));
     if (overlappingGlyphs)
         scene.warnings.append(QStringLiteral("Прямоугольники символов пересекаются. RTL SYMBOLs читает только одну маску на пиксель внутри этапа."));
     return scene;

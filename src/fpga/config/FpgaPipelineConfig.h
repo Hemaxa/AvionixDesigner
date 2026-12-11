@@ -3,6 +3,7 @@
 #pragma once
 
 #include "fpga/model/FpgaHardwareScene.h"
+#include "ApplicationSettings.h"
 
 // FpgaPipelineStage - тип, число 150-битных слов и RAMID одного этапа ПЛИС.
 struct FpgaPipelineStage
@@ -19,12 +20,15 @@ struct FpgaPipelineStage
 // FpgaPipelineConfig - сохранённая схема этапов; значения параметров и маски сюда не входят.
 struct FpgaPipelineConfig
 {
-    static constexpr int parameterArraySize = 200;
+    // Снимок глобального лимита на момент экспорта конфигурации.
+    int parameterArraySize = ApplicationSettings::fpgaParameterArraySize();
     QList<FpgaPipelineStage> stages;
 
     bool isValid() const;
     int parameterCount() const;
-    bool operator==(const FpgaPipelineConfig &other) const { return stages == other.stages; }
+    bool operator==(const FpgaPipelineConfig &other) const {
+        return parameterArraySize == other.parameterArraySize && stages == other.stages;
+    }
     bool operator!=(const FpgaPipelineConfig &other) const { return !(*this == other); }
     static QString stageTypeName(int type);
     static FpgaPipelineConfig fromScene(const FpgaHardwareScene &scene, QString *error = nullptr);

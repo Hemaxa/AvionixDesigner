@@ -533,7 +533,7 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
             a.text("text", text->text); a.text("font-family", text->fontFamily); a.text("extra-characters", text->extraCharacters);
             a.value("pixel-size", text->pixelSize); a.value("font-index", text->fontIndex); a.value("restricted-atlas-editing", text->restrictedAtlasEditing);
             a.value("symbol-capacity", text->symbolCapacity);
-            if (text->symbolCapacity < 0 || text->symbolCapacity > FpgaPipelineConfig::parameterArraySize)
+            if (text->symbolCapacity < 0 || text->symbolCapacity > ApplicationSettings::maximumFpgaParameterArraySize)
                 a.fail("Некорректное число позиций текста для ПЛИС.");
             auto alphabets = a.child("export-alphabets");
             if (a.reading) {
@@ -887,7 +887,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                 Fields editing(options, reading, error);
                 editing.text("extra-characters", text->extraCharacters);
                 editing.value("symbol-capacity", text->symbolCapacity);
-                if (text->symbolCapacity < 0 || text->symbolCapacity > FpgaPipelineConfig::parameterArraySize)
+                if (text->symbolCapacity < 0 || text->symbolCapacity > ApplicationSettings::maximumFpgaParameterArraySize)
                     editing.fail("Некорректное число позиций текста для ПЛИС.");
                 auto alphabets = editing.child("export-alphabets");
                 if (reading) {
@@ -981,6 +981,14 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
         state.fpgaConfiguration = {};
         if (!configuration.isNull()) {
             if (!configuration.nextSiblingElement("fpga-configuration").isNull()) root.fail("Повторная конфигурация ПЛИС.");
+            const bool hasParameterLimit = configuration.hasAttribute("parameter-array-size");
+            // Старые проекты не сохраняли лимит; проверяем структуру независимо
+            // от текущих настроек, чтобы проект оставался доступен для редактирования.
+            state.fpgaConfiguration.parameterArraySize = ApplicationSettings::maximumFpgaParameterArraySize;
+            if (hasParameterLimit) {
+                Fields fields(configuration, true, error);
+                fields.value("parameter-array-size", state.fpgaConfiguration.parameterArraySize);
+            }
             for (auto n = configuration.firstChildElement(); !n.isNull(); n = n.nextSiblingElement()) {
                 if (n.tagName() != "stage") { root.fail("Неизвестное поле конфигурации ПЛИС."); break; }
                 FpgaPipelineStage stage;
@@ -989,12 +997,18 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                 state.fpgaConfiguration.stages.append(stage);
             }
             if (!state.fpgaConfiguration.isValid()) root.fail("Повреждена сохранённая конфигурация ПЛИС.");
+            if (!hasParameterLimit) {
+                if (state.fpgaConfiguration.parameterCount() <= ApplicationSettings::defaultFpgaParameterArraySize)
+                    state.fpgaConfiguration.parameterArraySize = ApplicationSettings::defaultFpgaParameterArraySize;
+                else state.fpgaConfiguration = {}; // Лимит прежнего экспорта неизвестен: требуется повторный экспорт.
+            }
             // Старая конфигурация требует нового экспорта для текущего enum платы.
             if (configuration.attribute("enum-version") != "2") state.fpgaConfiguration = {};
         }
     } else if (state.fpgaConfiguration.isValid()) {
         configuration = append(editor, "fpga-configuration");
         configuration.setAttribute("enum-version", "2");
+        configuration.setAttribute("parameter-array-size", state.fpgaConfiguration.parameterArraySize);
         for (auto stage : state.fpgaConfiguration.stages) {
             Fields fields(append(configuration, "stage"), false, error);
             fields.value("type", stage.type); fields.value("param-count", stage.parameterCount); fields.value("ramid", stage.ramId);
