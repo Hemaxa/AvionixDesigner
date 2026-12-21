@@ -1,0 +1,2035 @@
+<?xml version='1.0' encoding='windows-1251'?>
+<project bgcolor="#201810" height="800" name="200 прямоугольников" width="1280">
+    <parameters>
+        <rectangle>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <colorb offset="25" size="24"/>
+            <x0 offset="49" size="12"/>
+            <y0 offset="61" size="12"/>
+            <w offset="73" size="12"/>
+            <h offset="85" size="12"/>
+            <a offset="97" size="12"/>
+            <padding offset="109" size="41"/>
+        </rectangle>
+    </parameters>
+    <objects>
+        <rectangle>
+            <init>000000000000060700580600618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580600D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580601518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580601C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580602418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580602B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580603318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580603A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580604218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580604998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580605118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580605898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580606018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580606798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580606F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580607698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580607E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580608598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580608D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580609498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F00618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F00D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F01518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F01C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F02418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F02B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F03318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F03A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F04218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F04998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F05118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F05898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F06018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F06798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F06F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F07698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F07E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F08598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F08D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700580F09498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581800618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581800D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581801518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581801C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581802418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581802B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581803318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581803A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581804218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581804998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581805118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581805898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581806018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581806798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581806F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581807698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581807E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581808598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581808D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700581809498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582100618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582100D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582101518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582101C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582102418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582102B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582103318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582103A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582104218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582104998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582105118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582105898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582106018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582106798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582106F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582107698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582107E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582108598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582108D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582109498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A00618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A00D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A01518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A01C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A02418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A02B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A03318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A03A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A04218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A04998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A05118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A05898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A06018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A06798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A06F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A07698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A07E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A08598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A08D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700582A09498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583300618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583300D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583301518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583301C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583302418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583302B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583303318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583303A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583304218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583304998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583305118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583305898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583306018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583306798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583306F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583307698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583307E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583308598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583308D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583309498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C00618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C00D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C01518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C01C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C02418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C02B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C03318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C03A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C04218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C04998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C05118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C05898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C06018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C06798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C06F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C07698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C07E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C08598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C08D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700583C09498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584500618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584500D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584501518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584501C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584502418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584502B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584503318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584503A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584504218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584504998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584505118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584505898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584506018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584506798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584506F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584507698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584507E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584508598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584508D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584509498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E00618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E00D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E01518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E01C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E02418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E02B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E03318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E03A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E04218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E04998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E05118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E05898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E06018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E06798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E06F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E07698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E07E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E08598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E08D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700584E09498D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585700618D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585700D98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585701518D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585701C98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585702418D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585702B98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585703318D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585703A98D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585704218D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585704998D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585705118D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585705898D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585706018D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585706798D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585706F18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585707698D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585707E18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585708598D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585708D18D6AE4D09A49</init>
+        </rectangle>
+        <rectangle>
+            <init>000000000000060700585709498D6AE4D09A49</init>
+        </rectangle>
+    </objects>
+    <editor>
+        <workspace background="#ff101820" canvas-guide-color="#d2ff5c7a" canvas-height="800" canvas-width="1280" grid-color="#378bdff2" grid-guide-color="#d200c8f0" grid-step="10" next-object-number="201" object-guide-color="#dcffca58" show-grid="false" snap-to-canvas="true" snap-to-grid="false" snap-to-objects="false">
+            <project-name>200 прямоугольников</project-name>
+            <view offset-x="0" offset-y="0" proportional-resize="false" rotation-snapping="false" scale="1"/>
+        </workspace>
+        <layers active-id="1" next-id="2" show-all="false">
+            <layer id="1" selection-color="#ff00c8f0">
+                <name>Слой 1</name>
+            </layer>
+        </layers>
+        <scene order="front-to-back">
+            <object export-tag="rectangle" hardware-index="199" id="object-1" layer-id="1" type="rectangle">
+                <name>200. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="198" id="object-2" layer-id="1" type="rectangle">
+                <name>199. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="197" id="object-3" layer-id="1" type="rectangle">
+                <name>198. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="196" id="object-4" layer-id="1" type="rectangle">
+                <name>197. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="195" id="object-5" layer-id="1" type="rectangle">
+                <name>196. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="194" id="object-6" layer-id="1" type="rectangle">
+                <name>195. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="193" id="object-7" layer-id="1" type="rectangle">
+                <name>194. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="192" id="object-8" layer-id="1" type="rectangle">
+                <name>193. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="191" id="object-9" layer-id="1" type="rectangle">
+                <name>192. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="190" id="object-10" layer-id="1" type="rectangle">
+                <name>191. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="189" id="object-11" layer-id="1" type="rectangle">
+                <name>190. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="188" id="object-12" layer-id="1" type="rectangle">
+                <name>189. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="187" id="object-13" layer-id="1" type="rectangle">
+                <name>188. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="186" id="object-14" layer-id="1" type="rectangle">
+                <name>187. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="185" id="object-15" layer-id="1" type="rectangle">
+                <name>186. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="184" id="object-16" layer-id="1" type="rectangle">
+                <name>185. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="183" id="object-17" layer-id="1" type="rectangle">
+                <name>184. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="182" id="object-18" layer-id="1" type="rectangle">
+                <name>183. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="181" id="object-19" layer-id="1" type="rectangle">
+                <name>182. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="180" id="object-20" layer-id="1" type="rectangle">
+                <name>181. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="179" id="object-21" layer-id="1" type="rectangle">
+                <name>180. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="178" id="object-22" layer-id="1" type="rectangle">
+                <name>179. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="177" id="object-23" layer-id="1" type="rectangle">
+                <name>178. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="176" id="object-24" layer-id="1" type="rectangle">
+                <name>177. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="175" id="object-25" layer-id="1" type="rectangle">
+                <name>176. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="174" id="object-26" layer-id="1" type="rectangle">
+                <name>175. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="173" id="object-27" layer-id="1" type="rectangle">
+                <name>174. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="172" id="object-28" layer-id="1" type="rectangle">
+                <name>173. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="171" id="object-29" layer-id="1" type="rectangle">
+                <name>172. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="170" id="object-30" layer-id="1" type="rectangle">
+                <name>171. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="169" id="object-31" layer-id="1" type="rectangle">
+                <name>170. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="168" id="object-32" layer-id="1" type="rectangle">
+                <name>169. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="167" id="object-33" layer-id="1" type="rectangle">
+                <name>168. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="166" id="object-34" layer-id="1" type="rectangle">
+                <name>167. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="165" id="object-35" layer-id="1" type="rectangle">
+                <name>166. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="164" id="object-36" layer-id="1" type="rectangle">
+                <name>165. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="163" id="object-37" layer-id="1" type="rectangle">
+                <name>164. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="162" id="object-38" layer-id="1" type="rectangle">
+                <name>163. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="161" id="object-39" layer-id="1" type="rectangle">
+                <name>162. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="160" id="object-40" layer-id="1" type="rectangle">
+                <name>161. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="159" id="object-41" layer-id="1" type="rectangle">
+                <name>160. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="158" id="object-42" layer-id="1" type="rectangle">
+                <name>159. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="157" id="object-43" layer-id="1" type="rectangle">
+                <name>158. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="156" id="object-44" layer-id="1" type="rectangle">
+                <name>157. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="155" id="object-45" layer-id="1" type="rectangle">
+                <name>156. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="154" id="object-46" layer-id="1" type="rectangle">
+                <name>155. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="153" id="object-47" layer-id="1" type="rectangle">
+                <name>154. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="152" id="object-48" layer-id="1" type="rectangle">
+                <name>153. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="151" id="object-49" layer-id="1" type="rectangle">
+                <name>152. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="150" id="object-50" layer-id="1" type="rectangle">
+                <name>151. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="149" id="object-51" layer-id="1" type="rectangle">
+                <name>150. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="148" id="object-52" layer-id="1" type="rectangle">
+                <name>149. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="147" id="object-53" layer-id="1" type="rectangle">
+                <name>148. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="146" id="object-54" layer-id="1" type="rectangle">
+                <name>147. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="145" id="object-55" layer-id="1" type="rectangle">
+                <name>146. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="144" id="object-56" layer-id="1" type="rectangle">
+                <name>145. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="143" id="object-57" layer-id="1" type="rectangle">
+                <name>144. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="142" id="object-58" layer-id="1" type="rectangle">
+                <name>143. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="141" id="object-59" layer-id="1" type="rectangle">
+                <name>142. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="140" id="object-60" layer-id="1" type="rectangle">
+                <name>141. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="139" id="object-61" layer-id="1" type="rectangle">
+                <name>140. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="138" id="object-62" layer-id="1" type="rectangle">
+                <name>139. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="137" id="object-63" layer-id="1" type="rectangle">
+                <name>138. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="136" id="object-64" layer-id="1" type="rectangle">
+                <name>137. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="135" id="object-65" layer-id="1" type="rectangle">
+                <name>136. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="134" id="object-66" layer-id="1" type="rectangle">
+                <name>135. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="133" id="object-67" layer-id="1" type="rectangle">
+                <name>134. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="132" id="object-68" layer-id="1" type="rectangle">
+                <name>133. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="131" id="object-69" layer-id="1" type="rectangle">
+                <name>132. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="130" id="object-70" layer-id="1" type="rectangle">
+                <name>131. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="129" id="object-71" layer-id="1" type="rectangle">
+                <name>130. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="128" id="object-72" layer-id="1" type="rectangle">
+                <name>129. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="127" id="object-73" layer-id="1" type="rectangle">
+                <name>128. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="126" id="object-74" layer-id="1" type="rectangle">
+                <name>127. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="125" id="object-75" layer-id="1" type="rectangle">
+                <name>126. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="124" id="object-76" layer-id="1" type="rectangle">
+                <name>125. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="123" id="object-77" layer-id="1" type="rectangle">
+                <name>124. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="122" id="object-78" layer-id="1" type="rectangle">
+                <name>123. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="121" id="object-79" layer-id="1" type="rectangle">
+                <name>122. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="120" id="object-80" layer-id="1" type="rectangle">
+                <name>121. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="119" id="object-81" layer-id="1" type="rectangle">
+                <name>120. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="118" id="object-82" layer-id="1" type="rectangle">
+                <name>119. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="117" id="object-83" layer-id="1" type="rectangle">
+                <name>118. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="116" id="object-84" layer-id="1" type="rectangle">
+                <name>117. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="115" id="object-85" layer-id="1" type="rectangle">
+                <name>116. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="114" id="object-86" layer-id="1" type="rectangle">
+                <name>115. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="113" id="object-87" layer-id="1" type="rectangle">
+                <name>114. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="112" id="object-88" layer-id="1" type="rectangle">
+                <name>113. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="111" id="object-89" layer-id="1" type="rectangle">
+                <name>112. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="110" id="object-90" layer-id="1" type="rectangle">
+                <name>111. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="109" id="object-91" layer-id="1" type="rectangle">
+                <name>110. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="108" id="object-92" layer-id="1" type="rectangle">
+                <name>109. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="107" id="object-93" layer-id="1" type="rectangle">
+                <name>108. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="106" id="object-94" layer-id="1" type="rectangle">
+                <name>107. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="105" id="object-95" layer-id="1" type="rectangle">
+                <name>106. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="104" id="object-96" layer-id="1" type="rectangle">
+                <name>105. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="103" id="object-97" layer-id="1" type="rectangle">
+                <name>104. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="102" id="object-98" layer-id="1" type="rectangle">
+                <name>103. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="101" id="object-99" layer-id="1" type="rectangle">
+                <name>102. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="100" id="object-100" layer-id="1" type="rectangle">
+                <name>101. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="99" id="object-101" layer-id="1" type="rectangle">
+                <name>100. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="98" id="object-102" layer-id="1" type="rectangle">
+                <name>99. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="97" id="object-103" layer-id="1" type="rectangle">
+                <name>98. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="96" id="object-104" layer-id="1" type="rectangle">
+                <name>97. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="95" id="object-105" layer-id="1" type="rectangle">
+                <name>96. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="94" id="object-106" layer-id="1" type="rectangle">
+                <name>95. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="93" id="object-107" layer-id="1" type="rectangle">
+                <name>94. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="92" id="object-108" layer-id="1" type="rectangle">
+                <name>93. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="91" id="object-109" layer-id="1" type="rectangle">
+                <name>92. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="90" id="object-110" layer-id="1" type="rectangle">
+                <name>91. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="89" id="object-111" layer-id="1" type="rectangle">
+                <name>90. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="88" id="object-112" layer-id="1" type="rectangle">
+                <name>89. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="87" id="object-113" layer-id="1" type="rectangle">
+                <name>88. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="86" id="object-114" layer-id="1" type="rectangle">
+                <name>87. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="85" id="object-115" layer-id="1" type="rectangle">
+                <name>86. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="84" id="object-116" layer-id="1" type="rectangle">
+                <name>85. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="83" id="object-117" layer-id="1" type="rectangle">
+                <name>84. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="82" id="object-118" layer-id="1" type="rectangle">
+                <name>83. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="81" id="object-119" layer-id="1" type="rectangle">
+                <name>82. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="80" id="object-120" layer-id="1" type="rectangle">
+                <name>81. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="79" id="object-121" layer-id="1" type="rectangle">
+                <name>80. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="78" id="object-122" layer-id="1" type="rectangle">
+                <name>79. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="77" id="object-123" layer-id="1" type="rectangle">
+                <name>78. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="76" id="object-124" layer-id="1" type="rectangle">
+                <name>77. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="75" id="object-125" layer-id="1" type="rectangle">
+                <name>76. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="74" id="object-126" layer-id="1" type="rectangle">
+                <name>75. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="73" id="object-127" layer-id="1" type="rectangle">
+                <name>74. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="72" id="object-128" layer-id="1" type="rectangle">
+                <name>73. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="71" id="object-129" layer-id="1" type="rectangle">
+                <name>72. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="70" id="object-130" layer-id="1" type="rectangle">
+                <name>71. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="69" id="object-131" layer-id="1" type="rectangle">
+                <name>70. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="68" id="object-132" layer-id="1" type="rectangle">
+                <name>69. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="67" id="object-133" layer-id="1" type="rectangle">
+                <name>68. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="66" id="object-134" layer-id="1" type="rectangle">
+                <name>67. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="65" id="object-135" layer-id="1" type="rectangle">
+                <name>66. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="64" id="object-136" layer-id="1" type="rectangle">
+                <name>65. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="63" id="object-137" layer-id="1" type="rectangle">
+                <name>64. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="62" id="object-138" layer-id="1" type="rectangle">
+                <name>63. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="61" id="object-139" layer-id="1" type="rectangle">
+                <name>62. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="60" id="object-140" layer-id="1" type="rectangle">
+                <name>61. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="59" id="object-141" layer-id="1" type="rectangle">
+                <name>60. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="58" id="object-142" layer-id="1" type="rectangle">
+                <name>59. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="57" id="object-143" layer-id="1" type="rectangle">
+                <name>58. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="56" id="object-144" layer-id="1" type="rectangle">
+                <name>57. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="55" id="object-145" layer-id="1" type="rectangle">
+                <name>56. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="54" id="object-146" layer-id="1" type="rectangle">
+                <name>55. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="53" id="object-147" layer-id="1" type="rectangle">
+                <name>54. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="52" id="object-148" layer-id="1" type="rectangle">
+                <name>53. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="51" id="object-149" layer-id="1" type="rectangle">
+                <name>52. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="50" id="object-150" layer-id="1" type="rectangle">
+                <name>51. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="49" id="object-151" layer-id="1" type="rectangle">
+                <name>50. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="48" id="object-152" layer-id="1" type="rectangle">
+                <name>49. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="47" id="object-153" layer-id="1" type="rectangle">
+                <name>48. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="46" id="object-154" layer-id="1" type="rectangle">
+                <name>47. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="45" id="object-155" layer-id="1" type="rectangle">
+                <name>46. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="44" id="object-156" layer-id="1" type="rectangle">
+                <name>45. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="43" id="object-157" layer-id="1" type="rectangle">
+                <name>44. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="42" id="object-158" layer-id="1" type="rectangle">
+                <name>43. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="41" id="object-159" layer-id="1" type="rectangle">
+                <name>42. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="40" id="object-160" layer-id="1" type="rectangle">
+                <name>41. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="39" id="object-161" layer-id="1" type="rectangle">
+                <name>40. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="38" id="object-162" layer-id="1" type="rectangle">
+                <name>39. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="37" id="object-163" layer-id="1" type="rectangle">
+                <name>38. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="36" id="object-164" layer-id="1" type="rectangle">
+                <name>37. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="35" id="object-165" layer-id="1" type="rectangle">
+                <name>36. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="34" id="object-166" layer-id="1" type="rectangle">
+                <name>35. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="33" id="object-167" layer-id="1" type="rectangle">
+                <name>34. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="32" id="object-168" layer-id="1" type="rectangle">
+                <name>33. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="31" id="object-169" layer-id="1" type="rectangle">
+                <name>32. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="30" id="object-170" layer-id="1" type="rectangle">
+                <name>31. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="29" id="object-171" layer-id="1" type="rectangle">
+                <name>30. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="28" id="object-172" layer-id="1" type="rectangle">
+                <name>29. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="27" id="object-173" layer-id="1" type="rectangle">
+                <name>28. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="26" id="object-174" layer-id="1" type="rectangle">
+                <name>27. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="25" id="object-175" layer-id="1" type="rectangle">
+                <name>26. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="24" id="object-176" layer-id="1" type="rectangle">
+                <name>25. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="23" id="object-177" layer-id="1" type="rectangle">
+                <name>24. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="22" id="object-178" layer-id="1" type="rectangle">
+                <name>23. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="21" id="object-179" layer-id="1" type="rectangle">
+                <name>22. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="20" id="object-180" layer-id="1" type="rectangle">
+                <name>21. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="19" id="object-181" layer-id="1" type="rectangle">
+                <name>20. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="18" id="object-182" layer-id="1" type="rectangle">
+                <name>19. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="17" id="object-183" layer-id="1" type="rectangle">
+                <name>18. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="16" id="object-184" layer-id="1" type="rectangle">
+                <name>17. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="15" id="object-185" layer-id="1" type="rectangle">
+                <name>16. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="14" id="object-186" layer-id="1" type="rectangle">
+                <name>15. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="13" id="object-187" layer-id="1" type="rectangle">
+                <name>14. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="12" id="object-188" layer-id="1" type="rectangle">
+                <name>13. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="11" id="object-189" layer-id="1" type="rectangle">
+                <name>12. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="10" id="object-190" layer-id="1" type="rectangle">
+                <name>11. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="9" id="object-191" layer-id="1" type="rectangle">
+                <name>10. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="8" id="object-192" layer-id="1" type="rectangle">
+                <name>9. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="7" id="object-193" layer-id="1" type="rectangle">
+                <name>8. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="6" id="object-194" layer-id="1" type="rectangle">
+                <name>7. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="5" id="object-195" layer-id="1" type="rectangle">
+                <name>6. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="4" id="object-196" layer-id="1" type="rectangle">
+                <name>5. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="3" id="object-197" layer-id="1" type="rectangle">
+                <name>4. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="2" id="object-198" layer-id="1" type="rectangle">
+                <name>3. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="1" id="object-199" layer-id="1" type="rectangle">
+                <name>2. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="0" id="object-200" layer-id="1" type="rectangle">
+                <name>1. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+        </scene>
+        <groups next-id="1"/>
+        <fpga-configuration enum-version="2" parameter-array-size="200">
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+            <stage param-count="1" ramid="0" type="0"/>
+        </fpga-configuration>
+        <resources/>
+    </editor>
+</project>

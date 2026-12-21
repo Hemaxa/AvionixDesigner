@@ -21,6 +21,7 @@
 #include "BitParser.h"
 #include "fpga/config/FpgaPipelineConfig.h"
 #include "fpga/model/FpgaCompiledDocument.h"
+#include "fpga/model/SpeedScaleFormat.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -396,8 +397,20 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
         a.value("enabled", v->enabled); a.value("color", v->color); a.value("x0", v->x0); a.value("y0", v->y0); a.value("x1", v->x1); a.value("y1", v->y1);
         a.value("period", v->dashPeriod); a.value("dash-length", v->dashLength); a.value("phase", v->dashPhase); a.value("line-width", v->lineWidth);
     } else if (auto *v = dynamic_cast<RibbonScaleObject *>(&object)) {
-        a.value("enabled", v->enabled); a.value("color", v->color); a.value("left", v->left); a.value("right", v->right);
-        a.value("top", v->top); a.value("bottom", v->bottom); a.value("line-width", v->lineWidth); a.value("period", v->period); a.value("start-y", v->yStart);
+        if (!a.reading || a.node.hasAttribute("hardware-parameters")) a.value("hardware-parameters", v->hardwareParameters);
+        if (v->hardwareParameters) {
+            a.value("enabled", v->enabled);
+            for (const auto &field : SpeedScaleFormat::fields()) {
+                if (field.key == "enable") continue;
+                double value = v->speed.value(field.key, field.initial);
+                a.value(field.key.toLatin1().constData(), value);
+                v->speed[field.key] = value;
+            }
+            if (!v->hasValidParameters()) a.fail("Параметры шкалы скорости выходят за диапазоны Python.");
+        } else {
+            a.value("enabled", v->enabled); a.value("color", v->color); a.value("left", v->left); a.value("right", v->right);
+            a.value("top", v->top); a.value("bottom", v->bottom); a.value("line-width", v->lineWidth); a.value("period", v->period); a.value("start-y", v->yStart);
+        }
     } else if (auto *v = dynamic_cast<PitchScaleObject *>(&object)) {
         a.value("enabled", v->enabled); a.value("scale-mode", v->scaleMode);
         a.value("center-x", v->centerX); a.value("center-y", v->centerY);
@@ -585,6 +598,13 @@ bool restoreHardware(BaseObject &object, const QDomElement &element,
     const QString init = element.firstChildElement("init").text().trimmed();
     auto field = [&](const char *name) { const auto f = schema.value(name); return int(BitParser::extract(init, f.offset, f.size)); };
     QString data = element.firstChildElement("data").text();
+    if (tag == "speed_scale" && schema.contains("cur")) {
+        QStringList words;
+        for (auto n = element.firstChildElement("init"); !n.isNull(); n = n.nextSiblingElement("init")) words.append(n.text().trimmed());
+        auto *scale = dynamic_cast<RibbonScaleObject *>(&object);
+        if (!scale || !scale->parseWords(words)) { error = "Некорректные параметры SPEEDSCALE."; return false; }
+        return true;
+    }
     data.remove(QRegularExpression("[,\\s]"));
     if (auto *text = dynamic_cast<TextObject *>(&object)) {
         const auto codes = element.firstChildElement("data").text().split(QRegularExpression("[,\\s]+"), Qt::SkipEmptyParts);
@@ -773,6 +793,7 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
             object.setAttribute("type", objectType(state.objects[index].data()));
             QString exportTag = state.objectTags.value(index);
             if (const auto *rectangle = dynamic_cast<RectangleObject *>(state.objects[index].data())) exportTag = rectangle->usesAlpha() ? "rectangle_a" : "rectangle";
+            if (const auto *scale = dynamic_cast<RibbonScaleObject *>(state.objects[index].data())) exportTag = scale->hardwareParameters ? "speed_scale" : "RibonScale";
             object.setAttribute("export-tag", exportTag);
             if (auto *image = dynamic_cast<ImageObject *>(state.objects[index].data())) object.setAttribute("kind", image->isRotationObject() ? "rotating" : "static");
         }
@@ -860,17 +881,23 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
             const bool speedScale = type == "RibonScale" || type == "speed_scale";
             const bool scaleParameters = (speedScale || type == "pitch_scale" || type == "bank_scale" || type == "compass_scale" || type == "engine_scale")
                 && (!reading || !object.firstChildElement("parameters").isNull());
-            if (reading && speedScale && !scaleParameters
+            const bool modernSpeed = tag == "speed_scale" && compiled.schemas.value(tag).contains("cur");
+            if (reading && speedScale && !modernSpeed && !scaleParameters
                 && !hardware[reference].firstChildElement("init").nextSiblingElement("init").isNull()) {
                 root.fail("У трёхсловной заглушки шкалы отсутствуют исходные параметры редактора."); return false;
             }
             if (reading && !scaleParameters && !restoreHardware(*ptr, hardware[reference], compiled, restricted, error)) return false;
             if (scaleParameters) {
-                // У скорости аппаратный init фиксирован; у остальных шкал сохраняем также
-                // дробное положение центра редактора до аппаратного округления.
-                // Старые проекты без parameters восстанавливаются из прежнего init.
+                // Сохраняем исходную точность редактора до аппаратного квантования.
                 Fields parameters(meta.child("parameters"), reading, error);
                 objectFields(parameters, *ptr, resources);
+                if (reading && modernSpeed) {
+                    auto *scale = dynamic_cast<RibbonScaleObject *>(ptr.data());
+                    QStringList actual;
+                    for (auto n = hardware[reference].firstChildElement("init"); !n.isNull(); n = n.nextSiblingElement("init")) actual.append(n.text().trimmed().toUpper());
+                    if (!scale || !scale->hardwareParameters || scale->serializeWords() != actual)
+                        root.fail("Параметры шкалы скорости в editor не совпадают с аппаратными init.");
+                }
                 if (reading && !speedScale) {
                     QString word(38, '0');
                     const auto schema = compiled.schemas.value(tag);
@@ -879,7 +906,11 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                         const auto field = schema.value(it.key());
                         BitParser::inject(word, field.offset, field.size, it.value());
                     }
-                    if (word.compare(hardware[reference].firstChildElement("init").text().trimmed(), Qt::CaseInsensitive) != 0)
+                    QString hardwareWord = hardware[reference].firstChildElement("init").text().trimmed();
+                    // Ранее [69:58] крена содержал radius; в новом RTL это резерв.
+                    // Остальные биты старого проекта по-прежнему проверяем строго.
+                    if (tag == "bank_scale") BitParser::inject(hardwareWord, BankScaleFormat::radiusOffset, 12, 0);
+                    if (word.compare(hardwareWord, Qt::CaseInsensitive) != 0)
                         root.fail("Параметры шкалы в editor не совпадают с аппаратным init.");
                 }
             }

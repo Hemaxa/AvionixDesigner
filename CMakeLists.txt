@@ -160,6 +160,7 @@ qt_add_executable(AvionixDesigner
     src/fpga/model/BankScaleFormat.h
     src/fpga/model/CompassScaleFormat.h
     src/fpga/model/ScaleFormat.h
+    src/fpga/model/SpeedScaleFormat.h
     src/fpga/packets/FpgaPacket.h
     src/fpga/packets/FpgaPacket.cpp
     src/fpga/packets/FpgaPacketCompiler.h

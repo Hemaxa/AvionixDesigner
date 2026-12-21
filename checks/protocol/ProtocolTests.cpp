@@ -35,6 +35,7 @@
 #include "fpga/model/CompassScaleFormat.h"
 #include "CanvasGeometry.h"
 #include "fpga/model/PitchScaleFormat.h"
+#include "fpga/model/SpeedScaleFormat.h"
 #include "AviaHorizonObject.h"
 #include "fpga/FpgaProjectPacketBuilder.h"
 #include <QColorDialog>
@@ -2272,11 +2273,12 @@ private slots:
         canvas.setDocument(&small); QCOMPARE(changed.last().first().toInt(), 1);
     }
     void settingsFieldsShareColumns() {
-        SettingsWindow window; QCOMPARE(window.width(), 1280); window.show();
+        SettingsWindow window; QVERIFY(window.width() < 1280); window.show();
         auto *navigation = window.findChild<QListWidget *>("SettingsNavigationList"); QVERIFY(navigation);
         navigation->setCurrentRow(1); QTest::qWait(5);
         auto *hotkeys = window.findChild<QScrollArea *>("HotkeysScrollArea"); QVERIFY(hotkeys);
         auto *form = qobject_cast<QFormLayout *>(hotkeys->widget()->layout()); QVERIFY(form);
+        QVERIFY2(window.width() < 1280, qPrintable(QString::number(window.width())));
         QWidget *firstCut = nullptr;
         int fieldX = -1;
         for (int row = 0; row < form->rowCount(); ++row) {
@@ -2286,6 +2288,9 @@ private slots:
             auto *label = qobject_cast<QLabel *>(labelItem->widget());
             auto *field = fieldItem->widget();
             if (!label || !field) continue;
+            auto *shortcut = qobject_cast<QLabel *>(field); QVERIFY(shortcut);
+            QVERIFY(!shortcut->wordWrap());
+            QVERIFY(shortcut->width() >= shortcut->minimumSizeHint().width());
             if (fieldX < 0) fieldX = field->x();
             QCOMPARE(field->x(), fieldX);
             QVERIFY(field->x() >= label->geometry().right());
@@ -4247,9 +4252,9 @@ private slots:
             QCOMPARE(bundle.packets[i].objId, i);
         }
         QCOMPARE(bundle.document.objects[0].type, QString("speed_scale"));
-        QCOMPARE(bundle.document.objects[0].iparams, FpgaScalePlaceholder::parameters(true));
+        QCOMPARE(bundle.document.objects[0].iparams, qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(3))->serializeWords());
         QCOMPARE(bundle.document.objects[1].startParamIndex, 3);
-        QCOMPARE(bundle.document.objects[2].iparams, FpgaScalePlaceholder::parameters(false));
+        QCOMPARE(bundle.document.objects[2].iparams, qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(1))->serializeWords());
         QCOMPARE(bundle.document.objects[3].startParamIndex, 7);
         const auto config = FpgaPipelineConfig::fromScene(bundle.document, &error);
         QVERIFY2(config.isValid(), qPrintable(error)); QCOMPARE(config.parameterCount(), 8);
@@ -4410,17 +4415,14 @@ private slots:
         QVERIFY(qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0))->colorValid);
         QVERIFY(p->redo()); bank = qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0));
         QVERIFY(!bank->colorValid); bank->moveBy(.125, .375);
-        QVERIFY(p->setObjectProperty(bank.data(), "Радиус", "123"));
-        QVERIFY(p->undo());
-        QCOMPARE(qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0))->radius, 78);
-        QVERIFY(p->redo()); bank = qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0));
-        QCOMPARE(bank->radius, 123);
+        QVERIFY(!p->setObjectProperty(bank.data(), "Радиус", "123"));
+        QCOMPARE(bank->serializeParams().value("radius"), 0u);
         const auto properties = bank->getProperties();
         const auto before = p->buildCompiledFpgaXml();
         const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
         QVERIFY2(bundle.document.isValid(), qPrintable(error));
         QVERIFY(bundle.document.memories.isEmpty()); QCOMPARE(bundle.packets.size(), 5);
-        QCOMPARE(bundle.document.objects[0].iparams, FpgaScalePlaceholder::parameters(true));
+        QCOMPARE(bundle.document.objects[0].iparams, qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(2))->serializeWords());
         QCOMPARE(bundle.document.objects[1].type, QString("pitch_scale"));
         QCOMPARE(bundle.document.objects[1].startParamIndex, 3);
         QCOMPARE(bundle.document.objects[2].type, QString("bank_scale"));
@@ -4434,7 +4436,7 @@ private slots:
         QVERIFY2(p->loadFromFile(temp.filePath("scales.xml")), qPrintable(p->lastErrorMessage()));
         QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), before.toByteArray());
         QCOMPARE(p->getObjectAt(0)->getProperties(), properties);
-        QCOMPARE(qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0))->radius, 123);
+        QCOMPARE(qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0))->radius, 78);
         QVERIFY(p->setObjectExportEnabled(0, false));
         QVERIFY(p->saveToFile(temp.filePath("disabled.xml")));
         QVERIFY(p->loadFromFile(temp.filePath("disabled.xml")));
@@ -4450,8 +4452,25 @@ private slots:
         const auto hardware = temp.filePath("from-init.xml"); QVERIFY(ProjectXmlFile::write(hardware, saved, &error));
         QVERIFY2(p->loadFromFile(hardware), qPrintable(p->lastErrorMessage()));
         bank = qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0)); QVERIFY(bank);
-        QCOMPARE(bank->radius, 123); QCOMPARE(bank->centerX, 960.); QCOMPARE(bank->centerY, 540.);
+        QCOMPARE(bank->radius, 0); QCOMPARE(bank->centerX, 960.); QCOMPARE(bank->centerY, 540.);
         QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), before.toByteArray());
+        // Старые проекты с ненулевым radius открываются, но новый резерв уже не отправляется.
+        auto legacyBank = saved.documentElement().firstChildElement("objects").firstChildElement("bank_scale");
+        QString legacyWord = legacyBank.firstChildElement("init").text();
+        BitParser::inject(legacyWord, BankScaleFormat::radiusOffset, 12, 123);
+        legacyBank.firstChildElement("init").firstChild().setNodeValue(legacyWord);
+        auto parameters = saved.createElement("parameters");
+        parameters.setAttribute("enabled", "true"); parameters.setAttribute("center-x", bank->centerX);
+        parameters.setAttribute("center-y", bank->centerY); parameters.setAttribute("bank-angle", bank->bankAngle);
+        parameters.setAttribute("radius", 123); parameters.setAttribute("tick-color", bank->tickColor.name(QColor::HexArgb));
+        parameters.setAttribute("mark20-color", bank->mark20Color.name(QColor::HexArgb)); parameters.setAttribute("color-valid", "false");
+        object.appendChild(parameters);
+        QVERIFY(ProjectXmlFile::write(hardware, saved, &error));
+        QVERIFY2(p->loadFromFile(hardware), qPrintable(p->lastErrorMessage()));
+        QCOMPARE(qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0))->radius, 123);
+        const auto migrated = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+        QVERIFY2(migrated.document.isValid(), qPrintable(error));
+        QCOMPARE(BitParser::extract(migrated.document.objects[2].iparams[0], BankScaleFormat::radiusOffset, 12), 0u);
     }
     void bankScaleValidationAndFixedSizes() {
         auto *p = ProjectManager::instance();
@@ -4460,7 +4479,7 @@ private slots:
         auto bank = qSharedPointerDynamicCast<BankScaleObject>(p->getObjectAt(0)); QVERIFY(bank);
         QCOMPARE(bank->centerX, 320.); QCOMPARE(bank->centerY, 240.);
         QVERIFY(!bank->canResize()); QVERIFY(bank->supportsRotationHandle());
-        QVERIFY(p->isObjectPropertyEditable(bank.data(), "Радиус"));
+        QVERIFY(!p->isObjectPropertyEditable(bank.data(), "Радиус"));
         for (const auto &invalid : QList<QPair<QString, QString>>{{"Крен (°)", "180.1"}, {"Крен (°)", "-180.1"},
             {"Крен (°)", "nan"}, {"Центр X", "4096"}, {"Центр Y", "-1"},
             {"Радиус", "4096"}, {"Радиус", "-1"}, {"Радиус", "1.5"},
@@ -4863,7 +4882,7 @@ private slots:
         const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
         QVERIFY2(bundle.document.isValid(), qPrintable(error)); QVERIFY(bundle.document.memories.isEmpty());
         QCOMPARE(bundle.packets.size(), 6); QCOMPARE(bundle.document.objects.size(), 4);
-        QCOMPARE(bundle.document.objects[0].iparams, FpgaScalePlaceholder::parameters(true));
+        QCOMPARE(bundle.document.objects[0].iparams, qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(3))->serializeWords());
         const QList<int> starts = {0, 3, 4, 5}, types = {6, 8, 9, 11}, counts = {3, 1, 1, 1};
         const auto config = FpgaPipelineConfig::fromScene(bundle.document, &error);
         QVERIFY2(config.isValid(), qPrintable(error)); QCOMPARE(config.parameterCount(), 6); QCOMPARE(config.stages.size(), 4);
@@ -5074,6 +5093,124 @@ private slots:
         QVERIFY(ProjectXmlFile::write(path,saved,&error)); QVERIFY2(p->loadFromFile(path),qPrintable(p->lastErrorMessage()));
         QCOMPARE(p->getObjectAt(0)->getProperties(),original);
         QCOMPARE(FpgaCompiledDocument::fromDomDocument(p->buildCompiledFpgaXml(),&error).objects[0].iparams,FpgaScalePlaceholder::parameters(true));
+    }
+    void speedScaleNewPythonPackets() {
+        QFile file(QFileInfo(QString::fromUtf8(PROTOCOL_VECTOR_FILE)).absolutePath() + "/speed-vectors.json");
+        QVERIFY2(file.open(QIODevice::ReadOnly), "Run packet_reference to generate speed-scale vectors.");
+        const auto vectors = QJsonDocument::fromJson(file.readAll()).array();
+        QVERIFY(vectors.size() > 200);
+        for (const auto &entry : vectors) {
+            const auto v = entry.toObject(), parameters = v["parameters"].toObject();
+            RibbonScaleObject scale; scale.hardwareParameters = true;
+            for (auto it = parameters.begin(); it != parameters.end(); ++it) scale.speed[it.key()] = it.value().toDouble();
+            scale.enabled = parameters["enable"].toInt();
+            QVERIFY(scale.hasValidParameters());
+            QStringList expected;
+            for (const auto &word : v["words"].toArray()) expected.append(word.toString().toUpper());
+            QCOMPARE(scale.serializeWords(), expected);
+            RibbonScaleObject restored; QVERIFY(restored.parseWords(expected));
+            QCOMPARE(restored.serializeWords(), expected);
+            QCOMPARE(scale.clone()->serializeParams(), scale.serializeParams());
+            FpgaHardwareScene scene; scene.width = 1920; scene.height = 1080;
+            scene.schemas.insert("speed_scale", FpgaSchemaRegistry::instance()->buildSchema("speed_scale"));
+            FpgaHardwareObject object; object.type = "speed_scale"; object.iparams = expected;
+            object.startParamIndex = v["param_id"].toInt(); scene.objects = {object};
+            QString error; const auto bundle = FpgaPacketCompiler().compile(scene, &error);
+            QVERIFY2(bundle.document.isValid(), qPrintable(error)); QCOMPARE(bundle.packets.size(), 3);
+            const auto packets = v["packets"].toArray();
+            for (int i = 0; i < 3; ++i) {
+                QCOMPARE(bundle.packets[i].payloadSize, 19);
+                QCOMPARE(bundle.packets[i].objId, object.startParamIndex + i);
+                QCOMPARE(bundle.packets[i].bytes.toHex(), packets[i].toString().toLatin1());
+            }
+        }
+    }
+    void speedScaleEditingAndRoundTrip() {
+        auto *p = ProjectManager::instance(); QTemporaryDir temp; QString error;
+        QVERIFY(p->createNewProject("Configured speed", 1920, 1080, Qt::black));
+        QVERIFY(p->addObject("speed_scale") >= 0);
+        auto scale = qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0));
+        QVERIFY(scale && scale->hardwareParameters); QVERIFY(!scale->canResize());
+        for (const auto &f : SpeedScaleFormat::fields()) {
+            const QString text = f.choices.isEmpty() ? QString::number(f.initial, 'g', 12) : f.choices.value(int(f.initial));
+            QVERIFY2(p->setObjectProperty(scale.data(), f.title, text), qPrintable(f.title));
+        }
+        QVERIFY(p->setObjectProperty(scale.data(), "Текущая скорость (км/ч)", "450.125"));
+        const auto changed = scale->serializeWords();
+        QVERIFY(p->undo()); QVERIFY(p->redo());
+        scale = qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0));
+        QCOMPARE(scale->serializeWords(), changed);
+        const auto props = scale->getProperties();
+        const auto xml = p->buildCompiledFpgaXml();
+        const auto compiled = FpgaCompiledDocument::fromDomDocument(xml, &error);
+        QVERIFY2(compiled.isValid(), qPrintable(error)); QCOMPARE(compiled.objects[0].iparams, changed);
+        QVERIFY(compiled.objects[0].data.isEmpty());
+        const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+        QVERIFY2(bundle.document.isValid(), qPrintable(error)); QVERIFY(bundle.document.memories.isEmpty());
+        FpgaSimulator sim; sim.loadBundle(bundle);
+        QImage preview(1920, 1080, QImage::Format_ARGB32); preview.fill(Qt::black);
+        { QPainter painter(&preview); scale->draw(painter); }
+        QCOMPARE(sim.renderFrame(), preview);
+        const auto path = temp.filePath("speed.xml");
+        QVERIFY(p->saveToFile(path)); QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+        QCOMPARE(p->getObjectAt(0)->getProperties(), props);
+        QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), xml.toByteArray());
+        // Три init достаточны для восстановления без дублирующих параметров редактора.
+        QDomDocument saved; QVERIFY(ProjectXmlFile::read(path, &saved, &error));
+        auto object = saved.documentElement().firstChildElement("editor").firstChildElement("scene").firstChildElement("object");
+        object.removeChild(object.firstChildElement("parameters"));
+        if (saved.firstChild().isProcessingInstruction()) saved.removeChild(saved.firstChild());
+        QVERIFY(ProjectXmlFile::write(path, saved, &error)); QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+        scale = qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0)); QCOMPARE(scale->serializeWords(), changed);
+        for (const auto &bad : QList<QPair<QString, QString>>{{"X", "1820"}, {"Y", "618"}, {"K", "0"}, {"K", "nan"},
+                 {"V0 (км/ч)", "65536"}, {"Текущая скорость (км/ч)", "1800.1"}, {"Альфа (0…255)", "1.5"}}) {
+            QVERIFY(!scale->setObjectProperty(bad.first, bad.second)); QCOMPARE(scale->serializeWords(), changed);
+        }
+        for (int bit : {55, 129, 149, 165, 215, 219, 239, 407, 449}) {
+            auto invalid = changed; BitParser::inject(invalid[bit / 150], bit % 150, 1, 1);
+            RibbonScaleObject bad; QVERIFY(!bad.parseWords(invalid));
+        }
+        // Переход старой шкалы на актуальные параметры доступен явно и отменяется.
+        QVERIFY(p->addObject("RibonScale") >= 0);
+        scale = qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0)); QVERIFY(!scale->hardwareParameters);
+        QVERIFY(p->setObjectProperty(scale.data(), "Настройка шкалы", "По Python (450 бит)"));
+        QVERIFY(p->undo()); QVERIFY(!qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0))->hardwareParameters);
+        QVERIFY(p->redo()); QVERIFY(qSharedPointerDynamicCast<RibbonScaleObject>(p->getObjectAt(0))->hardwareParameters);
+        QVERIFY(p->saveToFile(path)); QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+    }
+    void objectListSortingPreservesScene() {
+        auto settings = ApplicationSettings::create();
+        settings.remove("objectList/sort"); settings.remove("objectList/descending");
+        const auto reset = qScopeGuard([] { auto s = ApplicationSettings::create(); s.remove("objectList/sort"); s.remove("objectList/descending"); });
+        auto *p = ProjectManager::instance(); QVERIFY(p->createNewProject("Sort", 640, 480, Qt::black));
+        for (int i = 0; i < 12; ++i) QVERIFY(p->addObject(i % 2 ? "rectangle" : "dashline") >= 0);
+        const auto originalObjects = p->getObjects(); const auto originalXml = p->buildCompiledFpgaXml().toByteArray();
+        ObjectListPanel panel; panel.refreshList(); panel.selectRows({0, 3});
+        auto *sort = panel.findChild<QComboBox *>("ObjectListSortCombo"); QVERIFY(sort);
+        auto *direction = panel.findChild<QToolButton *>("ObjectListSortDirection"); QVERIFY(direction);
+        auto *list = panel.findChild<QListWidget *>("ObjectListWidget"); QVERIFY(list);
+        QSignalSpy selection(&panel, &ObjectListPanel::selectionChanged);
+        for (int mode = 0; mode < sort->count(); ++mode) for (bool reverse : {false, true}) {
+            sort->setCurrentIndex(mode); direction->setChecked(reverse);
+            QCOMPARE(p->getObjects(), originalObjects); QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), originalXml);
+            QCOMPARE(list->selectedItems().size(), 2); QCOMPARE(selection.size(), 0);
+            QCOMPARE(list->dragEnabled(), mode == 0 && !reverse);
+            QSet<int> selected;
+            for (auto *item : list->selectedItems()) selected.insert(item->data(Qt::UserRole + 1).toInt());
+            QCOMPARE(selected, QSet<int>({0, 3}));
+        }
+        sort->setCurrentIndex(1); direction->setChecked(false);
+        for (int row = 0; row < 12; ++row) QCOMPARE(list->item(row)->data(Qt::UserRole + 1).toInt(), 11 - row);
+        ObjectListPanel restored; QCOMPARE(restored.findChild<QComboBox *>("ObjectListSortCombo")->currentIndex(), 1);
+        QVERIFY(p->groupObjects({0, 3}) >= 0); panel.refreshList();
+        for (int mode = 0; mode < sort->count(); ++mode) {
+            sort->setCurrentIndex(mode);
+            int header = -1;
+            for (int row = 0; row < list->count(); ++row) if (list->item(row)->data(Qt::UserRole).toInt() == 1) header = row;
+            QVERIFY(header >= 0 && header + 2 < list->count());
+            QSet<int> members{list->item(header + 1)->data(Qt::UserRole + 1).toInt(), list->item(header + 2)->data(Qt::UserRole + 1).toInt()};
+            QCOMPARE(members, QSet<int>({0, 3}));
+        }
     }
     void pipelineConfigMatchesPackets() {
         FpgaHardwareScene scene; scene.width=320; scene.height=240;

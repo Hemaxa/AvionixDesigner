@@ -7,6 +7,10 @@
 #include "ProjectManager.h"
 #include "ElidedLabel.h"
 #include "RectangleObject.h"
+#include "ApplicationSettings.h"
+#include <QCollator>
+#include <QComboBox>
+#include <QRegularExpression>
 #include <QAbstractItemModel>
 #include <QCheckBox>
 #include <QHBoxLayout>
@@ -124,6 +128,34 @@ ObjectListPanel::ObjectListPanel(QWidget *parent) : BasePanel(parent) {
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
 
+  auto *sorting = new QHBoxLayout;
+  sorting->setContentsMargins(6, 6, 6, 6);
+  sorting->setSpacing(6);
+  m_sortCombo = new QComboBox(this);
+  m_sortCombo->setObjectName("ObjectListSortCombo");
+  m_sortCombo->addItems({tr("Порядок сцены"), tr("По номеру"), tr("По имени"), tr("По типу"),
+      tr("По слою"), tr("По X"), tr("По Y"), tr("По ширине"), tr("По высоте"), tr("По площади"),
+      tr("По видимости"), tr("По блокировке"), tr("По экспорту")});
+  m_sortCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  m_sortCombo->setMinimumContentsLength(8);
+  m_sortCombo->setToolTip(tr("Сортировка списка сохраняет порядок отрисовки и экспорта. Группы остаются целыми."));
+  sorting->addWidget(m_sortCombo, 1);
+  m_sortDirection = new QToolButton(this);
+  m_sortDirection->setObjectName("ObjectListSortDirection");
+  m_sortDirection->setCheckable(true);
+  m_sortDirection->setAccessibleName(tr("Обратный порядок сортировки"));
+  sorting->addWidget(m_sortDirection);
+  layout->addLayout(sorting);
+
+  auto settings = ApplicationSettings::create();
+  m_sortCombo->setCurrentIndex(qBound(0, settings.value("objectList/sort", 0).toInt(), m_sortCombo->count() - 1));
+  m_sortDirection->setChecked(settings.value("objectList/descending", false).toBool());
+  auto updateDirection = [this] {
+    m_sortDirection->setText(m_sortDirection->isChecked() ? QStringLiteral("↓") : QStringLiteral("↑"));
+    m_sortDirection->setToolTip(m_sortDirection->isChecked() ? tr("По убыванию") : tr("По возрастанию"));
+  };
+  updateDirection();
+
   // создаем виджет списка
   m_listWidget = new QListWidget(this);
   m_listWidget->setObjectName("ObjectListWidget");
@@ -137,6 +169,15 @@ ObjectListPanel::ObjectListPanel(QWidget *parent) : BasePanel(parent) {
   m_listWidget->setDefaultDropAction(Qt::MoveAction);
   m_listWidget->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   layout->addWidget(m_listWidget);
+  auto changeSorting = [this, updateDirection] {
+    auto settings = ApplicationSettings::create();
+    settings.setValue("objectList/sort", m_sortCombo->currentIndex());
+    settings.setValue("objectList/descending", m_sortDirection->isChecked());
+    updateDirection();
+    refreshList();
+  };
+  connect(m_sortCombo, &QComboBox::currentIndexChanged, this, changeSorting);
+  connect(m_sortDirection, &QToolButton::toggled, this, changeSorting);
 
   auto currentItem = [this]() {
     auto *focus = QApplication::focusWidget();
@@ -205,6 +246,13 @@ void ObjectListPanel::refreshList() {
 
   auto pm = ProjectManager::instance();
   const auto &objects = pm->getObjects();
+  const int sortMode = m_sortCombo->currentIndex();
+  const bool descending = m_sortDirection->isChecked();
+  const bool manualOrder = sortMode == 0 && !descending;
+  m_listWidget->setDragEnabled(manualOrder);
+  m_listWidget->setAcceptDrops(manualOrder);
+  m_listWidget->setDragDropMode(manualOrder ? QAbstractItemView::InternalMove : QAbstractItemView::NoDragDrop);
+  m_listWidget->setToolTip(manualOrder ? QString() : tr("Для изменения порядка сцены перетаскиванием выберите «Порядок сцены» по возрастанию."));
   const QList<ProjectManager::ObjectGroup> groups = pm->objectGroups();
   int minimumRowWidth = 0;
   QMap<int, ProjectManager::ObjectGroup> groupByFirstMember;
@@ -399,8 +447,69 @@ void ObjectListPanel::refreshList() {
             });
   };
 
-  // заполняем список объектами; группы выводятся как служебные строки редактора
-  for (int i = 0; i < objects.size(); ++i) {
+  QCollator collator;
+  collator.setNumericMode(true);
+  collator.setCaseSensitivity(Qt::CaseInsensitive);
+  auto numberOf = [&](int index) {
+    static const QRegularExpression prefix(QStringLiteral("^([0-9]+)\\."));
+    const auto match = prefix.match(objectDisplayName(objects[index]));
+    return match.hasMatch() ? match.captured(1).toLongLong() : qint64(index + 1);
+  };
+  auto less = [&](int a, int b, bool groups) {
+    const bool ga = groups && groupByFirstMember.contains(a), gb = groups && groupByFirstMember.contains(b);
+    auto bounds = [&](int index, bool group) {
+      QRectF rect = objects[index]->getBoundingRect();
+      if (group) for (int member : groupByFirstMember.value(index).members) rect = rect.united(objects[member]->getBoundingRect());
+      return rect;
+    };
+    const QRectF ra = sortMode >= 5 && sortMode <= 9 ? bounds(a, ga) : QRectF();
+    const QRectF rb = sortMode >= 5 && sortMode <= 9 ? bounds(b, gb) : QRectF();
+    auto members = [&](int index, bool group) {
+      return group ? groupByFirstMember.value(index).members : QList<int>{index};
+    };
+    auto number = [&](int index, bool group) {
+      qint64 value = numberOf(index);
+      if (group) for (int member : groupByFirstMember.value(index).members) value = qMin(value, numberOf(member));
+      return value;
+    };
+    auto flag = [&](int index, bool group, int mode) {
+      const auto indexes = members(index, group);
+      bool any = false, all = true, exportable = false;
+      for (int member : indexes) {
+        const auto &object = objects[member];
+        if (mode == 10) any = any || object->isViewVisible();
+        if (mode == 11) all = all && object->isSelectionLocked();
+        if (mode == 12 && !pm->isSymmetryCopy(member)) {
+          exportable = true; all = all && object->isExportEnabled();
+        }
+      }
+      return mode == 10 ? any : mode == 11 ? all : exportable && all;
+    };
+    int comparison = 0;
+    auto numeric = [&](double x, double y) { comparison = x < y ? -1 : x > y ? 1 : 0; };
+    auto text = [&](const QString &x, const QString &y) { comparison = collator.compare(x, y); };
+    switch (sortMode) {
+    case 0: numeric(a, b); break;
+    case 1: numeric(number(a, ga), number(b, gb)); break;
+    case 2: text(ga ? groupByFirstMember.value(a).name : objectDisplayName(objects[a]), gb ? groupByFirstMember.value(b).name : objectDisplayName(objects[b])); break;
+    case 3: text(ga ? tr("Группа") : typeLabelForObject(objects[a].data()), gb ? tr("Группа") : typeLabelForObject(objects[b].data())); break;
+    case 4: text(pm->editorLayerName(objects[a]->editorLayerId()), pm->editorLayerName(objects[b]->editorLayerId())); break;
+    case 5: numeric(ra.left(), rb.left()); break;
+    case 6: numeric(ra.top(), rb.top()); break;
+    case 7: numeric(ra.width(), rb.width()); break;
+    case 8: numeric(ra.height(), rb.height()); break;
+    case 9: numeric(ra.width() * ra.height(), rb.width() * rb.height()); break;
+    case 10: case 11: case 12: numeric(flag(a, ga, sortMode), flag(b, gb, sortMode)); break;
+    }
+    if (!comparison) return a < b;
+    return descending ? comparison > 0 : comparison < 0;
+  };
+  QList<int> rows;
+  for (int i = 0; i < objects.size(); ++i)
+    if (!groupedMembers.contains(i) || groupByFirstMember.contains(i)) rows.append(i);
+  if (!manualOrder) std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) { return less(a, b, true); });
+  // Сортируем блоки групп и отдельно их содержимое, не меняя индексы проекта.
+  for (int i : rows) {
     if (groupedMembers.contains(i) && !groupByFirstMember.contains(i))
       continue;
 
@@ -408,7 +517,7 @@ void ObjectListPanel::refreshList() {
       const ProjectManager::ObjectGroup group = groupByFirstMember.value(i);
       addGroupRow(group);
       QList<int> members = group.members;
-      std::sort(members.begin(), members.end());
+      std::stable_sort(members.begin(), members.end(), [&](int a, int b) { return less(a, b, false); });
       for (int member : members) {
         if (member >= 0 && member < objects.size())
           addObjectRow(member, true);
@@ -503,7 +612,7 @@ void ObjectListPanel::onRowsMoved(const QModelIndex &parent, int start, int end,
   Q_UNUSED(destination);
   Q_UNUSED(row);
 
-  if (m_refreshing)
+  if (m_refreshing || m_sortCombo->currentIndex() != 0 || m_sortDirection->isChecked())
     return;
 
   const QList<int> selectedSourceIndexes = selectedObjectIndexes();

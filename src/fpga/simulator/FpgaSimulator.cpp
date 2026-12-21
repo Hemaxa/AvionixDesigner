@@ -7,6 +7,7 @@
 #include "BankScaleObject.h"
 #include "CompassScaleObject.h"
 #include "EngineScaleObject.h"
+#include "RibbonScaleObject.h"
 #include "fpga/packets/FpgaPacketFramer.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 #include "RectanglePainting.h"
@@ -457,6 +458,13 @@ QImage FpgaSimulator::renderFrame() const
             QPainter painter(&frame);
             compass.drawForWidth(painter, document.width);
         } else if (object.type == QStringLiteral("RibonScale") || object.type == QStringLiteral("speed_scale")) {
+            if (object.type == "speed_scale" && document.schemas.value("speed_scale").contains("cur")) {
+                QStringList words;
+                for (int i = 0; i < 3; ++i) words.append(bytesToHex(m_parameters.value(object.startParamIndex + i)));
+                RibbonScaleObject scale;
+                if (scale.parseWords(words)) { QPainter painter(&frame); scale.draw(painter); }
+                continue;
+            }
             // Новая трёхсловная заглушка не описывает геометрию старой схемы.
             // Старые односоставные bundle по-прежнему можно просматривать.
             if (object.iparams.size() == 1)

@@ -272,7 +272,7 @@ void ProjectManager::registerStandardTypes()
     om->registerType("rectangle_a", []() { return new RectangleObject(); });
     om->registerType("dashline", []() { return new DashedLineObject(); });
     om->registerType("RibonScale", []() { return new RibbonScaleObject(); });
-    om->registerType("speed_scale", []() { return new RibbonScaleObject(); });
+    om->registerType("speed_scale", []() { auto *scale = new RibbonScaleObject(); scale->hardwareParameters = true; return scale; });
     om->registerType("pitch_scale", []() { return new PitchScaleObject(); });
     om->registerType("bank_scale", []() { return new BankScaleObject(); });
     om->registerType("compass_scale", []() { return new CompassScaleObject(); });
@@ -337,6 +337,12 @@ int ProjectManager::addObject(const QString &typeName)
         dashedLine->dashPhase = 0;
     }
     else if (auto ribbon = dynamic_cast<RibbonScaleObject*>(rawObject)) {
+        if (ribbon->hardwareParameters) {
+            ribbon->speed["x"] = qBound(0., centerX - 50., 1819.);
+            ribbon->speed["y"] = qBound(0., centerY - 231., 617.);
+            ribbon->speed["x"] = qRound(ribbon->speed["x"]);
+            ribbon->speed["y"] = qRound(ribbon->speed["y"]);
+        }
         ribbon->left = qMax(12.0, centerX - 48.0);
         ribbon->right = qMin(static_cast<double>(m_document.canvasWidth() - 12), centerX + 48.0);
         ribbon->top = qMax(12.0, centerY - 90.0);

@@ -16,6 +16,7 @@
 #include <QColorDialog>
 #include <QComboBox>
 #include "EngineScaleObject.h"
+#include "RibbonScaleObject.h"
 #include <QFrame>
 #include <QHeaderView>
 #include <QLabel>
@@ -75,6 +76,12 @@ public:
         }
 
         const QString propertyName = index.siblingAtColumn(0).data().toString();
+        const auto speedChoices = RibbonScaleObject::propertyChoices(propertyName);
+        if (!speedChoices.isEmpty()) {
+            auto *combo = new QComboBox(parent);
+            combo->setObjectName("PropertyValueCombo"); combo->addItems(speedChoices);
+            return combo;
+        }
         if (propertyName == QStringLiteral("Режим тяги") || propertyName == QStringLiteral("Количество двигателей")) {
             auto *combo = new QComboBox(parent); combo->setObjectName("PropertyValueCombo");
             combo->addItems(propertyName == QStringLiteral("Режим тяги") ? EngineScaleObject::captions() : QStringList{"1", "2", "3", "4"});

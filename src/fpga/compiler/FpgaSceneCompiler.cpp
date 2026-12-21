@@ -3,6 +3,7 @@
 #include "fpga/compiler/FpgaSceneCompiler.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 #include "fpga/compiler/FpgaScalePlaceholder.h"
+#include "fpga/model/BankScaleFormat.h"
 #include "ApplicationSettings.h"
 
 #include "BitParser.h"
@@ -200,8 +201,10 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
         }
         if (source.type == QStringLiteral("bank_scale") && (source.iparams.size() != 1 || !source.data.isEmpty()))
             return fail(QStringLiteral("BANK_SCALE требует одно слово iparam и не использует растровую память."));
+        if (source.type == QStringLiteral("bank_scale"))
+            BitParser::inject(object.iparams[0], BankScaleFormat::radiusOffset, 12, 0);
         if (source.type == QStringLiteral("bank_scale") && !bankScaleWarning) {
-            scene.warnings.append(QStringLiteral("Шкала крена: рисунок приближённый, фиксированный радиус 173 px по PDF. Поле radius из Python передаётся отдельно; его влияние на плату не подтверждено."));
+            scene.warnings.append(QStringLiteral("Шкала крена: рисунок приближённый, геометрия фиксирована в RTL; резерв [69:58] занулён согласно scale_controler_new.py."));
             bankScaleWarning = true;
         }
         if (source.type == QStringLiteral("compass_scale") && (source.iparams.size() != 1 || !source.data.isEmpty()))
@@ -210,7 +213,11 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
             scene.warnings.append(QStringLiteral("Шкала курса: iparam соответствует PDF; рисунок приближённый, неописанные биты занулены."));
             compassScaleWarning = true;
         }
-        if (source.type == QStringLiteral("RibonScale") || source.type == QStringLiteral("speed_scale")) {
+        if (source.type == QStringLiteral("speed_scale") && document.schemas.value("speed_scale").contains("cur")) {
+            if (source.iparams.size() != 3 || !source.data.isEmpty())
+                return fail(QStringLiteral("SPEEDSCALE требует три слова iparam без data."));
+            scene.warnings.append(QStringLiteral("Шкала скорости: параметры соответствуют scale_controler_new.py; рисунок приближённый, RTL шкалы не приложен."));
+        } else if (source.type == QStringLiteral("RibonScale") || source.type == QStringLiteral("speed_scale")) {
             // Старые XML с одним init также отправляются как трёхсловная заглушка.
             object.iparams = FpgaScalePlaceholder::parameters(firstScale);
             if (firstScale)

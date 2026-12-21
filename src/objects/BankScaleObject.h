@@ -13,7 +13,7 @@ public:
     double centerX = 960.0;
     double centerY = 540.0;
     double bankAngle = 0.0;
-    // Настраиваемое поле Python. В PDF рисунок имеет отдельный фиксированный радиус.
+    // Только для чтения старых проектов. В scale_controler_new.py эти биты резервные.
     int radius = BankScaleFormat::defaultRadius;
     QColor tickColor = QColor("#D3D3D3");
     QColor mark20Color = QColor("#9C4868");

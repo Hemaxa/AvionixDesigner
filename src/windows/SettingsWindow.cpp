@@ -24,6 +24,7 @@
 #include <QSpinBox>
 #include <QColorDialog>
 #include <QShowEvent>
+#include <QScrollBar>
 
 SettingsWindow::SettingsWindow(QWidget *parent) : QDialog(parent)
 {
@@ -31,7 +32,7 @@ SettingsWindow::SettingsWindow(QWidget *parent) : QDialog(parent)
     setObjectName("SettingsWindow");
     setModal(true);
     setMinimumSize(720, 480);
-    resize(1280, 600);
+    resize(960, 600);
 
     createWidgets();
     loadSettings();
@@ -209,10 +210,10 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Вставить:", new QLabel(QKeySequence(QKeySequence::Paste).toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Сдвинуть выделение на 1 пиксель:", new QLabel("← / ↑ / → / ↓", this));
     hotkeysLayout->addRow("Сдвинуть с настраиваемым шагом:", new QLabel("Shift + ← / ↑ / → / ↓", this));
-    hotkeysLayout->addRow("Двигать по одной оси (после начала перетаскивания):", new QLabel("Shift + мышь", this));
+    hotkeysLayout->addRow("Двигать по одной оси:", new QLabel("Shift после начала перетаскивания", this));
     hotkeysLayout->addRow("Переместить копию выделения:", new QLabel("Alt/Option + перетаскивание (зажать до начала)", this));
     hotkeysLayout->addRow("Отменить перетаскивание копии:", new QLabel("Esc", this));
-    hotkeysLayout->addRow("Временно отключить привязки при обычном перемещении:", new QLabel("Alt/Option (зажать после начала движения)", this));
+    hotkeysLayout->addRow("Временно отключить привязки:", new QLabel("Alt/Option после начала движения", this));
     hotkeysLayout->addRow("Удалить объект:", new QLabel(QKeySequence(QKeySequence::Delete).toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Удалить объект (Backspace):", new QLabel(QKeySequence(Qt::Key_Backspace).toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Сгруппировать:", new QLabel(QKeySequence("Ctrl+G").toString(QKeySequence::NativeText), this));
@@ -223,7 +224,7 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Поворот с шагом 15° (вкл/выкл):", new QLabel(QKeySequence("Ctrl+Shift+R").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Пропорции при перетаскивании ручки:", new QLabel("Shift + мышь", this));
     hotkeysLayout->addRow("Поворот с шагом 15° / 90°:", new QLabel("Shift / Ctrl + мышь", this));
-    hotkeysLayout->addRow("Поставить центр вращения внутри выделенного объекта:", new QLabel(EditorGestures::rotationPivotShortcut(), this));
+    hotkeysLayout->addRow("Центр вращения внутри выделения:", new QLabel(EditorGestures::rotationPivotShortcut(), this));
     hotkeysLayout->addRow("На передний план:", new QLabel(QKeySequence("Ctrl+]").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("На задний план:", new QLabel(QKeySequence("Ctrl+[").toString(QKeySequence::NativeText), this));
 
@@ -317,7 +318,7 @@ void SettingsWindow::createWidgets()
     hotkeysLayout->addRow("Сбросить все настройки:", new QLabel(QKeySequence("Alt+R").toString(QKeySequence::NativeText), this));
     hotkeysLayout->addRow("Подтвердить / отменить:", new QLabel("Enter / Esc", this));
     hotkeysLayout->addRow("Вычислить выражение в числовом поле:", new QLabel("Enter / завершение редактирования", this));
-    hotkeysLayout->addRow("Переход между полями / нажать кнопку или переключить флажок:", new QLabel("Tab / Shift+Tab; Space", this));
+    hotkeysLayout->addRow("Переход по полям / кнопки и флажки:", new QLabel("Tab / Shift+Tab; Space", this));
 
     hotkeysLayout->addRow(new QLabel("<br><b>Позиционирование самолета:</b>", this));
     hotkeysLayout->addRow("Автопилот (вкл/выкл):", new QLabel(QKeySequence("Ctrl+Alt+A").toString(QKeySequence::NativeText), this));
@@ -342,10 +343,12 @@ void SettingsWindow::createWidgets()
     aircraftHint->setWordWrap(true);
     hotkeysLayout->addRow(aircraftHint);
 
-    // Длинное сочетание переносится внутри правой колонки, сохраняя общую сетку.
-    for (int row = 0; row < hotkeysLayout->rowCount(); ++row)
+    // Сочетания остаются целыми; ширину окна определяем по реальному шрифту темы.
+    for (int row = 0; row < hotkeysLayout->rowCount(); ++row) {
+        if (!hotkeysLayout->itemAt(row, QFormLayout::LabelRole)) continue;
         if (auto *item = hotkeysLayout->itemAt(row, QFormLayout::FieldRole))
-            if (auto *label = qobject_cast<QLabel *>(item->widget())) label->setWordWrap(true);
+            if (auto *label = qobject_cast<QLabel *>(item->widget())) label->setWordWrap(false);
+    }
     hotkeysScroll->setWidget(hotkeysWidget);
     m_stackedWidget->addWidget(hotkeysScroll);
 
@@ -432,6 +435,19 @@ void SettingsWindow::updateColorButtonIcon(QPushButton *button, const QColor &co
 void SettingsWindow::showEvent(QShowEvent *event)
 {
     loadSettings();
+    ensurePolished();
+    auto *hotkeys = findChild<QScrollArea *>("HotkeysScrollArea");
+    if (hotkeys && hotkeys->widget()) {
+        hotkeys->widget()->ensurePolished();
+        hotkeys->widget()->layout()->activate();
+        const int contentWidth = hotkeys->widget()->layout()->minimumSize().width();
+        const auto margins = layout()->contentsMargins();
+        const int requiredWidth = contentWidth + m_listWidget->minimumWidth()
+            + margins.left() + margins.right() + 18 + 2 * hotkeys->frameWidth()
+            + hotkeys->verticalScrollBar()->sizeHint().width();
+        setMinimumWidth(qMax(720, requiredWidth));
+        resize(qMax(width(), minimumWidth()), height());
+    }
     QDialog::showEvent(event);
 }
 

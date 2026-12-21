@@ -6,6 +6,8 @@
 #include "fpga/model/BankScaleFormat.h"
 #include "fpga/model/CompassScaleFormat.h"
 #include "fpga/model/EngineScaleFormat.h"
+#include "fpga/model/SpeedScaleFormat.h"
+#include "RibbonScaleObject.h"
 #include "BitParser.h"
 #include <QDomDocument>
 #include <QRegularExpression>
@@ -284,7 +286,9 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
     QSet<QString> schemas;
     for (auto schema = parameters.firstChildElement(); !schema.isNull(); schema = schema.nextSiblingElement()) {
         const QString name = schema.tagName();
-        const auto expected = fieldsForSchema(name);
+        auto expected = fieldsForSchema(name);
+        // Ранее speed_scale имел геометрическую схему RibonScale.
+        if (name == "speed_scale" && !schema.firstChildElement("left").isNull()) expected = ribbonScaleFields();
         if (expected.isEmpty() || schemas.contains(name))
             return fail(QStringLiteral("Неизвестная или повторная схема %1.").arg(schemaLabel(name)));
         schemas.insert(name);
@@ -311,6 +315,14 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
             return fail(QStringLiteral("В проекте допускается только один layer3d."));
         if (object.firstChildElement("init").isNull())
             return fail(QStringLiteral("У объекта %1 отсутствует <init>.").arg(schemaLabel(name)));
+        const auto speedSchema = parameters.firstChildElement("speed_scale");
+        if (name == "speed_scale" && !speedSchema.firstChildElement("cur").isNull()) {
+            QStringList words;
+            for (auto init = object.firstChildElement("init"); !init.isNull(); init = init.nextSiblingElement("init")) words.append(init.text().trimmed());
+            RibbonScaleObject scale;
+            if (!scale.parseWords(words)) return fail(QStringLiteral("SPEEDSCALE требует три слова init с допустимыми параметрами Python и нулевым резервом."));
+            if (!object.firstChildElement("data").isNull()) return fail(QStringLiteral("SPEEDSCALE не использует растровую память data."));
+        }
         if ((name == "pitch_scale" || name == "bank_scale" || name == "compass_scale" || name == "engine_scale")
             && !object.firstChildElement("init").nextSiblingElement("init").isNull())
             return fail(QStringLiteral("%1 должен содержать одно 150-битное слово init.").arg(name.toUpper()));
@@ -380,7 +392,12 @@ QList<FpgaSchemaField> FpgaSchemaRegistry::fieldsForSchema(const QString &schema
         return aviaHorizonFields();
     if (schemaName == "dashline")
         return dashedLineFields();
-    if (schemaName == "RibonScale" || schemaName == "speed_scale")
+    if (schemaName == "speed_scale") {
+        QList<FpgaSchemaField> fields;
+        for (const auto &f : SpeedScaleFormat::fields()) fields.append({f.key, f.offset, f.bits});
+        return fields;
+    }
+    if (schemaName == "RibonScale")
         return ribbonScaleFields();
     if (schemaName == "pitch_scale")
         return pitchScaleFields();
