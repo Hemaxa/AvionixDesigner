@@ -1,5 +1,6 @@
 #include "FpgaXmlExporter.h"
 #include "FpgaScalePlaceholder.h"
+#include "RibbonScaleObject.h"
 
 #include "ImageResourceBuilder.h"
 #include "FpgaSchemaRegistry.h"
@@ -348,6 +349,8 @@ QString objectTagForSerialization(int objIdx,
     if (objIdx >= 0 && objIdx < objects.size()) {
         if (auto rectangle = dynamic_cast<RectangleObject*>(objects[objIdx].data()))
             return rectangle->usesAlpha() ? QStringLiteral("rectangle_a") : QStringLiteral("rectangle");
+        if (auto scale = dynamic_cast<RibbonScaleObject*>(objects[objIdx].data()))
+            return scale->hardwareParameters ? QStringLiteral("speed_scale") : QStringLiteral("RibonScale");
     }
 
     return objIdx >= 0 && objIdx < objectTags.size() ? objectTags[objIdx] : QString();
@@ -884,13 +887,16 @@ QDomDocument FpgaXmlExporter::compile(const EditorProjectDocument &document,
             continue;
         if (tagName == QStringLiteral("RibonScale") || tagName == QStringLiteral("speed_scale")) {
             auto scaleEl = doc.createElement(tagName);
-            for (const auto &word : FpgaScalePlaceholder::parameters(firstScale)) {
+            const auto *scale = dynamic_cast<const RibbonScaleObject *>(obj.data());
+            const bool modern = scale && scale->hardwareParameters;
+            const auto words = modern ? scale->serializeWords() : FpgaScalePlaceholder::parameters(firstScale);
+            for (const auto &word : words) {
                 auto initEl = doc.createElement("init");
                 initEl.appendChild(doc.createTextNode(word));
                 scaleEl.appendChild(initEl);
             }
             objectsEl.appendChild(scaleEl);
-            firstScale = false;
+            if (!modern) firstScale = false;
             continue;
         }
         objectsEl.appendChild(createObjectElement(doc, tagName, schema, obj));

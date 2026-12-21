@@ -1,4 +1,4 @@
-// BankScaleFormat — раскладка BANK_SCALE из docs/Все, что есть по шкалам/scale_control_raw.py.
+// BankScaleFormat — ROLL_SCALE из scale_controler_new.py; имя XML bank_scale сохранено.
 #pragma once
 
 namespace BankScaleFormat {
@@ -8,7 +8,7 @@ constexpr int xOffset = 2;
 constexpr int yOffset = 14;
 constexpr int reservedAngleOffset = 26;
 constexpr int bankOffset = 42;
-constexpr int radiusOffset = 58;
+constexpr int radiusOffset = 58; // Старое имя; теперь резерв [69:58], экспортируется нулём.
 constexpr int tickColorOffset = 70;
 constexpr int mark20ColorOffset = 94;
 constexpr int colorValidOffset = 118;
@@ -18,7 +18,7 @@ constexpr int angleBits = 16;
 constexpr int colorBits = 24;
 constexpr int paddingBits = 31;
 
-// Поле radius из Python и фиксированная геометрия PDF описаны независимо.
+// Старый radius сохраняется только в метаданных совместимости; геометрия фиксирована.
 constexpr int defaultRadius = 78;
 constexpr int fixedRadius = 173;
 constexpr int sideOffset = 16; // Дополнительный отступ каждой части от центра по горизонтали.

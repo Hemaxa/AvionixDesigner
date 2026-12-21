@@ -26,7 +26,7 @@ void AviaHorizonObject::parse(const QString &hexInit, const ParamSchema &schema)
     if (schema.contains("yo"))
         yCenter = BitParser::extract(hexInit, schema["yo"].offset, schema["yo"].size);
     if (schema.contains("sn"))
-        sinVal = BitParser::extractSigned(hexInit, schema["sn"].offset, schema["sn"].size);
+        sinVal = -BitParser::extractSigned(hexInit, schema["sn"].offset, schema["sn"].size);
     if (schema.contains("cs"))
         cosVal = BitParser::extractSigned(hexInit, schema["cs"].offset, schema["cs"].size);
 
@@ -164,6 +164,8 @@ bool AviaHorizonObject::setObjectProperty(const QString &name, const QString &va
 
 QMap<QString, quint32> AviaHorizonObject::serializeParams() const
 {
+    // В AVIAGORIZONT.v координата пикселя в системе горизонта равна xd * sn + yd * cs.
+    // Для поворота рисунка на угол Qt нужен sn = -sin(угол) в масштабе 65536.
     return {
         {"enb", enabled ? 1u : 0u},
         {"earth", BitParser::colorToBgr(earthColor)},
@@ -172,7 +174,7 @@ QMap<QString, quint32> AviaHorizonObject::serializeParams() const
         {"width", static_cast<quint32>(qBound(1, qRound(lineWidth), 16) - 1)},
         {"xo", static_cast<quint32>(qBound(0, qRound(xCenter), 4095))},
         {"yo", static_cast<quint32>(qBound(0, qRound(yCenter), 4095))},
-        {"sn", static_cast<quint32>(static_cast<qint32>(sinVal))},
+        {"sn", static_cast<quint32>(static_cast<qint32>(-sinVal))},
         {"cs", static_cast<quint32>(static_cast<qint32>(cosVal))}
     };
 }

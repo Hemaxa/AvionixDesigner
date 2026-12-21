@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='windows-1251'?>
+<project bgcolor="#2b2117" height="400" name="Наложение прямоугольников" width="640">
+    <parameters>
+        <rectangle>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <colorb offset="25" size="24"/>
+            <x0 offset="49" size="12"/>
+            <y0 offset="61" size="12"/>
+            <w offset="73" size="12"/>
+            <h offset="85" size="12"/>
+            <a offset="97" size="12"/>
+            <padding offset="109" size="41"/>
+        </rectangle>
+        <rectangle_a>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <colorb offset="25" size="24"/>
+            <alph offset="49" size="3"/>
+            <x0 offset="52" size="12"/>
+            <y0 offset="64" size="12"/>
+            <w offset="76" size="12"/>
+            <h offset="88" size="12"/>
+            <a offset="100" size="12"/>
+            <padding offset="112" size="38"/>
+        </rectangle_a>
+    </parameters>
+    <objects>
+        <rectangle>
+            <init>000000000000021901E00A008DFFFFFFA31047</init>
+        </rectangle>
+        <rectangle_a>
+            <init>00000000000010B40E60820D27FFFFFE7D71DB</init>
+        </rectangle_a>
+        <rectangle>
+            <init>000000000000020F01680782E5FFFFFF157CA9</init>
+        </rectangle>
+    </objects>
+    <editor>
+        <workspace background="#ff17212b" canvas-guide-color="#d2ff5c7a" canvas-height="400" canvas-width="640" grid-color="#378bdff2" grid-guide-color="#d200c8f0" grid-step="10" next-object-number="4" object-guide-color="#dcffca58" show-grid="false" snap-to-canvas="true" snap-to-grid="false" snap-to-objects="false">
+            <project-name>Наложение прямоугольников</project-name>
+            <view offset-x="0" offset-y="0" proportional-resize="false" rotation-snapping="false" scale="1"/>
+        </workspace>
+        <layers active-id="1" next-id="2" show-all="false">
+            <layer id="1" selection-color="#ff00c8f0">
+                <name>Слой 1</name>
+            </layer>
+        </layers>
+        <scene order="front-to-back">
+            <object export-tag="rectangle" hardware-index="2" id="object-1" layer-id="1" type="rectangle">
+                <name>3. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle_a" hardware-index="1" id="object-2" layer-id="1" type="rectangle">
+                <name>2. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="0" id="object-3" layer-id="1" type="rectangle">
+                <name>1. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+        </scene>
+        <groups next-id="1"/>
+        <resources/>
+    </editor>
+</project>

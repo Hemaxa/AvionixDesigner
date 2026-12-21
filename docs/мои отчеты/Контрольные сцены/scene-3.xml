@@ -1,0 +1,735 @@
+<?xml version='1.0' encoding='windows-1251'?>
+<project bgcolor="#2b2117" height="400" name="Статическая маска и текст" width="640">
+    <parameters>
+        <rectangle>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <colorb offset="25" size="24"/>
+            <x0 offset="49" size="12"/>
+            <y0 offset="61" size="12"/>
+            <w offset="73" size="12"/>
+            <h offset="85" size="12"/>
+            <a offset="97" size="12"/>
+            <padding offset="109" size="41"/>
+        </rectangle>
+        <staticgroup>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <x offset="25" size="12"/>
+            <y offset="37" size="12"/>
+            <w offset="49" size="12"/>
+            <h offset="61" size="12"/>
+            <addr offset="73" size="16"/>
+            <padding offset="89" size="61"/>
+        </staticgroup>
+        <font>
+            <enb offset="0" size="1"/>
+            <code offset="1" size="16"/>
+            <w offset="17" size="12"/>
+            <h offset="29" size="12"/>
+            <advance offset="41" size="12"/>
+            <bearing_x offset="53" size="12"/>
+            <bearing_y offset="65" size="12"/>
+            <ascent offset="77" size="12"/>
+            <descent offset="89" size="12"/>
+            <offset offset="101" size="24"/>
+            <mask_size offset="125" size="12"/>
+            <font_index offset="137" size="8"/>
+            <padding offset="145" size="5"/>
+        </font>
+        <text>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <x offset="25" size="12"/>
+            <y offset="37" size="12"/>
+            <font_index offset="49" size="8"/>
+            <char_offset offset="57" size="16"/>
+            <char_count offset="73" size="12"/>
+            <padding offset="85" size="65"/>
+        </text>
+    </parameters>
+    <objects>
+        <font count="42" index="0" name="Arial" size="20" volume="21207">
+            <init code="48" index="1" literal="0">0000160000000008025FE20000160200160061</init>
+            <init code="49" index="2" literal="1">00000B4000160008025FE200401601E00C0063</init>
+            <init code="50" index="3" literal="2">000014A000214008025FE200001601E0160065</init>
+            <init code="51" index="4" literal="3">000016000035E008025FE20000160200160067</init>
+            <init code="52" index="5" literal="4">000014A0004BE008025FE200001601E0160069</init>
+            <init code="53" index="6" literal="5">0000160000608008025FE2000016020016006B</init>
+            <init code="54" index="7" literal="6">0000160000768008025FE2000016020016006D</init>
+            <init code="55" index="8" literal="7">000014A0008C8008025FE200001601E016006F</init>
+            <init code="56" index="9" literal="8">0000160000A12008025FE20000160200160071</init>
+            <init code="57" index="10" literal="9">0000160000B72008025FE20000160200160073</init>
+            <init code="65" index="11" literal="A">00001A4000CD2008025FE200001A01E01C0083</init>
+            <init code="66" index="12" literal="B">0000168000E76008025FE200201A01E0180085</init>
+            <init code="67" index="13" literal="C">00001C0000FDE008025FE200001C02001C0087</init>
+            <init code="68" index="14" literal="D">000018600119E008025FE200201C01E01A0089</init>
+            <init code="69" index="15" literal="E">0000168001324008025FE200201A01E018008B</init>
+            <init code="70" index="16" literal="F">000014A00148C008025FE200201801E016008D</init>
+            <init code="71" index="17" literal="G">00001C00015D6008025FE200202002001C008F</init>
+            <init code="72" index="18" literal="H">0000168001796008025FE200201C01E0180091</init>
+            <init code="73" index="19" literal="I">000005A0018FE008025FE200200C01E0060093</init>
+            <init code="74" index="20" literal="J">0000120001958008025FE20000140200120095</init>
+            <init code="75" index="21" literal="K">0000186001A78008025FE200201A01E01A0097</init>
+            <init code="76" index="22" literal="L">000012C001BFE008025FE200201601E0140099</init>
+            <init code="77" index="23" literal="M">00001C2001D2A008025FE200202201E01E009B</init>
+            <init code="78" index="24" literal="N">0000168001EEC008025FE200201C01E018009D</init>
+            <init code="79" index="25" literal="O">00001E0002054008025FE200002002001E009F</init>
+            <init code="80" index="26" literal="P">0000168002234008025FE200201A01E01800A1</init>
+            <init code="81" index="27" literal="Q">00001E000239C008025FE200002002001E00A3</init>
+            <init code="82" index="28" literal="R">00001A400257C008025FE200201C01E01C00A5</init>
+            <init code="83" index="29" literal="S">00001A0002720008025FE200001A02001A00A7</init>
+            <init code="84" index="30" literal="T">00001680028C0008025FE200001801E01800A9</init>
+            <init code="85" index="31" literal="U">0000180002A28008025FE200201C02001800AB</init>
+            <init code="86" index="32" literal="V">00001A4002BA8008025FE200001A01E01C00AD</init>
+            <init code="87" index="33" literal="W">000023A002D4C008025FE200002601E02600AF</init>
+            <init code="88" index="34" literal="X">00001A4002F86008025FE200001A01E01C00B1</init>
+            <init code="89" index="35" literal="Y">00001A400312A008025FE200001A01E01C00B3</init>
+            <init code="90" index="36" literal="Z">00001680032CE008025FE200001801E01800B5</init>
+            <init code="945" index="37" literal="&#945;">0000108003436008025FEA0000180180160763</init>
+            <init code="176" index="38" literal="°">000004800353E008025FE200201000C00C0161</init>
+            <init code="43" index="39" literal="+">00000C8003586008025FE80020180140140057</init>
+            <init code="45" index="40" literal="-">000002A00364E008025FF200000E00600E005B</init>
+            <init code="47" index="41" literal="/">00000C0003678008025FE200000C02000C005F</init>
+            <init code="32" index="42" literal=" ">0000002003738008025FD7FFA00C0020020041</init>
+            <kerning delta="-1" left=" " right=" "/>
+            <kerning delta="-1" left=" " right="+"/>
+            <kerning delta="-1" left=" " right="-"/>
+            <kerning delta="-1" left=" " right="/"/>
+            <kerning delta="-1" left=" " right="A"/>
+            <kerning delta="-1" left=" " right="G"/>
+            <kerning delta="-1" left=" " right="I"/>
+            <kerning delta="-1" left=" " right="M"/>
+            <kerning delta="-1" left=" " right="O"/>
+            <kerning delta="-1" left=" " right="Q"/>
+            <kerning delta="-1" left=" " right="T"/>
+            <kerning delta="-1" left=" " right="W"/>
+            <kerning delta="-1" left=" " right="&#945;"/>
+            <kerning delta="-1" left="+" right=" "/>
+            <kerning delta="-1" left="+" right="+"/>
+            <kerning delta="-1" left="+" right="-"/>
+            <kerning delta="-1" left="+" right="/"/>
+            <kerning delta="-1" left="+" right="G"/>
+            <kerning delta="-1" left="+" right="I"/>
+            <kerning delta="-1" left="+" right="M"/>
+            <kerning delta="-1" left="+" right="O"/>
+            <kerning delta="-1" left="+" right="Q"/>
+            <kerning delta="-1" left="+" right="&#945;"/>
+            <kerning delta="-1" left="-" right=" "/>
+            <kerning delta="-1" left="-" right="+"/>
+            <kerning delta="-1" left="-" right="-"/>
+            <kerning delta="-1" left="-" right="/"/>
+            <kerning delta="-1" left="-" right="G"/>
+            <kerning delta="-1" left="-" right="I"/>
+            <kerning delta="-1" left="-" right="M"/>
+            <kerning delta="-1" left="-" right="O"/>
+            <kerning delta="-1" left="-" right="Q"/>
+            <kerning delta="-1" left="-" right="&#945;"/>
+            <kerning delta="-1" left="/" right=" "/>
+            <kerning delta="-1" left="/" right="+"/>
+            <kerning delta="-1" left="/" right="-"/>
+            <kerning delta="-1" left="/" right="/"/>
+            <kerning delta="-1" left="/" right="G"/>
+            <kerning delta="-1" left="/" right="I"/>
+            <kerning delta="-1" left="/" right="M"/>
+            <kerning delta="-1" left="/" right="O"/>
+            <kerning delta="-1" left="/" right="Q"/>
+            <kerning delta="-1" left="/" right="W"/>
+            <kerning delta="-1" left="/" right="&#945;"/>
+            <kerning delta="1" left="0" right="C"/>
+            <kerning delta="1" left="0" right="D"/>
+            <kerning delta="1" left="0" right="H"/>
+            <kerning delta="1" left="0" right="N"/>
+            <kerning delta="1" left="0" right="R"/>
+            <kerning delta="1" left="0" right="U"/>
+            <kerning delta="-1" left="1" right="1"/>
+            <kerning delta="1" left="1" right="C"/>
+            <kerning delta="1" left="1" right="D"/>
+            <kerning delta="1" left="1" right="H"/>
+            <kerning delta="1" left="1" right="N"/>
+            <kerning delta="1" left="1" right="R"/>
+            <kerning delta="1" left="1" right="U"/>
+            <kerning delta="1" left="2" right="C"/>
+            <kerning delta="1" left="2" right="D"/>
+            <kerning delta="1" left="2" right="H"/>
+            <kerning delta="1" left="2" right="N"/>
+            <kerning delta="1" left="2" right="R"/>
+            <kerning delta="1" left="2" right="U"/>
+            <kerning delta="1" left="3" right="C"/>
+            <kerning delta="1" left="3" right="D"/>
+            <kerning delta="1" left="3" right="H"/>
+            <kerning delta="1" left="3" right="N"/>
+            <kerning delta="1" left="3" right="R"/>
+            <kerning delta="1" left="3" right="U"/>
+            <kerning delta="1" left="4" right="C"/>
+            <kerning delta="1" left="4" right="D"/>
+            <kerning delta="1" left="4" right="H"/>
+            <kerning delta="1" left="4" right="N"/>
+            <kerning delta="1" left="4" right="R"/>
+            <kerning delta="1" left="4" right="U"/>
+            <kerning delta="1" left="5" right="C"/>
+            <kerning delta="1" left="5" right="D"/>
+            <kerning delta="1" left="5" right="H"/>
+            <kerning delta="1" left="5" right="N"/>
+            <kerning delta="1" left="5" right="R"/>
+            <kerning delta="1" left="5" right="U"/>
+            <kerning delta="1" left="6" right="C"/>
+            <kerning delta="1" left="6" right="D"/>
+            <kerning delta="1" left="6" right="H"/>
+            <kerning delta="1" left="6" right="N"/>
+            <kerning delta="1" left="6" right="R"/>
+            <kerning delta="1" left="6" right="U"/>
+            <kerning delta="1" left="7" right="C"/>
+            <kerning delta="1" left="7" right="D"/>
+            <kerning delta="1" left="7" right="H"/>
+            <kerning delta="1" left="7" right="N"/>
+            <kerning delta="1" left="7" right="R"/>
+            <kerning delta="1" left="7" right="U"/>
+            <kerning delta="1" left="8" right="C"/>
+            <kerning delta="1" left="8" right="D"/>
+            <kerning delta="1" left="8" right="H"/>
+            <kerning delta="1" left="8" right="N"/>
+            <kerning delta="1" left="8" right="R"/>
+            <kerning delta="1" left="8" right="U"/>
+            <kerning delta="1" left="9" right="C"/>
+            <kerning delta="1" left="9" right="D"/>
+            <kerning delta="1" left="9" right="H"/>
+            <kerning delta="1" left="9" right="N"/>
+            <kerning delta="1" left="9" right="R"/>
+            <kerning delta="1" left="9" right="U"/>
+            <kerning delta="-1" left="A" right=" "/>
+            <kerning delta="1" left="A" right="A"/>
+            <kerning delta="1" left="A" right="B"/>
+            <kerning delta="1" left="A" right="C"/>
+            <kerning delta="1" left="A" right="D"/>
+            <kerning delta="1" left="A" right="E"/>
+            <kerning delta="1" left="A" right="F"/>
+            <kerning delta="1" left="A" right="H"/>
+            <kerning delta="1" left="A" right="K"/>
+            <kerning delta="1" left="A" right="N"/>
+            <kerning delta="1" left="A" right="P"/>
+            <kerning delta="1" left="A" right="R"/>
+            <kerning delta="1" left="A" right="S"/>
+            <kerning delta="-1" left="A" right="T"/>
+            <kerning delta="1" left="A" right="U"/>
+            <kerning delta="-1" left="A" right="V"/>
+            <kerning delta="-1" left="A" right="W"/>
+            <kerning delta="1" left="A" right="X"/>
+            <kerning delta="-1" left="A" right="Y"/>
+            <kerning delta="1" left="A" right="Z"/>
+            <kerning delta="1" left="B" right="A"/>
+            <kerning delta="1" left="B" right="B"/>
+            <kerning delta="1" left="B" right="C"/>
+            <kerning delta="1" left="B" right="D"/>
+            <kerning delta="1" left="B" right="E"/>
+            <kerning delta="1" left="B" right="F"/>
+            <kerning delta="1" left="B" right="H"/>
+            <kerning delta="1" left="B" right="K"/>
+            <kerning delta="1" left="B" right="N"/>
+            <kerning delta="1" left="B" right="P"/>
+            <kerning delta="1" left="B" right="R"/>
+            <kerning delta="1" left="B" right="S"/>
+            <kerning delta="1" left="B" right="T"/>
+            <kerning delta="1" left="B" right="U"/>
+            <kerning delta="1" left="B" right="V"/>
+            <kerning delta="1" left="B" right="X"/>
+            <kerning delta="1" left="B" right="Y"/>
+            <kerning delta="1" left="B" right="Z"/>
+            <kerning delta="1" left="C" right="0"/>
+            <kerning delta="1" left="C" right="1"/>
+            <kerning delta="1" left="C" right="2"/>
+            <kerning delta="1" left="C" right="3"/>
+            <kerning delta="1" left="C" right="4"/>
+            <kerning delta="1" left="C" right="5"/>
+            <kerning delta="1" left="C" right="6"/>
+            <kerning delta="1" left="C" right="7"/>
+            <kerning delta="1" left="C" right="8"/>
+            <kerning delta="1" left="C" right="9"/>
+            <kerning delta="1" left="C" right="A"/>
+            <kerning delta="1" left="C" right="B"/>
+            <kerning delta="1" left="C" right="C"/>
+            <kerning delta="1" left="C" right="D"/>
+            <kerning delta="1" left="C" right="E"/>
+            <kerning delta="1" left="C" right="F"/>
+            <kerning delta="1" left="C" right="H"/>
+            <kerning delta="1" left="C" right="K"/>
+            <kerning delta="1" left="C" right="L"/>
+            <kerning delta="1" left="C" right="N"/>
+            <kerning delta="1" left="C" right="P"/>
+            <kerning delta="1" left="C" right="R"/>
+            <kerning delta="1" left="C" right="S"/>
+            <kerning delta="1" left="C" right="T"/>
+            <kerning delta="1" left="C" right="U"/>
+            <kerning delta="1" left="C" right="V"/>
+            <kerning delta="1" left="C" right="X"/>
+            <kerning delta="1" left="C" right="Y"/>
+            <kerning delta="1" left="C" right="Z"/>
+            <kerning delta="1" left="D" right="0"/>
+            <kerning delta="1" left="D" right="1"/>
+            <kerning delta="1" left="D" right="2"/>
+            <kerning delta="1" left="D" right="3"/>
+            <kerning delta="1" left="D" right="4"/>
+            <kerning delta="1" left="D" right="5"/>
+            <kerning delta="1" left="D" right="6"/>
+            <kerning delta="1" left="D" right="7"/>
+            <kerning delta="1" left="D" right="8"/>
+            <kerning delta="1" left="D" right="9"/>
+            <kerning delta="1" left="D" right="A"/>
+            <kerning delta="1" left="D" right="B"/>
+            <kerning delta="1" left="D" right="C"/>
+            <kerning delta="1" left="D" right="D"/>
+            <kerning delta="1" left="D" right="E"/>
+            <kerning delta="1" left="D" right="F"/>
+            <kerning delta="1" left="D" right="H"/>
+            <kerning delta="1" left="D" right="K"/>
+            <kerning delta="1" left="D" right="L"/>
+            <kerning delta="1" left="D" right="N"/>
+            <kerning delta="1" left="D" right="P"/>
+            <kerning delta="1" left="D" right="R"/>
+            <kerning delta="1" left="D" right="S"/>
+            <kerning delta="1" left="D" right="T"/>
+            <kerning delta="1" left="D" right="U"/>
+            <kerning delta="1" left="D" right="V"/>
+            <kerning delta="1" left="D" right="X"/>
+            <kerning delta="1" left="D" right="Y"/>
+            <kerning delta="1" left="D" right="Z"/>
+            <kerning delta="1" left="E" right="A"/>
+            <kerning delta="1" left="E" right="B"/>
+            <kerning delta="1" left="E" right="C"/>
+            <kerning delta="1" left="E" right="D"/>
+            <kerning delta="1" left="E" right="E"/>
+            <kerning delta="1" left="E" right="F"/>
+            <kerning delta="1" left="E" right="H"/>
+            <kerning delta="1" left="E" right="K"/>
+            <kerning delta="1" left="E" right="N"/>
+            <kerning delta="1" left="E" right="P"/>
+            <kerning delta="1" left="E" right="R"/>
+            <kerning delta="1" left="E" right="S"/>
+            <kerning delta="1" left="E" right="T"/>
+            <kerning delta="1" left="E" right="U"/>
+            <kerning delta="1" left="E" right="V"/>
+            <kerning delta="1" left="E" right="X"/>
+            <kerning delta="1" left="E" right="Y"/>
+            <kerning delta="1" left="E" right="Z"/>
+            <kerning delta="-1" left="F" right="A"/>
+            <kerning delta="1" left="F" right="B"/>
+            <kerning delta="1" left="F" right="C"/>
+            <kerning delta="1" left="F" right="D"/>
+            <kerning delta="1" left="F" right="E"/>
+            <kerning delta="1" left="F" right="H"/>
+            <kerning delta="1" left="F" right="K"/>
+            <kerning delta="1" left="F" right="N"/>
+            <kerning delta="1" left="F" right="P"/>
+            <kerning delta="1" left="F" right="R"/>
+            <kerning delta="1" left="F" right="S"/>
+            <kerning delta="1" left="F" right="U"/>
+            <kerning delta="1" left="F" right="V"/>
+            <kerning delta="1" left="F" right="X"/>
+            <kerning delta="1" left="F" right="Y"/>
+            <kerning delta="-1" left="G" right=" "/>
+            <kerning delta="-1" left="G" right="+"/>
+            <kerning delta="-1" left="G" right="-"/>
+            <kerning delta="-1" left="G" right="/"/>
+            <kerning delta="-1" left="G" right="G"/>
+            <kerning delta="-1" left="G" right="I"/>
+            <kerning delta="-1" left="G" right="M"/>
+            <kerning delta="-1" left="G" right="O"/>
+            <kerning delta="-1" left="G" right="Q"/>
+            <kerning delta="-1" left="G" right="W"/>
+            <kerning delta="-1" left="G" right="&#945;"/>
+            <kerning delta="1" left="H" right="0"/>
+            <kerning delta="1" left="H" right="1"/>
+            <kerning delta="1" left="H" right="2"/>
+            <kerning delta="1" left="H" right="3"/>
+            <kerning delta="1" left="H" right="4"/>
+            <kerning delta="1" left="H" right="5"/>
+            <kerning delta="1" left="H" right="6"/>
+            <kerning delta="1" left="H" right="7"/>
+            <kerning delta="1" left="H" right="8"/>
+            <kerning delta="1" left="H" right="9"/>
+            <kerning delta="1" left="H" right="A"/>
+            <kerning delta="1" left="H" right="B"/>
+            <kerning delta="1" left="H" right="C"/>
+            <kerning delta="1" left="H" right="D"/>
+            <kerning delta="1" left="H" right="E"/>
+            <kerning delta="1" left="H" right="F"/>
+            <kerning delta="1" left="H" right="H"/>
+            <kerning delta="1" left="H" right="K"/>
+            <kerning delta="1" left="H" right="L"/>
+            <kerning delta="1" left="H" right="N"/>
+            <kerning delta="1" left="H" right="P"/>
+            <kerning delta="1" left="H" right="R"/>
+            <kerning delta="1" left="H" right="S"/>
+            <kerning delta="1" left="H" right="T"/>
+            <kerning delta="1" left="H" right="U"/>
+            <kerning delta="1" left="H" right="V"/>
+            <kerning delta="1" left="H" right="X"/>
+            <kerning delta="1" left="H" right="Y"/>
+            <kerning delta="1" left="H" right="Z"/>
+            <kerning delta="-1" left="I" right=" "/>
+            <kerning delta="-1" left="I" right="+"/>
+            <kerning delta="-1" left="I" right="-"/>
+            <kerning delta="-1" left="I" right="/"/>
+            <kerning delta="-1" left="I" right="G"/>
+            <kerning delta="-1" left="I" right="I"/>
+            <kerning delta="-1" left="I" right="M"/>
+            <kerning delta="-1" left="I" right="O"/>
+            <kerning delta="-1" left="I" right="Q"/>
+            <kerning delta="-1" left="I" right="W"/>
+            <kerning delta="-1" left="I" right="&#945;"/>
+            <kerning delta="1" left="K" right="A"/>
+            <kerning delta="1" left="K" right="B"/>
+            <kerning delta="1" left="K" right="C"/>
+            <kerning delta="1" left="K" right="D"/>
+            <kerning delta="1" left="K" right="E"/>
+            <kerning delta="1" left="K" right="F"/>
+            <kerning delta="1" left="K" right="H"/>
+            <kerning delta="1" left="K" right="K"/>
+            <kerning delta="1" left="K" right="N"/>
+            <kerning delta="1" left="K" right="P"/>
+            <kerning delta="1" left="K" right="R"/>
+            <kerning delta="1" left="K" right="S"/>
+            <kerning delta="1" left="K" right="T"/>
+            <kerning delta="1" left="K" right="U"/>
+            <kerning delta="1" left="K" right="V"/>
+            <kerning delta="1" left="K" right="X"/>
+            <kerning delta="1" left="K" right="Y"/>
+            <kerning delta="1" left="K" right="Z"/>
+            <kerning delta="-1" left="L" right=" "/>
+            <kerning delta="1" left="L" right="C"/>
+            <kerning delta="1" left="L" right="D"/>
+            <kerning delta="1" left="L" right="H"/>
+            <kerning delta="1" left="L" right="N"/>
+            <kerning delta="1" left="L" right="R"/>
+            <kerning delta="-1" left="L" right="T"/>
+            <kerning delta="1" left="L" right="U"/>
+            <kerning delta="-1" left="L" right="V"/>
+            <kerning delta="-1" left="L" right="W"/>
+            <kerning delta="-1" left="L" right="Y"/>
+            <kerning delta="-1" left="M" right=" "/>
+            <kerning delta="-1" left="M" right="+"/>
+            <kerning delta="-1" left="M" right="-"/>
+            <kerning delta="-1" left="M" right="/"/>
+            <kerning delta="-1" left="M" right="G"/>
+            <kerning delta="-1" left="M" right="I"/>
+            <kerning delta="-1" left="M" right="M"/>
+            <kerning delta="-1" left="M" right="O"/>
+            <kerning delta="-1" left="M" right="Q"/>
+            <kerning delta="-1" left="M" right="&#945;"/>
+            <kerning delta="1" left="N" right="0"/>
+            <kerning delta="1" left="N" right="1"/>
+            <kerning delta="1" left="N" right="2"/>
+            <kerning delta="1" left="N" right="3"/>
+            <kerning delta="1" left="N" right="4"/>
+            <kerning delta="1" left="N" right="5"/>
+            <kerning delta="1" left="N" right="6"/>
+            <kerning delta="1" left="N" right="7"/>
+            <kerning delta="1" left="N" right="8"/>
+            <kerning delta="1" left="N" right="9"/>
+            <kerning delta="1" left="N" right="A"/>
+            <kerning delta="1" left="N" right="B"/>
+            <kerning delta="1" left="N" right="C"/>
+            <kerning delta="1" left="N" right="D"/>
+            <kerning delta="1" left="N" right="E"/>
+            <kerning delta="1" left="N" right="F"/>
+            <kerning delta="1" left="N" right="H"/>
+            <kerning delta="1" left="N" right="K"/>
+            <kerning delta="1" left="N" right="L"/>
+            <kerning delta="1" left="N" right="N"/>
+            <kerning delta="1" left="N" right="P"/>
+            <kerning delta="1" left="N" right="R"/>
+            <kerning delta="1" left="N" right="S"/>
+            <kerning delta="1" left="N" right="T"/>
+            <kerning delta="1" left="N" right="U"/>
+            <kerning delta="1" left="N" right="V"/>
+            <kerning delta="1" left="N" right="X"/>
+            <kerning delta="1" left="N" right="Y"/>
+            <kerning delta="1" left="N" right="Z"/>
+            <kerning delta="-1" left="O" right=" "/>
+            <kerning delta="-1" left="O" right="+"/>
+            <kerning delta="-1" left="O" right="-"/>
+            <kerning delta="-1" left="O" right="/"/>
+            <kerning delta="-1" left="O" right="G"/>
+            <kerning delta="-1" left="O" right="I"/>
+            <kerning delta="-1" left="O" right="M"/>
+            <kerning delta="-1" left="O" right="O"/>
+            <kerning delta="-1" left="O" right="Q"/>
+            <kerning delta="-1" left="O" right="W"/>
+            <kerning delta="-1" left="O" right="&#945;"/>
+            <kerning delta="-1" left="P" right="A"/>
+            <kerning delta="1" left="P" right="B"/>
+            <kerning delta="1" left="P" right="C"/>
+            <kerning delta="1" left="P" right="D"/>
+            <kerning delta="1" left="P" right="E"/>
+            <kerning delta="1" left="P" right="F"/>
+            <kerning delta="1" left="P" right="H"/>
+            <kerning delta="1" left="P" right="K"/>
+            <kerning delta="1" left="P" right="N"/>
+            <kerning delta="1" left="P" right="P"/>
+            <kerning delta="1" left="P" right="R"/>
+            <kerning delta="1" left="P" right="S"/>
+            <kerning delta="1" left="P" right="T"/>
+            <kerning delta="1" left="P" right="U"/>
+            <kerning delta="1" left="P" right="V"/>
+            <kerning delta="1" left="P" right="X"/>
+            <kerning delta="1" left="P" right="Y"/>
+            <kerning delta="1" left="P" right="Z"/>
+            <kerning delta="-1" left="Q" right=" "/>
+            <kerning delta="-1" left="Q" right="+"/>
+            <kerning delta="-1" left="Q" right="-"/>
+            <kerning delta="-1" left="Q" right="/"/>
+            <kerning delta="-1" left="Q" right="G"/>
+            <kerning delta="-1" left="Q" right="I"/>
+            <kerning delta="-1" left="Q" right="M"/>
+            <kerning delta="-1" left="Q" right="O"/>
+            <kerning delta="-1" left="Q" right="Q"/>
+            <kerning delta="-1" left="Q" right="W"/>
+            <kerning delta="-1" left="Q" right="&#945;"/>
+            <kerning delta="1" left="R" right="0"/>
+            <kerning delta="1" left="R" right="1"/>
+            <kerning delta="1" left="R" right="2"/>
+            <kerning delta="1" left="R" right="3"/>
+            <kerning delta="1" left="R" right="4"/>
+            <kerning delta="1" left="R" right="5"/>
+            <kerning delta="1" left="R" right="6"/>
+            <kerning delta="1" left="R" right="7"/>
+            <kerning delta="1" left="R" right="8"/>
+            <kerning delta="1" left="R" right="9"/>
+            <kerning delta="1" left="R" right="A"/>
+            <kerning delta="1" left="R" right="B"/>
+            <kerning delta="1" left="R" right="C"/>
+            <kerning delta="1" left="R" right="D"/>
+            <kerning delta="1" left="R" right="E"/>
+            <kerning delta="1" left="R" right="F"/>
+            <kerning delta="1" left="R" right="H"/>
+            <kerning delta="1" left="R" right="K"/>
+            <kerning delta="1" left="R" right="L"/>
+            <kerning delta="1" left="R" right="N"/>
+            <kerning delta="1" left="R" right="P"/>
+            <kerning delta="1" left="R" right="R"/>
+            <kerning delta="1" left="R" right="S"/>
+            <kerning delta="1" left="R" right="U"/>
+            <kerning delta="1" left="R" right="X"/>
+            <kerning delta="1" left="R" right="Z"/>
+            <kerning delta="1" left="S" right="A"/>
+            <kerning delta="1" left="S" right="B"/>
+            <kerning delta="1" left="S" right="C"/>
+            <kerning delta="1" left="S" right="D"/>
+            <kerning delta="1" left="S" right="E"/>
+            <kerning delta="1" left="S" right="F"/>
+            <kerning delta="1" left="S" right="H"/>
+            <kerning delta="1" left="S" right="K"/>
+            <kerning delta="1" left="S" right="N"/>
+            <kerning delta="1" left="S" right="P"/>
+            <kerning delta="1" left="S" right="R"/>
+            <kerning delta="1" left="S" right="S"/>
+            <kerning delta="1" left="S" right="T"/>
+            <kerning delta="1" left="S" right="U"/>
+            <kerning delta="1" left="S" right="V"/>
+            <kerning delta="1" left="S" right="X"/>
+            <kerning delta="1" left="S" right="Y"/>
+            <kerning delta="1" left="S" right="Z"/>
+            <kerning delta="-1" left="T" right=" "/>
+            <kerning delta="-1" left="T" right="-"/>
+            <kerning delta="-1" left="T" right="A"/>
+            <kerning delta="1" left="T" right="B"/>
+            <kerning delta="1" left="T" right="C"/>
+            <kerning delta="1" left="T" right="D"/>
+            <kerning delta="1" left="T" right="E"/>
+            <kerning delta="1" left="T" right="H"/>
+            <kerning delta="1" left="T" right="K"/>
+            <kerning delta="1" left="T" right="N"/>
+            <kerning delta="-1" left="T" right="O"/>
+            <kerning delta="1" left="T" right="P"/>
+            <kerning delta="1" left="T" right="R"/>
+            <kerning delta="1" left="T" right="S"/>
+            <kerning delta="1" left="T" right="U"/>
+            <kerning delta="1" left="T" right="V"/>
+            <kerning delta="1" left="T" right="X"/>
+            <kerning delta="1" left="T" right="Y"/>
+            <kerning delta="1" left="U" right="0"/>
+            <kerning delta="1" left="U" right="1"/>
+            <kerning delta="1" left="U" right="2"/>
+            <kerning delta="1" left="U" right="3"/>
+            <kerning delta="1" left="U" right="4"/>
+            <kerning delta="1" left="U" right="5"/>
+            <kerning delta="1" left="U" right="6"/>
+            <kerning delta="1" left="U" right="7"/>
+            <kerning delta="1" left="U" right="8"/>
+            <kerning delta="1" left="U" right="9"/>
+            <kerning delta="1" left="U" right="A"/>
+            <kerning delta="1" left="U" right="B"/>
+            <kerning delta="1" left="U" right="C"/>
+            <kerning delta="1" left="U" right="D"/>
+            <kerning delta="1" left="U" right="E"/>
+            <kerning delta="1" left="U" right="F"/>
+            <kerning delta="1" left="U" right="H"/>
+            <kerning delta="1" left="U" right="K"/>
+            <kerning delta="1" left="U" right="L"/>
+            <kerning delta="1" left="U" right="N"/>
+            <kerning delta="1" left="U" right="P"/>
+            <kerning delta="1" left="U" right="R"/>
+            <kerning delta="1" left="U" right="S"/>
+            <kerning delta="1" left="U" right="T"/>
+            <kerning delta="1" left="U" right="U"/>
+            <kerning delta="1" left="U" right="V"/>
+            <kerning delta="1" left="U" right="X"/>
+            <kerning delta="1" left="U" right="Y"/>
+            <kerning delta="1" left="U" right="Z"/>
+            <kerning delta="-1" left="V" right="-"/>
+            <kerning delta="-1" left="V" right="A"/>
+            <kerning delta="1" left="V" right="B"/>
+            <kerning delta="1" left="V" right="C"/>
+            <kerning delta="1" left="V" right="D"/>
+            <kerning delta="1" left="V" right="E"/>
+            <kerning delta="1" left="V" right="F"/>
+            <kerning delta="1" left="V" right="H"/>
+            <kerning delta="1" left="V" right="K"/>
+            <kerning delta="1" left="V" right="N"/>
+            <kerning delta="1" left="V" right="P"/>
+            <kerning delta="1" left="V" right="R"/>
+            <kerning delta="1" left="V" right="S"/>
+            <kerning delta="1" left="V" right="T"/>
+            <kerning delta="1" left="V" right="U"/>
+            <kerning delta="1" left="V" right="V"/>
+            <kerning delta="1" left="V" right="X"/>
+            <kerning delta="1" left="V" right="Y"/>
+            <kerning delta="1" left="V" right="Z"/>
+            <kerning delta="-1" left="W" right=" "/>
+            <kerning delta="-1" left="W" right="-"/>
+            <kerning delta="-1" left="W" right="/"/>
+            <kerning delta="-1" left="W" right="A"/>
+            <kerning delta="-1" left="W" right="G"/>
+            <kerning delta="-1" left="W" right="I"/>
+            <kerning delta="-1" left="W" right="O"/>
+            <kerning delta="-1" left="W" right="Q"/>
+            <kerning delta="-1" left="W" right="&#945;"/>
+            <kerning delta="1" left="X" right="A"/>
+            <kerning delta="1" left="X" right="B"/>
+            <kerning delta="1" left="X" right="C"/>
+            <kerning delta="1" left="X" right="D"/>
+            <kerning delta="1" left="X" right="E"/>
+            <kerning delta="1" left="X" right="F"/>
+            <kerning delta="1" left="X" right="H"/>
+            <kerning delta="1" left="X" right="K"/>
+            <kerning delta="1" left="X" right="N"/>
+            <kerning delta="1" left="X" right="P"/>
+            <kerning delta="1" left="X" right="R"/>
+            <kerning delta="1" left="X" right="S"/>
+            <kerning delta="1" left="X" right="T"/>
+            <kerning delta="1" left="X" right="U"/>
+            <kerning delta="1" left="X" right="V"/>
+            <kerning delta="1" left="X" right="X"/>
+            <kerning delta="1" left="X" right="Y"/>
+            <kerning delta="1" left="X" right="Z"/>
+            <kerning delta="-2" left="Y" right="-"/>
+            <kerning delta="-1" left="Y" right="A"/>
+            <kerning delta="1" left="Y" right="B"/>
+            <kerning delta="1" left="Y" right="C"/>
+            <kerning delta="1" left="Y" right="D"/>
+            <kerning delta="1" left="Y" right="E"/>
+            <kerning delta="1" left="Y" right="F"/>
+            <kerning delta="1" left="Y" right="H"/>
+            <kerning delta="1" left="Y" right="K"/>
+            <kerning delta="1" left="Y" right="N"/>
+            <kerning delta="1" left="Y" right="P"/>
+            <kerning delta="1" left="Y" right="R"/>
+            <kerning delta="1" left="Y" right="S"/>
+            <kerning delta="1" left="Y" right="T"/>
+            <kerning delta="1" left="Y" right="U"/>
+            <kerning delta="1" left="Y" right="V"/>
+            <kerning delta="1" left="Y" right="X"/>
+            <kerning delta="1" left="Y" right="Y"/>
+            <kerning delta="1" left="Y" right="Z"/>
+            <kerning delta="1" left="Z" right="A"/>
+            <kerning delta="1" left="Z" right="B"/>
+            <kerning delta="1" left="Z" right="C"/>
+            <kerning delta="1" left="Z" right="D"/>
+            <kerning delta="1" left="Z" right="E"/>
+            <kerning delta="1" left="Z" right="H"/>
+            <kerning delta="1" left="Z" right="K"/>
+            <kerning delta="1" left="Z" right="N"/>
+            <kerning delta="1" left="Z" right="P"/>
+            <kerning delta="1" left="Z" right="R"/>
+            <kerning delta="1" left="Z" right="S"/>
+            <kerning delta="1" left="Z" right="U"/>
+            <kerning delta="1" left="Z" right="V"/>
+            <kerning delta="1" left="Z" right="X"/>
+            <kerning delta="1" left="Z" right="Y"/>
+            <kerning delta="-1" left="&#945;" right=" "/>
+            <kerning delta="-1" left="&#945;" right="+"/>
+            <kerning delta="-1" left="&#945;" right="-"/>
+            <kerning delta="-1" left="&#945;" right="/"/>
+            <kerning delta="-1" left="&#945;" right="G"/>
+            <kerning delta="-1" left="&#945;" right="I"/>
+            <kerning delta="-1" left="&#945;" right="M"/>
+            <kerning delta="-1" left="&#945;" right="O"/>
+            <kerning delta="-1" left="&#945;" right="Q"/>
+            <kerning delta="-1" left="&#945;" right="W"/>
+            <kerning delta="-1" left="&#945;" right="&#945;"/>
+            <data>0, 0, 0, 1, 3, 4, 3, 1, 0, 0, 0, 0, 0, 3, 7, 7, 7, 7, 7, 2, 0, 0, 0, 1, 7, 7, 3, 1, 3, 7, 7, 1, 0, 0, 5, 7, 4, 0, 0, 0, 4, 7, 4, 0, 0, 7, 7, 1, 0, 0, 0, 1, 7, 7, 0, 1, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 1, 7, 6, 0, 0, 0, 0, 0, 6, 7, 1, 0, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 0, 6, 7, 2, 0, 0, 0, 2, 7, 6, 0, 0, 3, 7, 5, 0, 0, 0, 5, 7, 3, 0, 0, 0, 6, 7, 6, 4, 6, 7, 6, 0, 0, 0, 0, 1, 5, 7, 7, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 2, 0, 0, 0, 5, 7, 4, 0, 0, 4, 7, 7, 4, 2, 6, 7, 7, 7, 4, 7, 7, 5, 4, 7, 4, 5, 2, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 2, 3, 4, 3, 2, 0, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 5, 0, 0, 0, 4, 7, 6, 4, 2, 3, 6, 7, 4, 0, 0, 6, 7, 3, 0, 0, 0, 2, 7, 7, 0, 1, 6, 6, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 5, 7, 6, 1, 0, 0, 0, 0, 0, 0, 5, 7, 7, 2, 0, 0, 0, 0, 0, 1, 6, 7, 6, 2, 0, 0, 0, 0, 0, 1, 6, 7, 6, 1, 0, 0, 0, 0, 0, 1, 6, 7, 5, 1, 0, 0, 0, 0, 0, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 7, 6, 6, 6, 6, 6, 6, 1, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 0, 0, 0, 2, 3, 4, 3, 1, 0, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 2, 0, 0, 0, 3, 7, 6, 3, 2, 4, 7, 7, 1, 0, 0, 6, 7, 3, 0, 0, 0, 5, 7, 3, 0, 0, 3, 4, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 1, 6, 7, 2, 0, 0, 0, 0, 0, 3, 5, 7, 7, 4, 0, 0, 0, 0, 0, 0, 5, 7, 7, 7, 3, 0, 0, 0, 0, 0, 0, 1, 1, 3, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 0, 0, 1, 1, 0, 0, 0, 0, 0, 6, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 0, 6, 7, 3, 0, 0, 0, 4, 7, 6, 0, 0, 2, 7, 7, 6, 4, 5, 7, 7, 2, 0, 0, 0, 2, 6, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 2, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 2, 0, 0, 0, 0, 0, 1, 7, 6, 5, 7, 2, 0, 0, 0, 0, 0, 6, 7, 1, 5, 7, 2, 0, 0, 0, 0, 4, 7, 4, 0, 5, 7, 2, 0, 0, 0, 2, 7, 6, 0, 0, 5, 7, 2, 0, 0, 1, 6, 7, 1, 0, 0, 5, 7, 2, 0, 0, 5, 7, 5, 2, 2, 2, 5, 7, 4, 2, 0, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 3, 4, 4, 4, 4, 4, 6, 7, 5, 4, 1, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 5, 0, 0, 0, 7, 7, 4, 4, 4, 4, 4, 3, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 3, 5, 4, 3, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 6, 1, 0, 0, 6, 7, 6, 2, 1, 2, 6, 7, 5, 0, 0, 2, 3, 0, 0, 0, 0, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 0, 0, 1, 0, 0, 0, 0, 0, 5, 7, 3, 1, 7, 7, 1, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 4, 0, 0, 0, 4, 7, 6, 0, 0, 3, 7, 7, 6, 4, 5, 7, 7, 2, 0, 0, 0, 3, 6, 7, 7, 7, 6, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 4, 2, 0, 0, 0, 0, 0, 2, 6, 7, 7, 7, 7, 6, 0, 0, 0, 1, 7, 7, 4, 2, 3, 6, 7, 4, 0, 0, 4, 7, 5, 0, 0, 0, 2, 7, 6, 0, 0, 7, 7, 1, 0, 0, 0, 0, 2, 2, 0, 1, 7, 6, 0, 1, 3, 3, 2, 0, 0, 0, 1, 7, 5, 4, 7, 7, 7, 7, 5, 0, 0, 2, 7, 7, 7, 4, 2, 3, 7, 7, 4, 0, 2, 7, 7, 3, 0, 0, 0, 3, 7, 7, 0, 2, 7, 7, 0, 0, 0, 0, 0, 7, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 1, 0, 0, 0, 0, 6, 7, 0, 0, 4, 7, 5, 0, 0, 0, 3, 7, 6, 0, 0, 1, 6, 7, 6, 4, 5, 7, 7, 1, 0, 0, 0, 1, 5, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 1, 4, 4, 4, 4, 4, 4, 6, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 2, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 3, 1, 0, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 4, 0, 0, 0, 2, 7, 7, 4, 2, 4, 7, 7, 2, 0, 0, 4, 7, 4, 0, 0, 0, 4, 7, 5, 0, 0, 5, 7, 4, 0, 0, 0, 3, 7, 5, 0, 0, 3, 7, 6, 1, 0, 1, 6, 7, 3, 0, 0, 0, 4, 7, 7, 6, 7, 7, 5, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 3, 0, 0, 0, 4, 7, 6, 2, 0, 2, 6, 7, 4, 0, 0, 7, 7, 1, 0, 0, 0, 1, 7, 7, 0, 2, 7, 6, 0, 0, 0, 0, 0, 5, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 3, 0, 0, 0, 2, 7, 7, 0, 0, 2, 7, 7, 5, 4, 5, 7, 7, 3, 0, 0, 0, 2, 6, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 2, 0, 0, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 2, 0, 0, 0, 3, 7, 7, 3, 1, 3, 7, 7, 1, 0, 0, 7, 7, 2, 0, 0, 0, 2, 7, 6, 0, 1, 7, 6, 0, 0, 0, 0, 0, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 0, 7, 7, 2, 1, 7, 7, 0, 0, 0, 0, 2, 7, 7, 2, 0, 6, 7, 5, 0, 0, 0, 5, 7, 7, 2, 0, 2, 7, 7, 6, 5, 6, 7, 6, 7, 2, 0, 0, 2, 6, 7, 7, 6, 2, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 1, 0, 4, 5, 0, 0, 0, 0, 2, 7, 6, 0, 0, 6, 7, 3, 0, 0, 0, 6, 7, 2, 0, 0, 2, 7, 7, 5, 4, 6, 7, 4, 0, 0, 0, 0, 3, 7, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 4, 7, 5, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 1, 7, 7, 1, 0, 0, 0, 0, 0, 2, 7, 6, 0, 0, 0, 5, 7, 4, 0, 0, 0, 0, 0, 5, 7, 4, 1, 1, 1, 3, 7, 6, 0, 0, 0, 0, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 0, 0, 0, 4, 7, 6, 5, 5, 5, 5, 5, 6, 7, 5, 0, 0, 0, 6, 7, 3, 0, 0, 0, 0, 0, 2, 7, 7, 1, 0, 2, 7, 7, 0, 0, 0, 0, 0, 0, 0, 6, 7, 4, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 3, 7, 7, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 2, 2, 4, 4, 4, 4, 4, 4, 3, 1, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 7, 7, 2, 0, 0, 5, 7, 5, 3, 3, 3, 3, 5, 7, 7, 1, 0, 5, 7, 3, 0, 0, 0, 0, 0, 5, 7, 4, 0, 5, 7, 3, 0, 0, 0, 0, 0, 4, 7, 4, 0, 5, 7, 3, 0, 0, 0, 0, 0, 6, 7, 3, 0, 5, 7, 5, 4, 4, 4, 4, 6, 7, 5, 0, 0, 5, 7, 7, 7, 7, 7, 7, 7, 7, 2, 0, 0, 5, 7, 5, 3, 3, 3, 3, 5, 7, 7, 4, 0, 5, 7, 3, 0, 0, 0, 0, 0, 2, 7, 7, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 6, 7, 2, 5, 7, 3, 0, 0, 0, 0, 0, 0, 7, 7, 2, 5, 7, 3, 0, 0, 0, 0, 1, 5, 7, 7, 0, 5, 7, 7, 6, 6, 6, 7, 7, 7, 7, 2, 0, 5, 7, 7, 7, 7, 7, 7, 6, 5, 2, 0, 0, 0, 0, 0, 0, 1, 3, 5, 5, 5, 4, 1, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 4, 0, 0, 0, 0, 3, 7, 7, 5, 3, 1, 2, 4, 7, 7, 4, 0, 0, 1, 7, 7, 4, 0, 0, 0, 0, 0, 3, 7, 7, 1, 0, 4, 7, 6, 0, 0, 0, 0, 0, 0, 0, 6, 6, 2, 0, 6, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 2, 7, 7, 2, 0, 0, 0, 0, 0, 1, 7, 7, 2, 0, 0, 6, 7, 7, 2, 0, 0, 0, 1, 6, 7, 6, 0, 0, 0, 1, 6, 7, 7, 7, 5, 5, 7, 7, 7, 1, 0, 0, 0, 0, 1, 4, 7, 7, 7, 7, 7, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 4, 4, 4, 4, 4, 3, 3, 1, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 5, 1, 0, 0, 4, 7, 5, 3, 3, 3, 3, 4, 7, 7, 6, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 2, 7, 7, 3, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 3, 7, 7, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 7, 7, 2, 4, 7, 4, 0, 0, 0, 0, 0, 0, 2, 7, 7, 1, 4, 7, 4, 0, 0, 0, 0, 0, 0, 5, 7, 5, 0, 4, 7, 4, 0, 0, 0, 0, 1, 5, 7, 7, 2, 0, 4, 7, 7, 6, 6, 7, 7, 7, 7, 7, 3, 0, 0, 4, 7, 7, 7, 7, 7, 7, 6, 4, 1, 0, 0, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 4, 7, 5, 3, 3, 3, 3, 3, 3, 3, 3, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 6, 3, 3, 3, 3, 3, 3, 3, 2, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4, 0, 4, 7, 5, 3, 3, 3, 3, 3, 3, 3, 2, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 2, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 7, 6, 3, 3, 3, 3, 3, 3, 3, 1, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 6, 3, 3, 3, 3, 3, 3, 1, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 3, 0, 3, 7, 6, 3, 3, 3, 3, 3, 3, 1, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 5, 5, 4, 3, 1, 0, 0, 0, 0, 0, 2, 6, 7, 7, 7, 7, 7, 7, 7, 2, 0, 0, 0, 2, 7, 7, 6, 3, 1, 1, 2, 5, 7, 7, 2, 0, 0, 6, 7, 5, 0, 0, 0, 0, 0, 0, 4, 7, 5, 0, 3, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 1, 5, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 6, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 3, 4, 4, 4, 4, 4, 1, 7, 7, 2, 0, 0, 0, 0, 6, 7, 7, 7, 7, 7, 3, 6, 7, 4, 0, 0, 0, 0, 2, 3, 3, 3, 6, 7, 3, 4, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 2, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 4, 7, 7, 4, 1, 0, 0, 0, 1, 5, 7, 7, 3, 0, 0, 5, 7, 7, 7, 6, 5, 7, 7, 7, 7, 4, 0, 0, 0, 0, 2, 5, 7, 7, 7, 7, 6, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0, 0, 1, 4, 4, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 6, 5, 5, 5, 5, 5, 5, 5, 7, 7, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4, 7, 5, 2, 2, 2, 2, 2, 2, 3, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 1, 4, 3, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 2, 7, 6, 0, 0, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 4, 1, 3, 2, 0, 0, 0, 4, 7, 4, 3, 7, 4, 0, 0, 0, 5, 7, 3, 2, 7, 6, 1, 0, 1, 7, 7, 2, 0, 6, 7, 7, 6, 7, 7, 6, 0, 0, 1, 6, 7, 7, 7, 5, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0, 0, 3, 4, 4, 0, 5, 7, 3, 0, 0, 0, 0, 0, 5, 7, 7, 2, 0, 5, 7, 3, 0, 0, 0, 0, 5, 7, 7, 2, 0, 0, 5, 7, 3, 0, 0, 0, 5, 7, 7, 2, 0, 0, 0, 5, 7, 3, 0, 0, 5, 7, 7, 2, 0, 0, 0, 0, 5, 7, 3, 0, 5, 7, 7, 2, 0, 0, 0, 0, 0, 5, 7, 3, 5, 7, 7, 3, 0, 0, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 1, 0, 0, 0, 0, 0, 5, 7, 7, 6, 1, 6, 7, 5, 0, 0, 0, 0, 0, 5, 7, 6, 1, 0, 1, 7, 7, 4, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 3, 7, 7, 2, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 5, 7, 6, 1, 0, 0, 5, 7, 3, 0, 0, 0, 0, 1, 7, 7, 5, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 3, 7, 7, 3, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 5, 7, 7, 1, 2, 4, 2, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 6, 6, 6, 6, 6, 6, 3, 5, 7, 7, 7, 7, 7, 7, 7, 7, 4, 2, 4, 4, 2, 0, 0, 0, 0, 0, 0, 0, 2, 4, 4, 1, 4, 7, 7, 6, 0, 0, 0, 0, 0, 0, 0, 6, 7, 7, 2, 4, 7, 7, 7, 1, 0, 0, 0, 0, 0, 2, 7, 7, 7, 2, 4, 7, 7, 7, 3, 0, 0, 0, 0, 0, 4, 7, 7, 7, 2, 4, 7, 5, 7, 6, 0, 0, 0, 0, 0, 6, 6, 6, 7, 2, 4, 7, 3, 6, 7, 1, 0, 0, 0, 2, 7, 4, 6, 7, 2, 4, 7, 3, 4, 7, 3, 0, 0, 0, 4, 7, 2, 6, 7, 2, 4, 7, 3, 1, 7, 6, 0, 0, 0, 6, 6, 0, 6, 7, 2, 4, 7, 3, 0, 6, 7, 1, 0, 2, 7, 4, 0, 6, 7, 2, 4, 7, 3, 0, 4, 7, 3, 0, 4, 7, 1, 0, 6, 7, 2, 4, 7, 3, 0, 1, 7, 6, 0, 7, 6, 0, 0, 6, 7, 2, 4, 7, 3, 0, 0, 6, 7, 3, 7, 3, 0, 0, 6, 7, 2, 4, 7, 3, 0, 0, 4, 7, 7, 7, 1, 0, 0, 6, 7, 2, 4, 7, 3, 0, 0, 1, 7, 7, 6, 0, 0, 0, 6, 7, 2, 4, 7, 3, 0, 0, 0, 6, 7, 3, 0, 0, 0, 6, 7, 2, 2, 4, 3, 0, 0, 0, 0, 0, 0, 0, 4, 3, 4, 7, 7, 2, 0, 0, 0, 0, 0, 1, 7, 6, 4, 7, 7, 6, 0, 0, 0, 0, 0, 1, 7, 6, 4, 7, 7, 7, 4, 0, 0, 0, 0, 1, 7, 6, 4, 7, 5, 7, 7, 2, 0, 0, 0, 1, 7, 6, 4, 7, 3, 4, 7, 6, 0, 0, 0, 1, 7, 6, 4, 7, 3, 0, 6, 7, 4, 0, 0, 1, 7, 6, 4, 7, 3, 0, 2, 7, 7, 2, 0, 1, 7, 6, 4, 7, 3, 0, 0, 4, 7, 6, 0, 1, 7, 6, 4, 7, 3, 0, 0, 0, 6, 7, 4, 1, 7, 6, 4, 7, 3, 0, 0, 0, 2, 7, 7, 3, 7, 6, 4, 7, 3, 0, 0, 0, 0, 4, 7, 7, 7, 6, 4, 7, 3, 0, 0, 0, 0, 0, 6, 7, 7, 6, 4, 7, 3, 0, 0, 0, 0, 0, 2, 7, 7, 6, 4, 7, 3, 0, 0, 0, 0, 0, 0, 4, 7, 6, 0, 0, 0, 0, 1, 3, 4, 5, 5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 2, 6, 7, 7, 7, 7, 7, 7, 5, 0, 0, 0, 0, 0, 3, 7, 7, 5, 2, 1, 2, 4, 6, 7, 5, 0, 0, 0, 1, 7, 7, 4, 0, 0, 0, 0, 0, 1, 7, 7, 5, 0, 0, 4, 7, 6, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 1, 0, 6, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 4, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 5, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 5, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 4, 0, 5, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 2, 0, 2, 7, 7, 1, 0, 0, 0, 0, 0, 0, 4, 7, 7, 0, 0, 0, 4, 7, 7, 2, 0, 0, 0, 0, 4, 7, 7, 3, 0, 0, 0, 0, 4, 7, 7, 6, 5, 5, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 3, 6, 7, 7, 7, 7, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 4, 4, 4, 4, 4, 4, 3, 2, 0, 0, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 2, 0, 4, 7, 5, 3, 3, 3, 3, 3, 6, 7, 6, 1, 4, 7, 4, 0, 0, 0, 0, 0, 1, 7, 7, 2, 4, 7, 4, 0, 0, 0, 0, 0, 0, 5, 7, 4, 4, 7, 4, 0, 0, 0, 0, 0, 0, 6, 7, 3, 4, 7, 4, 0, 0, 0, 0, 0, 3, 7, 7, 2, 4, 7, 6, 5, 5, 5, 6, 6, 7, 7, 5, 0, 4, 7, 7, 7, 7, 7, 7, 7, 6, 3, 0, 0, 4, 7, 4, 1, 1, 1, 1, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 5, 5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 5, 0, 0, 0, 0, 0, 4, 7, 7, 5, 2, 1, 2, 4, 7, 7, 5, 0, 0, 0, 2, 7, 7, 3, 0, 0, 0, 0, 0, 2, 7, 7, 4, 0, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 3, 7, 7, 1, 0, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 3, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 4, 2, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 5, 1, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 4, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 0, 6, 7, 4, 0, 0, 0, 0, 1, 0, 0, 1, 7, 7, 2, 0, 3, 7, 7, 1, 0, 0, 1, 7, 4, 1, 5, 7, 6, 0, 0, 0, 4, 7, 6, 2, 0, 1, 6, 7, 7, 7, 7, 1, 0, 0, 0, 0, 5, 7, 7, 6, 5, 6, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 4, 6, 7, 7, 7, 7, 5, 4, 7, 7, 5, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 5, 5, 2, 4, 4, 4, 4, 4, 4, 4, 3, 2, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 5, 0, 0, 0, 4, 7, 5, 2, 2, 2, 2, 2, 4, 7, 7, 4, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 4, 7, 6, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 1, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 3, 7, 7, 0, 0, 4, 7, 5, 2, 2, 2, 2, 3, 4, 7, 7, 4, 0, 0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4, 0, 0, 0, 4, 7, 6, 5, 5, 5, 7, 7, 6, 1, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 1, 7, 7, 5, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 2, 7, 7, 4, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 4, 7, 7, 2, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 6, 7, 6, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 2, 7, 7, 3, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 1, 0, 0, 0, 1, 3, 4, 5, 4, 3, 1, 0, 0, 0, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 3, 0, 0, 0, 1, 7, 7, 4, 2, 1, 2, 4, 7, 7, 2, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 5, 7, 5, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 2, 6, 5, 0, 0, 2, 7, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 7, 5, 3, 2, 0, 0, 0, 0, 0, 0, 0, 4, 6, 7, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 7, 7, 0, 1, 6, 6, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 4, 7, 7, 3, 0, 0, 0, 0, 4, 7, 7, 0, 0, 0, 5, 7, 7, 7, 6, 6, 7, 7, 7, 2, 0, 0, 0, 0, 4, 6, 7, 7, 7, 7, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 3, 3, 3, 3, 7, 7, 4, 3, 3, 3, 2, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 1, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0, 0, 1, 4, 4, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 4, 0, 0, 0, 0, 0, 0, 2, 7, 6, 3, 7, 5, 0, 0, 0, 0, 0, 0, 2, 7, 6, 2, 7, 7, 1, 0, 0, 0, 0, 0, 5, 7, 5, 0, 6, 7, 6, 1, 0, 0, 0, 3, 7, 7, 2, 0, 1, 7, 7, 7, 6, 5, 6, 7, 7, 4, 0, 0, 0, 2, 5, 6, 7, 7, 7, 5, 3, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 4, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 1, 5, 7, 4, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 0, 2, 7, 7, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 4, 7, 5, 0, 0, 0, 0, 0, 3, 7, 6, 0, 0, 0, 1, 7, 7, 1, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 0, 5, 7, 3, 0, 0, 0, 1, 7, 7, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 3, 7, 4, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 4, 7, 3, 0, 2, 7, 6, 0, 0, 0, 0, 0, 0, 0, 2, 7, 6, 0, 4, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 6, 0, 0, 0, 0, 0, 0, 3, 4, 1, 0, 0, 0, 0, 0, 3, 4, 3, 0, 0, 0, 0, 0, 2, 4, 3, 5, 7, 4, 0, 0, 0, 0, 1, 7, 7, 7, 0, 0, 0, 0, 0, 4, 7, 4, 3, 7, 5, 0, 0, 0, 0, 2, 7, 7, 7, 2, 0, 0, 0, 0, 6, 7, 2, 1, 7, 7, 0, 0, 0, 0, 4, 7, 5, 7, 4, 0, 0, 0, 1, 7, 7, 0, 0, 6, 7, 2, 0, 0, 0, 6, 7, 1, 7, 6, 0, 0, 0, 2, 7, 5, 0, 0, 4, 7, 3, 0, 0, 1, 7, 5, 0, 6, 7, 1, 0, 0, 4, 7, 3, 0, 0, 2, 7, 5, 0, 0, 3, 7, 3, 0, 4, 7, 3, 0, 0, 6, 7, 1, 0, 0, 0, 7, 7, 0, 0, 5, 7, 1, 0, 2, 7, 5, 0, 1, 7, 6, 0, 0, 0, 0, 6, 7, 1, 0, 7, 6, 0, 0, 0, 7, 7, 0, 2, 7, 4, 0, 0, 0, 0, 4, 7, 3, 2, 7, 4, 0, 0, 0, 5, 7, 1, 4, 7, 2, 0, 0, 0, 0, 2, 7, 4, 4, 7, 2, 0, 0, 0, 3, 7, 3, 6, 7, 1, 0, 0, 0, 0, 0, 7, 6, 6, 7, 1, 0, 0, 0, 1, 7, 5, 7, 6, 0, 0, 0, 0, 0, 0, 5, 7, 7, 6, 0, 0, 0, 0, 0, 6, 7, 7, 4, 0, 0, 0, 0, 0, 0, 3, 7, 7, 4, 0, 0, 0, 0, 0, 4, 7, 7, 2, 0, 0, 0, 0, 0, 0, 1, 7, 7, 2, 0, 0, 0, 0, 0, 2, 7, 7, 0, 0, 0, 0, 1, 4, 4, 1, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 5, 7, 6, 0, 0, 0, 0, 0, 1, 7, 7, 2, 0, 0, 1, 7, 7, 4, 0, 0, 0, 0, 6, 7, 4, 0, 0, 0, 0, 3, 7, 7, 2, 0, 0, 5, 7, 6, 0, 0, 0, 0, 0, 0, 5, 7, 6, 0, 3, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 6, 7, 5, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 6, 7, 5, 0, 3, 7, 7, 2, 0, 0, 0, 0, 0, 4, 7, 6, 1, 0, 0, 5, 7, 6, 1, 0, 0, 0, 2, 7, 7, 2, 0, 0, 0, 1, 6, 7, 5, 0, 0, 1, 7, 7, 4, 0, 0, 0, 0, 0, 2, 7, 7, 3, 0, 6, 7, 6, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 1, 4, 4, 3, 0, 0, 0, 0, 0, 0, 0, 1, 4, 4, 1, 4, 7, 7, 1, 0, 0, 0, 0, 0, 0, 6, 7, 5, 0, 0, 6, 7, 6, 0, 0, 0, 0, 0, 3, 7, 7, 1, 0, 0, 1, 7, 7, 3, 0, 0, 0, 1, 7, 7, 2, 0, 0, 0, 0, 4, 7, 7, 1, 0, 0, 6, 7, 5, 0, 0, 0, 0, 0, 0, 6, 7, 5, 0, 3, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 3, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 0, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4, 0, 2, 3, 3, 3, 3, 3, 3, 4, 7, 7, 3, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 3, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 4, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 0, 0, 1, 4, 5, 5, 4, 1, 1, 4, 4, 0, 1, 6, 7, 7, 7, 7, 6, 4, 7, 5, 0, 5, 7, 6, 1, 0, 2, 7, 7, 7, 3, 1, 7, 7, 1, 0, 0, 0, 3, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 1, 7, 7, 0, 3, 7, 6, 0, 0, 0, 0, 0, 7, 5, 0, 2, 7, 6, 0, 0, 0, 0, 1, 7, 6, 0, 1, 7, 7, 0, 0, 0, 0, 3, 7, 7, 0, 0, 6, 7, 4, 0, 0, 0, 6, 7, 7, 2, 0, 2, 7, 7, 5, 4, 6, 7, 5, 7, 4, 0, 0, 2, 7, 7, 7, 6, 3, 2, 7, 6, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 2, 5, 4, 1, 0, 2, 7, 5, 5, 7, 1, 5, 5, 0, 0, 5, 4, 5, 5, 0, 0, 5, 4, 2, 7, 5, 5, 7, 2, 0, 2, 5, 5, 2, 0, 0, 0, 0, 1, 7, 5, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 1, 1, 1, 1, 7, 6, 1, 1, 1, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 5, 5, 5, 5, 6, 7, 7, 5, 5, 5, 4, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 5, 4, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 0, 3, 7, 7, 7, 7, 7, 1, 2, 5, 5, 5, 5, 5, 1, 0, 0, 0, 0, 6, 3, 0, 0, 0, 2, 7, 3, 0, 0, 0, 4, 7, 1, 0, 0, 0, 6, 6, 0, 0, 0, 1, 7, 4, 0, 0, 0, 3, 7, 2, 0, 0, 0, 5, 7, 0, 0, 0, 0, 7, 5, 0, 0, 0, 2, 7, 3, 0, 0, 0, 4, 7, 1, 0, 0, 0, 6, 6, 0, 0, 0, 1, 7, 4, 0, 0, 0, 3, 7, 2, 0, 0, 0, 5, 7, 0, 0, 0, 0, 7, 5, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0</data>
+        </font>
+        <rectangle>
+            <init>0000000000000221C190082065FFFFFEB68E47</init>
+        </rectangle>
+        <staticgroup nomber="1">
+            <init index="1">000000000000000000000800801400ED87CA9B</init>
+            <data>0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0</data>
+        </staticgroup>
+        <text>
+            <init index="0" text="ABC 123">0000000000000000000E000000122295FFFFFF</init>
+            <data>65, 66, 67, 32, 49, 50, 51</data>
+        </text>
+        <text>
+            <init index="0" text="TEST">000000000000000000080000001B82BC7D71DB</init>
+            <data>84, 69, 83, 84</data>
+        </text>
+    </objects>
+    <editor>
+        <workspace background="#ff17212b" canvas-guide-color="#d2ff5c7a" canvas-height="400" canvas-width="640" grid-color="#378bdff2" grid-guide-color="#d200c8f0" grid-step="10" next-object-number="5" object-guide-color="#dcffca58" show-grid="false" snap-to-canvas="true" snap-to-grid="false" snap-to-objects="false">
+            <project-name>Статическая маска и текст</project-name>
+            <view offset-x="0" offset-y="0" proportional-resize="false" rotation-snapping="false" scale="1"/>
+        </workspace>
+        <layers active-id="1" next-id="2" show-all="false">
+            <layer id="1" selection-color="#ff00c8f0">
+                <name>Слой 1</name>
+            </layer>
+        </layers>
+        <scene order="front-to-back">
+            <object export-tag="text" hardware-index="3" id="object-1" layer-id="1" type="text">
+                <name>4. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="text" hardware-index="2" id="object-2" layer-id="1" type="text">
+                <name>3. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="staticgroup" hardware-index="1" id="object-3" layer-id="1" type="staticgroup">
+                <name>2. Статическое изображение</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="0" id="object-4" layer-id="1" type="rectangle">
+                <name>1. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+        </scene>
+        <groups next-id="1"/>
+        <resources/>
+    </editor>
+</project>

@@ -10,6 +10,9 @@ class RibbonScaleObject : public BaseObject
     Q_OBJECT
 
 public:
+    // Старые RibonScale сохраняют геометрию; новые speed_scale используют Python 450 бит.
+    bool hardwareParameters = false;
+    QMap<QString, double> speed;
     bool enabled = true;
     QColor color = QColor("#8DE1FF");
     double left = 0.0;
@@ -21,6 +24,11 @@ public:
     double yStart = 0.0;
 
     explicit RibbonScaleObject(QObject *parent = nullptr);
+    bool hasValidParameters() const;
+    QStringList serializeWords() const;
+    bool parseWords(const QStringList &words);
+    static QStringList propertyChoices(const QString &name);
+    bool canResize() const override { return !hardwareParameters && BaseObject::canResize(); }
 
     // Независимая копия параметров, ресурсов и состояния редактора.
     QSharedPointer<BaseObject> clone() const override;

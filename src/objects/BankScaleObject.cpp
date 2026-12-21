@@ -55,7 +55,7 @@ QMap<QString, quint32> BankScaleObject::serializeParams() const
 {
     return {{"enable", enabled ? 1u : 0u},
         {"center_x", ScaleFormat::coordinate(centerX)}, {"center_y", ScaleFormat::coordinate(centerY)},
-        {"bank_angle", ScaleFormat::angle(bankAngle)}, {"radius", quint32(radius)},
+        {"bank_angle", ScaleFormat::angle(bankAngle)}, {"radius", 0u},
         {"tick_color", tickColor.rgb() & 0xffffffu}, {"mark20_color", mark20Color.rgb() & 0xffffffu},
         {"color_valid", colorValid ? 1u : 0u}};
 }
@@ -65,7 +65,6 @@ QList<QPair<QString, QString>> BankScaleObject::getProperties() const
     return {{"Включен", enabled ? "да" : "нет"},
         {"Центр X", QString::number(centerX, 'g', 12)}, {"Центр Y", QString::number(centerY, 'g', 12)},
         {"Крен (°)", QString::number(bankAngle, 'g', 12)},
-        {"Радиус", QString::number(radius)},
         {"Цвет рисок", tickColor.name()}, {"Цвет отметок 20°", mark20Color.name()},
         {"Применять цвета", colorValid ? "да" : "нет"}};
 }
@@ -94,11 +93,6 @@ bool BankScaleObject::setObjectProperty(const QString &name, const QString &valu
                 setValidationMessage(tr("Координата центра должна быть в диапазоне 0…4095.")); return false;
             }
             (name == "Центр X" ? centerX : centerY) = ScaleFormat::roundEven(number);
-        } else if (name == "Радиус") {
-            if (number < 0 || number > 4095 || number != std::floor(number)) {
-                setValidationMessage(tr("Радиус должен быть целым числом в диапазоне 0…4095.")); return false;
-            }
-            radius = int(number);
         } else if (name == "Крен (°)") {
             if (number < -180 || number > 180) {
                 setValidationMessage(tr("Крен должен быть в диапазоне −180…+180°.")); return false;
@@ -122,7 +116,7 @@ void BankScaleObject::draw(QPainter &painter)
 {
     if (!enabled || !hasValidParameters()) return;
     // Рисунок по образцу «Шкала крена.png»: 0, 10, 20 и 30° на каждой стороне.
-    // radius сохраняется в init и не масштабирует фиксированную геометрию.
+    // Геометрия фиксирована в RTL; прежний radius не участвует в init.
     const QColor tick = colorValid ? tickColor : QColor("#D3D3D3");
     const QColor mark20 = colorValid ? mark20Color : QColor("#9C4868");
     painter.save();

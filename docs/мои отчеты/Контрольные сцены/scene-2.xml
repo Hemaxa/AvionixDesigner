@@ -1,0 +1,239 @@
+<?xml version='1.0' encoding='windows-1251'?>
+<project bgcolor="#2b2117" height="400" name="Поворот простой маски" width="640">
+    <parameters>
+        <rectangle>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <colorb offset="25" size="24"/>
+            <x0 offset="49" size="12"/>
+            <y0 offset="61" size="12"/>
+            <w offset="73" size="12"/>
+            <h offset="85" size="12"/>
+            <a offset="97" size="12"/>
+            <padding offset="109" size="41"/>
+        </rectangle>
+        <rotationobject>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <xrot offset="25" size="12"/>
+            <yrot offset="37" size="12"/>
+            <top offset="49" size="12"/>
+            <left offset="61" size="12"/>
+            <bottom offset="73" size="12"/>
+            <right offset="85" size="12"/>
+            <sq offset="97" size="8"/>
+            <sin offset="105" size="18"/>
+            <cos offset="123" size="18"/>
+            <padding offset="141" size="9"/>
+        </rotationobject>
+        <font>
+            <enb offset="0" size="1"/>
+            <code offset="1" size="16"/>
+            <w offset="17" size="12"/>
+            <h offset="29" size="12"/>
+            <advance offset="41" size="12"/>
+            <bearing_x offset="53" size="12"/>
+            <bearing_y offset="65" size="12"/>
+            <ascent offset="77" size="12"/>
+            <descent offset="89" size="12"/>
+            <offset offset="101" size="24"/>
+            <mask_size offset="125" size="12"/>
+            <font_index offset="137" size="8"/>
+            <padding offset="145" size="5"/>
+        </font>
+        <text>
+            <enb offset="0" size="1"/>
+            <color offset="1" size="24"/>
+            <x offset="25" size="12"/>
+            <y offset="37" size="12"/>
+            <font_index offset="49" size="8"/>
+            <char_offset offset="57" size="16"/>
+            <char_count offset="73" size="12"/>
+            <padding offset="85" size="65"/>
+        </text>
+    </parameters>
+    <objects>
+        <font count="15" index="0" name="Arial" size="20" volume="6078">
+            <init code="48" index="1" literal="0">0000160000000008025FE20000160200160061</init>
+            <init code="49" index="2" literal="1">00000B4000160008025FE200401601E00C0063</init>
+            <init code="50" index="3" literal="2">000014A000214008025FE200001601E0160065</init>
+            <init code="51" index="4" literal="3">000016000035E008025FE20000160200160067</init>
+            <init code="52" index="5" literal="4">000014A0004BE008025FE200001601E0160069</init>
+            <init code="53" index="6" literal="5">0000160000608008025FE2000016020016006B</init>
+            <init code="54" index="7" literal="6">0000160000768008025FE2000016020016006D</init>
+            <init code="55" index="8" literal="7">000014A0008C8008025FE200001601E016006F</init>
+            <init code="56" index="9" literal="8">0000160000A12008025FE20000160200160071</init>
+            <init code="57" index="10" literal="9">0000160000B72008025FE20000160200160073</init>
+            <init code="945" index="11" literal="&#945;">0000108000CD2008025FEA0000180180160763</init>
+            <init code="176" index="12" literal="°">0000048000DDA008025FE200201000C00C0161</init>
+            <init code="43" index="13" literal="+">00000C8000E22008025FE80020180140140057</init>
+            <init code="45" index="14" literal="-">000002A000EEA008025FF200000E00600E005B</init>
+            <init code="47" index="15" literal="/">00000C0000F14008025FE200000C02000C005F</init>
+            <kerning delta="-1" left="+" right="+"/>
+            <kerning delta="-1" left="+" right="-"/>
+            <kerning delta="-1" left="+" right="/"/>
+            <kerning delta="-1" left="+" right="&#945;"/>
+            <kerning delta="-1" left="-" right="+"/>
+            <kerning delta="-1" left="-" right="-"/>
+            <kerning delta="-1" left="-" right="/"/>
+            <kerning delta="-1" left="-" right="&#945;"/>
+            <kerning delta="-1" left="/" right="+"/>
+            <kerning delta="-1" left="/" right="-"/>
+            <kerning delta="-1" left="/" right="/"/>
+            <kerning delta="-1" left="/" right="&#945;"/>
+            <kerning delta="-1" left="1" right="1"/>
+            <kerning delta="-1" left="&#945;" right="+"/>
+            <kerning delta="-1" left="&#945;" right="-"/>
+            <kerning delta="-1" left="&#945;" right="/"/>
+            <kerning delta="-1" left="&#945;" right="&#945;"/>
+            <data>0, 0, 0, 1, 3, 4, 3, 1, 0, 0, 0, 0, 0, 3, 7, 7, 7, 7, 7, 2, 0, 0, 0, 1, 7, 7, 3, 1, 3, 7, 7, 1, 0, 0, 5, 7, 4, 0, 0, 0, 4, 7, 4, 0, 0, 7, 7, 1, 0, 0, 0, 1, 7, 7, 0, 1, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 2, 7, 6, 0, 0, 0, 0, 0, 6, 7, 2, 1, 7, 6, 0, 0, 0, 0, 0, 6, 7, 1, 0, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 0, 6, 7, 2, 0, 0, 0, 2, 7, 6, 0, 0, 3, 7, 5, 0, 0, 0, 5, 7, 3, 0, 0, 0, 6, 7, 6, 4, 6, 7, 6, 0, 0, 0, 0, 1, 5, 7, 7, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 2, 0, 0, 0, 5, 7, 4, 0, 0, 4, 7, 7, 4, 2, 6, 7, 7, 7, 4, 7, 7, 5, 4, 7, 4, 5, 2, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 3, 7, 4, 0, 0, 0, 2, 3, 4, 3, 2, 0, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 5, 0, 0, 0, 4, 7, 6, 4, 2, 3, 6, 7, 4, 0, 0, 6, 7, 3, 0, 0, 0, 2, 7, 7, 0, 1, 6, 6, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 5, 7, 6, 1, 0, 0, 0, 0, 0, 0, 5, 7, 7, 2, 0, 0, 0, 0, 0, 1, 6, 7, 6, 2, 0, 0, 0, 0, 0, 1, 6, 7, 6, 1, 0, 0, 0, 0, 0, 1, 6, 7, 5, 1, 0, 0, 0, 0, 0, 0, 5, 7, 5, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 7, 6, 6, 6, 6, 6, 6, 1, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 0, 0, 0, 2, 3, 4, 3, 1, 0, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 2, 0, 0, 0, 3, 7, 6, 3, 2, 4, 7, 7, 1, 0, 0, 6, 7, 3, 0, 0, 0, 5, 7, 3, 0, 0, 3, 4, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 1, 6, 7, 2, 0, 0, 0, 0, 0, 3, 5, 7, 7, 4, 0, 0, 0, 0, 0, 0, 5, 7, 7, 7, 3, 0, 0, 0, 0, 0, 0, 1, 1, 3, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 0, 0, 1, 1, 0, 0, 0, 0, 0, 6, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 7, 7, 1, 0, 6, 7, 3, 0, 0, 0, 4, 7, 6, 0, 0, 2, 7, 7, 6, 4, 5, 7, 7, 2, 0, 0, 0, 2, 6, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 2, 0, 0, 0, 0, 0, 0, 0, 5, 7, 7, 2, 0, 0, 0, 0, 0, 0, 3, 7, 7, 7, 2, 0, 0, 0, 0, 0, 1, 7, 6, 5, 7, 2, 0, 0, 0, 0, 0, 6, 7, 1, 5, 7, 2, 0, 0, 0, 0, 4, 7, 4, 0, 5, 7, 2, 0, 0, 0, 2, 7, 6, 0, 0, 5, 7, 2, 0, 0, 1, 6, 7, 1, 0, 0, 5, 7, 2, 0, 0, 5, 7, 5, 2, 2, 2, 5, 7, 4, 2, 0, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 3, 4, 4, 4, 4, 4, 6, 7, 5, 4, 1, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 2, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 5, 0, 0, 0, 7, 7, 4, 4, 4, 4, 4, 3, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 3, 5, 4, 3, 0, 0, 0, 0, 5, 7, 7, 7, 7, 7, 7, 6, 1, 0, 0, 6, 7, 6, 2, 1, 2, 6, 7, 5, 0, 0, 2, 3, 0, 0, 0, 0, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 0, 0, 1, 0, 0, 0, 0, 0, 5, 7, 3, 1, 7, 7, 1, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 4, 0, 0, 0, 4, 7, 6, 0, 0, 3, 7, 7, 6, 4, 5, 7, 7, 2, 0, 0, 0, 3, 6, 7, 7, 7, 6, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 4, 2, 0, 0, 0, 0, 0, 2, 6, 7, 7, 7, 7, 6, 0, 0, 0, 1, 7, 7, 4, 2, 3, 6, 7, 4, 0, 0, 4, 7, 5, 0, 0, 0, 2, 7, 6, 0, 0, 7, 7, 1, 0, 0, 0, 0, 2, 2, 0, 1, 7, 6, 0, 1, 3, 3, 2, 0, 0, 0, 1, 7, 5, 4, 7, 7, 7, 7, 5, 0, 0, 2, 7, 7, 7, 4, 2, 3, 7, 7, 4, 0, 2, 7, 7, 3, 0, 0, 0, 3, 7, 7, 0, 2, 7, 7, 0, 0, 0, 0, 0, 7, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 1, 0, 0, 0, 0, 6, 7, 0, 0, 4, 7, 5, 0, 0, 0, 3, 7, 6, 0, 0, 1, 6, 7, 6, 4, 5, 7, 7, 1, 0, 0, 0, 1, 5, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 1, 4, 4, 4, 4, 4, 4, 6, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 2, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 6, 7, 3, 0, 0, 0, 0, 0, 0, 0, 2, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 3, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 0, 0, 0, 0, 0, 0, 0, 1, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 3, 1, 0, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 4, 0, 0, 0, 2, 7, 7, 4, 2, 4, 7, 7, 2, 0, 0, 4, 7, 4, 0, 0, 0, 4, 7, 5, 0, 0, 5, 7, 4, 0, 0, 0, 3, 7, 5, 0, 0, 3, 7, 6, 1, 0, 1, 6, 7, 3, 0, 0, 0, 4, 7, 7, 6, 7, 7, 5, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 3, 0, 0, 0, 4, 7, 6, 2, 0, 2, 6, 7, 4, 0, 0, 7, 7, 1, 0, 0, 0, 1, 7, 7, 0, 2, 7, 6, 0, 0, 0, 0, 0, 5, 7, 2, 1, 7, 7, 0, 0, 0, 0, 0, 6, 7, 2, 0, 7, 7, 3, 0, 0, 0, 2, 7, 7, 0, 0, 2, 7, 7, 5, 4, 5, 7, 7, 3, 0, 0, 0, 2, 6, 7, 7, 7, 6, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 2, 0, 0, 0, 0, 0, 0, 4, 7, 7, 7, 7, 7, 2, 0, 0, 0, 3, 7, 7, 3, 1, 3, 7, 7, 1, 0, 0, 7, 7, 2, 0, 0, 0, 2, 7, 6, 0, 1, 7, 6, 0, 0, 0, 0, 0, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 0, 7, 7, 2, 1, 7, 7, 0, 0, 0, 0, 2, 7, 7, 2, 0, 6, 7, 5, 0, 0, 0, 5, 7, 7, 2, 0, 2, 7, 7, 6, 5, 6, 7, 6, 7, 2, 0, 0, 2, 6, 7, 7, 6, 2, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 1, 0, 4, 5, 0, 0, 0, 0, 2, 7, 6, 0, 0, 6, 7, 3, 0, 0, 0, 6, 7, 2, 0, 0, 2, 7, 7, 5, 4, 6, 7, 4, 0, 0, 0, 0, 3, 7, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5, 5, 4, 1, 1, 4, 4, 0, 1, 6, 7, 7, 7, 7, 6, 4, 7, 5, 0, 5, 7, 6, 1, 0, 2, 7, 7, 7, 3, 1, 7, 7, 1, 0, 0, 0, 3, 7, 7, 1, 2, 7, 6, 0, 0, 0, 0, 1, 7, 7, 0, 3, 7, 6, 0, 0, 0, 0, 0, 7, 5, 0, 2, 7, 6, 0, 0, 0, 0, 1, 7, 6, 0, 1, 7, 7, 0, 0, 0, 0, 3, 7, 7, 0, 0, 6, 7, 4, 0, 0, 0, 6, 7, 7, 2, 0, 2, 7, 7, 5, 4, 6, 7, 5, 7, 4, 0, 0, 2, 7, 7, 7, 6, 3, 2, 7, 6, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 2, 5, 4, 1, 0, 2, 7, 5, 5, 7, 1, 5, 5, 0, 0, 5, 4, 5, 5, 0, 0, 5, 4, 2, 7, 5, 5, 7, 2, 0, 2, 5, 5, 2, 0, 0, 0, 0, 1, 7, 5, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 1, 1, 1, 1, 7, 6, 1, 1, 1, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 5, 5, 5, 5, 6, 7, 7, 5, 5, 5, 4, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 1, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 5, 4, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 0, 3, 7, 7, 7, 7, 7, 1, 2, 5, 5, 5, 5, 5, 1, 0, 0, 0, 0, 6, 3, 0, 0, 0, 2, 7, 3, 0, 0, 0, 4, 7, 1, 0, 0, 0, 6, 6, 0, 0, 0, 1, 7, 4, 0, 0, 0, 3, 7, 2, 0, 0, 0, 5, 7, 0, 0, 0, 0, 7, 5, 0, 0, 0, 2, 7, 3, 0, 0, 0, 4, 7, 1, 0, 0, 0, 6, 6, 0, 0, 0, 1, 7, 4, 0, 0, 0, 3, 7, 2, 0, 0, 0, 5, 7, 0, 0, 0, 0, 7, 5, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0</data>
+        </font>
+        <rectangle>
+            <init>000000000000021180DC0DC065FFFFFE8C6E51</init>
+        </rectangle>
+        <rotationobject>
+            <init index="1">00080000000006018019FE9FE815E0D3FFFFFF</init>
+            <data height="24" width="24">7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0</data>
+        </rotationobject>
+        <text>
+            <init index="0" text="0°">000000000000000000040000002300ABFFFFFF</init>
+            <data>48, 176</data>
+        </text>
+        <rectangle>
+            <init>000000000000021180DC0DC187FFFFFE8C6E51</init>
+        </rectangle>
+        <rotationobject>
+            <init index="1">00000002000006018019FE9FE815E1F5FFFFFF</init>
+            <data height="24" width="24">7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0</data>
+        </rotationobject>
+        <text>
+            <init index="0" text="90°">000000000000000000060000002301CDFFFFFF</init>
+            <data>57, 48, 176</data>
+        </text>
+        <rectangle>
+            <init>000000000000021180DC0DC2A9FFFFFE8C6E51</init>
+        </rectangle>
+        <rotationobject>
+            <init index="1">00180000000006018019FE9FE815E317FFFFFF</init>
+            <data height="24" width="24">7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0</data>
+        </rotationobject>
+        <text>
+            <init index="0" text="180°">000000000000000000080000002302EFFFFFFF</init>
+            <data>49, 56, 48, 176</data>
+        </text>
+        <rectangle>
+            <init>000000000000021180DC0DC3CBFFFFFE8C6E51</init>
+        </rectangle>
+        <rotationobject>
+            <init index="1">00000006000006018019FE9FE815E439FFFFFF</init>
+            <data height="24" width="24">7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0</data>
+        </rotationobject>
+        <text>
+            <init index="0" text="270°">00000000000000000008000000230411FFFFFF</init>
+            <data>50, 55, 48, 176</data>
+        </text>
+    </objects>
+    <editor>
+        <workspace background="#ff17212b" canvas-guide-color="#d2ff5c7a" canvas-height="400" canvas-width="640" grid-color="#378bdff2" grid-guide-color="#d200c8f0" grid-step="10" next-object-number="13" object-guide-color="#dcffca58" show-grid="false" snap-to-canvas="true" snap-to-grid="false" snap-to-objects="false">
+            <project-name>Поворот простой маски</project-name>
+            <view offset-x="0" offset-y="0" proportional-resize="false" rotation-snapping="false" scale="1"/>
+        </workspace>
+        <layers active-id="1" next-id="2" show-all="false">
+            <layer id="1" selection-color="#ff00c8f0">
+                <name>Слой 1</name>
+            </layer>
+        </layers>
+        <scene order="front-to-back">
+            <object export-tag="text" hardware-index="11" id="object-1" layer-id="1" type="text">
+                <name>12. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="image" hardware-index="10" id="object-2" kind="rotating" layer-id="1" type="image">
+                <name>11. Вращающееся изображение</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="9" id="object-3" layer-id="1" type="rectangle">
+                <name>10. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="text" hardware-index="8" id="object-4" layer-id="1" type="text">
+                <name>9. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="image" hardware-index="7" id="object-5" kind="rotating" layer-id="1" type="image">
+                <name>8. Вращающееся изображение</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="6" id="object-6" layer-id="1" type="rectangle">
+                <name>7. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="text" hardware-index="5" id="object-7" layer-id="1" type="text">
+                <name>6. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="image" hardware-index="4" id="object-8" kind="rotating" layer-id="1" type="image">
+                <name>5. Вращающееся изображение</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="3" id="object-9" layer-id="1" type="rectangle">
+                <name>4. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="text" hardware-index="2" id="object-10" layer-id="1" type="text">
+                <name>3. Текст</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+                <text-options restricted-atlas-editing="false" symbol-capacity="15">
+                    <extra-characters>&#945;°+-/</extra-characters>
+                    <export-alphabets/>
+                </text-options>
+            </object>
+            <object export-tag="image" hardware-index="1" id="object-11" kind="rotating" layer-id="1" type="image">
+                <name>2. Вращающееся изображение</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+            <object export-tag="rectangle" hardware-index="0" id="object-12" layer-id="1" type="rectangle">
+                <name>1. Прямоугольник</name>
+                <flags export-enabled="true" imported-hardware="false" resize-locked="false" selection-locked="false" visible="true">
+                    <restriction-hint></restriction-hint>
+                </flags>
+            </object>
+        </scene>
+        <groups next-id="1"/>
+        <resources/>
+    </editor>
+</project>

@@ -14,6 +14,8 @@
 
 bool supportsObjectReflection(const BaseObject *object)
 {
+    if (const auto *scale = dynamic_cast<const RibbonScaleObject *>(object))
+        if (scale->hardwareParameters) return false; // RTL не предоставляет отражение процедурной шкалы.
     return object && !dynamic_cast<const TextObject *>(object)
         && (dynamic_cast<const RectangleObject *>(object) || dynamic_cast<const DashedLineObject *>(object)
             || dynamic_cast<const RibbonScaleObject *>(object) || dynamic_cast<const ImageObject *>(object)

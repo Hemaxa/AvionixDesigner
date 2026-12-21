@@ -5,6 +5,9 @@
 #include <QSettings>
 
 namespace ApplicationSettings {
+inline constexpr int defaultFpgaParameterArraySize = 200;
+inline constexpr int maximumFpgaParameterArraySize = 65536;
+
 inline QSettings create()
 {
     // По умолчанию сохраняется штатное хранилище приложения. Явный путь нужен
@@ -21,6 +24,12 @@ inline int fastMoveStep()
 
 // Возможности целевой ПЛИС. Значения общие для всех проектов; адрес маски
 // в текущем протоколе имеет 16 бит независимо от настроенной ёмкости банка.
+inline int fpgaParameterArraySize()
+{
+    return qBound(1, create().value("fpga/parameterArraySize", defaultFpgaParameterArraySize).toInt(),
+                  maximumFpgaParameterArraySize);
+}
+
 inline int staticGroupPixels()
 {
     return qBound(1, create().value("fpga/staticGroupPixels", 65536).toInt(), 65536);

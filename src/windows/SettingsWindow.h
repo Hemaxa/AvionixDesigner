@@ -52,6 +52,7 @@ private:
     QStackedWidget *m_stackedWidget;
     QCheckBox *m_autoLoadCheck;
     QSpinBox *m_fastMoveStepSpin;
+    QSpinBox *m_fpgaParameterArraySizeSpin;
     QSpinBox *m_staticGroupPixelsSpin;
     QSpinBox *m_staticGroupElementsSpin;
     QSpinBox *m_symbolPixelsSpin;

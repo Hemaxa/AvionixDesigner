@@ -606,7 +606,8 @@ QToolButton#SettingsToolButton {
     border-color: ${errorBorder};
 }
 #TransparencyEditor, #PropertyFieldEditor, #StaticLayerEditor { background-color: transparent; }
-#TransparencySpin, #ObjectLayerCombo, #WorkspaceLayerCombo, #PropertyValueCombo, #StaticLayerOrderCombo {
+#TransparencySpin, #ObjectLayerCombo, #WorkspaceLayerCombo, #PropertyValueCombo, #StaticLayerOrderCombo,
+#ObjectListSortCombo, #ObjectListSortDirection {
     min-height: 18px;
     max-height: 18px;
     padding: 3px 6px;

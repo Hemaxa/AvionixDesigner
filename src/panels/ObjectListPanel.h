@@ -9,6 +9,8 @@
 class QListWidget;
 class QListWidgetItem;
 class QVBoxLayout;
+class QComboBox;
+class QToolButton;
 
 // ObjectListPanel - панель со списком объектов проекта.
 class ObjectListPanel : public BasePanel
@@ -44,5 +46,7 @@ private:
     // возвращает индексы объектов, выбранных через строки объектов или групп
     QList<int> selectedObjectIndexes() const;
     QListWidget *m_listWidget; //виджет списка
+    QComboBox *m_sortCombo;
+    QToolButton *m_sortDirection;
     bool m_refreshing = false;
 };

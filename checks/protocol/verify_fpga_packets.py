@@ -241,10 +241,10 @@ def generate_pitch_vectors(ref, output):
     output.write_text(json.dumps(vectors, indent=2))
 
 
-def generate_bank_vectors(output):
+def generate_bank_vectors(ref, output):
     """Исполняем упаковщик из присланного Python, без Tk, UART и главного цикла."""
-    path = ROOT / 'docs/Все, что есть по шкалам/scale_control_raw.py'
-    names = {'signed_q7', 'hex_to_rgb24', 'pack_bank_scale', 'fletcher32', 'make_packet', 'make_raw_packet'}
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler_new.py'
+    names = {'signed_q7', 'hex_to_rgb24', 'pack_roll_scale', 'fletcher32', 'make_packet', 'make_raw_packet'}
     selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
                 if isinstance(node, ast.FunctionDef) and node.name in names]
     namespace = {'MAGIC': b'SAIN'}
@@ -261,19 +261,19 @@ def generate_bank_vectors(output):
                       f'#{rng.randrange(1 << 24):06X}', f'#{rng.randrange(1 << 24):06X}', rng.randrange(2)))
     vectors = []
     for i, case in enumerate(cases):
-        word = namespace['pack_bank_scale'](*case)
+        word = namespace['pack_roll_scale'](*case[:4], *case[5:])
         enable, cx, cy, bank, radius, tick, mark20, valid = case
         param_id = i * 397 % 65536
-        vectors.append(dict(enable=enable, cx=cx, cy=cy, bank=bank, radius=radius,
+        vectors.append(dict(enable=enable, cx=cx, cy=cy, bank=bank, radius=0,
                             tick=tick, mark20=mark20, valid=valid, param_id=param_id,
                             payload=word.to_bytes(19, 'big').hex(),
-                            packet=namespace['make_raw_packet'](param_id, word).hex()))
+                            packet=ref['pack_parameters'](param_id, word.to_bytes(19, 'big')).hex()))
     output.write_text(json.dumps(vectors, indent=2))
 
 
 def generate_compass_vectors(ref, output):
     """Enable и параметры — pack_compass_tape; расширенный диапазон signed Q7 — 17 бит."""
-    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler.py'
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler_new.py'
     selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
                 if isinstance(node, ast.FunctionDef) and node.name in {'hex_to_rgb24', 'pack_compass_tape'}]
     namespace = {'DEFAULT_COMPASS_COLOR': '#FFFFFF'}
@@ -306,7 +306,7 @@ def generate_engine_vectors(ref, output):
     В scale_controler.py b += byte отличается от штатного Fletcher b += a.
     Это отличие пульта не переносится в протокол редактора.
     """
-    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler.py'
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler_new.py'
     names = {'pack_engine_scale', 'fletcher32', 'make_packet', 'make_raw_packet'}
     selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
                 if isinstance(node, ast.FunctionDef) and node.name in names]
@@ -328,6 +328,51 @@ def generate_engine_vectors(ref, output):
         vectors.append(dict(enable=enable, x=x, y=y, count=count, enabled=enabled, values=values,
                             caption=['', 'НОМ', 'ВЗЛ', 'КР', 'НФМ', 'МГ'].index(caption), param_id=param_id,
                             payload=word.to_bytes(19, 'big').hex(), packet=ref['pack_parameters'](param_id, word.to_bytes(19, 'big')).hex()))
+    output.write_text(json.dumps(vectors, indent=2))
+
+
+def generate_speed_vectors(ref, output):
+    """Исполняем pack_speedscale актуального пульта; UART FCS — All_together.py."""
+    path = ROOT / 'docs/Все, что есть по шкалам/scale_controler_new.py'
+    selected = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
+                if isinstance(node, ast.FunctionDef) and node.name == 'pack_speedscale']
+    namespace = {}
+    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), 'exec'), namespace)
+    defaults = dict(enable=1, x=591, y=140, cur=300, pred=300, alpha=255, v0=22.3,
+                    k=116.4, adaptive=1, ext=1, trend=1, predv=1, is_mach=0, edit=0,
+                    minw=0, maxw=0, air=0, src=0, lmode=0, lstate=0, flap=0,
+                    tmach=.78, cmach=.78, gs=300,
+                    tgt=320, vmin=220, vmax=600, v1=250, vr=270, v2=290, vt=310, fl=280)
+    marks = ['tgt', 'vmin', 'vmax', 'v1', 'vr', 'v2', 'vt', 'fl']
+    defaults.update({'st_' + k: 1 for k in marks})
+    ranges = {k: (0, 1800) for k in ['cur', 'pred', 'gs'] + marks}
+    ranges.update(x=(0, 1819), y=(0, 617), alpha=(0, 255), v0=(1/65536, 0xffffffff/65536),
+                  k=(1/65536, 0xffffffff/65536), tmach=(0, 655.35), cmach=(0, 655.35))
+    for k in ['enable', 'adaptive', 'ext', 'trend', 'predv', 'is_mach', 'edit', 'minw', 'maxw']:
+        ranges[k] = (0, 1)
+    ranges.update(air=(0, 3), src=(0, 2), lmode=(0, 2), lstate=(0, 3), flap=(0, 4))
+    ranges.update({'st_' + k: (0, 3) for k in marks})
+    cases = [defaults]
+    for key, limits in ranges.items():
+        for v in limits:
+            cases.append(dict(defaults, **{key: v}))
+    for key in ['cur', 'pred', 'gs'] + marks:
+        for v in [.5/16, 1.5/16, 2.5/16]:
+            cases.append(dict(defaults, **{key: v}))
+    rng = random.Random(20261211)
+    integers = {'x', 'y', 'alpha', 'enable', 'adaptive', 'ext', 'trend', 'predv', 'is_mach', 'edit',
+                'minw', 'maxw', 'air', 'src', 'lmode', 'lstate', 'flap'} | {'st_' + k for k in marks}
+    for _ in range(128):
+        cases.append({k: rng.randint(int(lo), int(hi)) if k in integers else rng.uniform(lo, hi)
+                      for k, (lo, hi) in ranges.items()})
+    vectors = []
+    for i, d in enumerate(cases):
+        word = namespace['pack_speedscale'](d)
+        words = [(word >> (150 * n)) & ((1 << 150) - 1) for n in range(3)]
+        param_id = i * 251 % 65534
+        vectors.append(dict(parameters=d, words=[f'{w:038x}' for w in words], param_id=param_id,
+                            packets=[ref['pack_parameters'](param_id+n, w.to_bytes(19, 'big')).hex()
+                                     for n, w in enumerate(words)]))
     output.write_text(json.dumps(vectors, indent=2))
 
 
@@ -363,10 +408,11 @@ def main():
     verify_rejected_xml(args.app, args.output/'reference-right.xml', args.output)
     generate_vectors(ref,args.output/'position-vectors.json')
     generate_pitch_vectors(ref,args.output/'pitch-vectors.json')
-    generate_bank_vectors(args.output/'bank-vectors.json')
+    generate_bank_vectors(ref, args.output/'bank-vectors.json')
     generate_compass_vectors(ref,args.output/'compass-vectors.json')
     generate_pipeline_types(args.output/'pipeline-types.json')
     generate_engine_vectors(ref, args.output/'engine-vectors.json')
+    generate_speed_vectors(ref, args.output/'speed-vectors.json')
     print('Generated Python position vectors for AvionixProtocolTests.')
 
 
