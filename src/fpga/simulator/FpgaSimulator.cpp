@@ -263,7 +263,8 @@ void renderAviaHorizon(QImage *frame, const QString &paramHex, const ParamSchema
     const int xo = static_cast<int>(extractField(paramHex, schema, QStringLiteral("xo")));
     const int yo = static_cast<int>(extractField(paramHex, schema, QStringLiteral("yo")));
     const int width = static_cast<int>(extractField(paramHex, schema, QStringLiteral("width"))) + 1;
-    const double sn = extractSignedField(paramHex, schema, QStringLiteral("sn")) / 65536.0;
+    // Обратный переход от коэффициентов AVIAGORIZONT.v к углу рисунка в Qt.
+    const double sn = -extractSignedField(paramHex, schema, QStringLiteral("sn")) / 65536.0;
     const double cs = extractSignedField(paramHex, schema, QStringLiteral("cs")) / 65536.0;
     const double angle = qRadiansToDegrees(qAtan2(sn, cs));
     const int span = qMax(frame->width(), frame->height()) * 3;

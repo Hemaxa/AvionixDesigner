@@ -1033,6 +1033,74 @@ private slots:
         a=p->getObjectAt(0)->getBoundingRect(); b=p->getObjectAt(1)->getBoundingRect();
         QVERIFY(QLineF(a.united(b).center(),expectedCenter).length()<1.);
     }
+    void aviaHorizonRollMatchesVerilog() {
+        auto *p = ProjectManager::instance();
+        QVERIFY(p->createNewProject("Horizon", 160, 120, Qt::black));
+        QCOMPARE(p->addObject("aviahorizont"), 0);
+        auto *horizon = dynamic_cast<AviaHorizonObject *>(p->getObjectAt(0).data()); QVERIFY(horizon);
+        const auto schema = FpgaSchemaRegistry::instance()->buildSchema("aviahorizont");
+        const struct { int degrees, sn, cs; } cases[] = {
+            {30, -32768, 56756}, {-30, 32768, 56756}, {0, 0, 65536},
+            {90, -65536, 0}, {-90, 65536, 0}, {135, -46341, -46341},
+            {-150, 32768, -56756}, {180, 0, -65536}
+        };
+        for (const auto &c : cases) {
+            QVERIFY(p->setObjectProperty(horizon, "Угол (°)", QString::number(c.degrees)));
+            QString error;
+            const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+            QVERIFY2(bundle.document.isValid(), qPrintable(error));
+            QCOMPARE(bundle.packets.size(), 1);
+            const auto bytes = FpgaUartTransport::sceneBytes(bundle);
+            QCOMPARE(bytes.size(), 34);
+            QCOMPARE(bytes.at(6), char(0x03));
+            const auto word = QString::fromLatin1(bytes.mid(11, 19).toHex().toUpper());
+            QCOMPARE(word, p->buildCompiledFpgaXml().elementsByTagName("init").at(0).toElement().text().toUpper());
+            const int sn = BitParser::extractSigned(word, 101, 18);
+            const int cs = BitParser::extractSigned(word, 119, 18);
+            QCOMPARE(sn, c.sn); QCOMPARE(cs, c.cs);
+            AviaHorizonObject restored; restored.parse(word, schema);
+            QVERIFY(qAbs(restored.getAngleDegrees() - c.degrees) < 0.001);
+
+            QImage canvas(160, 120, QImage::Format_ARGB32); canvas.fill(Qt::black);
+            { QPainter painter(&canvas); horizon->draw(painter); }
+            FpgaSimulator simulator; simulator.loadBundle(bundle);
+            const auto frame = simulator.renderFrame();
+            // Сравниваем с AVIAGORIZONT.v по обе стороны линии, вне её сглаженных краёв.
+            for (const QPoint offset : {QPoint(45, 11), QPoint(-45, -11), QPoint(-11, 45), QPoint(11, -45)}) {
+                const int yr = offset.x() * sn + offset.y() * cs;
+                const QColor expected = yr < 0 ? horizon->skyColor : horizon->earthColor;
+                const QPoint pixel = QPoint(80, 60) + offset;
+                QCOMPARE(canvas.pixelColor(pixel), expected);
+                QCOMPARE(frame.pixelColor(pixel), expected);
+            }
+        }
+    }
+    void aviaHorizonLegacyProject() {
+        auto *p = ProjectManager::instance(); QTemporaryDir temp;
+        const QString path = temp.filePath("horizon.xml");
+        QVERIFY(p->createNewProject("Horizon", 640, 480, Qt::black));
+        QCOMPARE(p->addObject("aviahorizont"), 0);
+        QVERIFY(p->setObjectProperty(p->getObjectAt(0).data(), "Угол (°)", "30"));
+        const auto expected = p->buildCompiledFpgaXml().toByteArray();
+        QVERIFY(p->saveToFile(path));
+        QDomDocument old; QString error;
+        QVERIFY(ProjectXmlFile::read(path, &old, &error));
+        auto meta = old.documentElement().firstChildElement("editor").firstChildElement("scene").firstChildElement("object");
+        meta.removeAttribute("roll-convention");
+        auto init = old.elementsByTagName("init").at(0).toElement();
+        QString word = init.text();
+        BitParser::inject(word, 101, 18, 32768); // Старый редактор сохранял +sin(30°).
+        init.firstChild().setNodeValue(word);
+        if (old.firstChild().isProcessingInstruction()) old.removeChild(old.firstChild());
+        QVERIFY(ProjectXmlFile::write(path, old, &error));
+        for (int pass = 0; pass < 2; ++pass) {
+            QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+            const auto *horizon = dynamic_cast<AviaHorizonObject *>(p->getObjectAt(0).data()); QVERIFY(horizon);
+            QVERIFY(qAbs(horizon->getAngleDegrees() - 30.) < 0.001);
+            QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), expected);
+            QVERIFY(p->saveToFile(path));
+        }
+    }
     void gridAboveScene() {
         auto *p=ProjectManager::instance(); p->createNewProject("Grid overlay",640,480,Qt::black);
         p->addObject("aviahorizont"); p->addObject("rectangle");
@@ -1500,6 +1568,7 @@ private slots:
         QTest::addColumn<bool>("dialog");
         QTest::newRow("workspace") << QString("WorkspaceLayerCombo") << false;
         QTest::newRow("object-layer") << QString("ObjectLayerCombo") << false;
+        QTest::newRow("object-sort") << QString("ObjectListSortCombo") << false;
         QTest::newRow("property") << QString("PropertyValueCombo") << false;
         QTest::newRow("dialog") << QString("DialogCombo") << true;
     }
@@ -5189,6 +5258,17 @@ private slots:
         auto *sort = panel.findChild<QComboBox *>("ObjectListSortCombo"); QVERIFY(sort);
         auto *direction = panel.findChild<QToolButton *>("ObjectListSortDirection"); QVERIFY(direction);
         auto *list = panel.findChild<QListWidget *>("ObjectListWidget"); QVERIFY(list);
+        const QStringList modes{"Порядок сцены", "По имени", "По типу", "По слою",
+                                "По видимости", "По блокировке", "По экспорту"};
+        QCOMPARE(sort->count(), modes.size());
+        for (int i = 0; i < modes.size(); ++i) QCOMPARE(sort->itemText(i), modes[i]);
+        panel.resize(360, 340); panel.show();
+        ObjectPropertiesPanel properties; properties.resize(360, 480);
+        properties.showSelectedObjects({0}); properties.show(); QTest::qWait(5);
+        auto *layer = properties.findChild<QComboBox *>("ObjectLayerCombo"); QVERIFY(layer);
+        QCOMPARE(sort->height(), layer->height());
+        QCOMPARE(direction->height(), layer->height());
+        panel.grab().save(QCoreApplication::applicationDirPath() + "/object-list-sort.png");
         QSignalSpy selection(&panel, &ObjectListPanel::selectionChanged);
         for (int mode = 0; mode < sort->count(); ++mode) for (bool reverse : {false, true}) {
             sort->setCurrentIndex(mode); direction->setChecked(reverse);
@@ -5202,6 +5282,15 @@ private slots:
         sort->setCurrentIndex(1); direction->setChecked(false);
         for (int row = 0; row < 12; ++row) QCOMPARE(list->item(row)->data(Qt::UserRole + 1).toInt(), 11 - row);
         ObjectListPanel restored; QCOMPARE(restored.findChild<QComboBox *>("ObjectListSortCombo")->currentIndex(), 1);
+        QVERIFY(p->renameObject(0, "Датчик 10"));
+        QVERIFY(p->renameObject(3, "Датчик 2"));
+        QVERIFY(p->renameObject(1, "Датчик 1"));
+        panel.refreshList();
+        auto indexAt = [list](int row) { return list->item(row)->data(Qt::UserRole + 1).toInt(); };
+        QCOMPARE(indexAt(9), 1); QCOMPARE(indexAt(10), 3); QCOMPARE(indexAt(11), 0);
+        direction->setChecked(true);
+        QCOMPARE(indexAt(0), 0); QCOMPARE(indexAt(1), 3); QCOMPARE(indexAt(2), 1);
+        direction->setChecked(false);
         QVERIFY(p->groupObjects({0, 3}) >= 0); panel.refreshList();
         for (int mode = 0; mode < sort->count(); ++mode) {
             sort->setCurrentIndex(mode);
@@ -5210,6 +5299,49 @@ private slots:
             QVERIFY(header >= 0 && header + 2 < list->count());
             QSet<int> members{list->item(header + 1)->data(Qt::UserRole + 1).toInt(), list->item(header + 2)->data(Qt::UserRole + 1).toInt()};
             QCOMPARE(members, QSet<int>({0, 3}));
+            if (sort->currentText() == "По имени") QCOMPARE(indexAt(header + 1), 3);
+        }
+    }
+    void objectListSortedShortcuts() {
+        auto settings = ApplicationSettings::create();
+        const auto reset = qScopeGuard([&] { settings.remove("objectList/sort"); settings.remove("objectList/descending"); });
+        auto *p = ProjectManager::instance(); QVERIFY(p->createNewProject("Sort", 640, 480, Qt::black));
+        QCOMPARE(p->addObject("rectangle"), 0);
+        QCOMPARE(p->addObject("dashline"), 0);
+        ObjectListPanel panel; panel.resize(360, 240); panel.refreshList();
+        connect(p, &ProjectManager::projectChanged, &panel, &ObjectListPanel::refreshList);
+        panel.show(); panel.activateWindow(); QTest::qWait(5);
+        auto *sort = panel.findChild<QComboBox *>("ObjectListSortCombo"); QVERIFY(sort);
+        auto *list = panel.findChild<QListWidget *>("ObjectListWidget"); QVERIFY(list);
+        const struct { const char *mode, *shortcut; int row; } cases[] = {
+            {"По видимости", "Ctrl+Shift+H", 1}, {"По блокировке", "Ctrl+L", 0}, {"По экспорту", "Ctrl+E", 1}
+        };
+        for (const auto &c : cases) {
+            sort->setCurrentText(c.mode);
+            list->setCurrentRow(c.row); list->setFocus();
+            QTest::keySequence(list, QKeySequence(c.shortcut));
+            QCOMPARE(list->currentRow(), 1 - c.row);
+            QCOMPARE(list->currentItem()->data(Qt::UserRole + 1).toInt(), c.row);
+            QTest::keySequence(list, QKeySequence(c.shortcut));
+            QCOMPARE(list->currentRow(), c.row);
+            for (const auto &object : p->getObjects())
+                QVERIFY(object->isViewVisible() && !object->isSelectionLocked() && object->isExportEnabled());
+        }
+    }
+    void objectListSavedSorting() {
+        auto settings = ApplicationSettings::create();
+        const auto reset = qScopeGuard([&] { settings.remove("objectList/sort"); settings.remove("objectList/descending"); });
+        const QStringList legacyModes{"Порядок сцены", "По имени", "По имени", "По типу", "По слою",
+                                      {}, {}, {}, {}, {}, "По видимости", "По блокировке", "По экспорту"};
+        for (int mode = 0; mode < legacyModes.size(); ++mode) {
+            settings.setValue("objectList/sort", mode);
+            settings.setValue("objectList/descending", true);
+            ObjectListPanel panel; panel.refreshList();
+            auto *sort = panel.findChild<QComboBox *>("ObjectListSortCombo"); QVERIFY(sort);
+            auto *direction = panel.findChild<QToolButton *>("ObjectListSortDirection"); QVERIFY(direction);
+            const bool removed = legacyModes[mode].isEmpty();
+            QCOMPARE(sort->currentText(), removed ? QString("Порядок сцены") : legacyModes[mode]);
+            QCOMPARE(direction->isChecked(), !removed);
         }
     }
     void pipelineConfigMatchesPackets() {

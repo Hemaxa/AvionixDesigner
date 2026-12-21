@@ -887,6 +887,14 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                 root.fail("У трёхсловной заглушки шкалы отсутствуют исходные параметры редактора."); return false;
             }
             if (reading && !scaleParameters && !restoreHardware(*ptr, hardware[reference], compiled, restricted, error)) return false;
+            if (auto *horizon = dynamic_cast<AviaHorizonObject *>(ptr.data())) {
+                // В старых проектах аппаратный sn хранил синус угла холста с прямым знаком.
+                // Метка относится только к <editor>, формат слова ПЛИС остаётся прежним.
+                if (!reading) object.setAttribute("roll-convention", "verilog");
+                else if (!object.hasAttribute("roll-convention")) horizon->sinVal = -static_cast<qint32>(horizon->sinVal);
+                else if (object.attribute("roll-convention") != "verilog")
+                    root.fail("Неизвестный формат угла авиагоризонта.");
+            }
             if (scaleParameters) {
                 // Сохраняем исходную точность редактора до аппаратного квантования.
                 Fields parameters(meta.child("parameters"), reading, error);
