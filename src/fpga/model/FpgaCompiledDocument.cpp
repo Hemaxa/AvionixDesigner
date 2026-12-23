@@ -77,6 +77,7 @@ FpgaCompiledDocument FpgaCompiledDocument::fromDomDocument(const QDomDocument &i
 {
     QDomDocument dom = input;
     FpgaSchemaRegistry::instance()->upgradeLegacyCompassScale(dom);
+    FpgaSchemaRegistry::instance()->upgradeLegacyLayer3d(dom);
     if (errorMessage)
         errorMessage->clear();
 

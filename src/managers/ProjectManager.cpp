@@ -83,6 +83,7 @@ bool ProjectManager::loadFromFile(const QString &fileName)
     }
 
     FpgaSchemaRegistry::instance()->upgradeLegacyCompassScale(doc);
+    FpgaSchemaRegistry::instance()->upgradeLegacyLayer3d(doc);
     const auto sourceDocument = FpgaCompiledDocument::fromDomDocument(doc, &m_lastErrorMessage);
     if (!sourceDocument.isValid()) {
         emit logMessage(tr("ОШИБКА: %1").arg(m_lastErrorMessage));
@@ -1446,11 +1447,8 @@ bool ProjectManager::applyStaticImageDocument(int index, const StaticImageDocume
     m_objects[index] = optimized; m_objectTags[index] = "optimized-static";
     QString compilationError;
     const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&compilationError);
-    if (compilationError.isEmpty() && source->isExportEnabled() && !bundle.document.objects.isEmpty()) {
-        bool stages = false;
-        for (const auto &object : bundle.document.objects) stages |= object.type != "layer3d";
-        if (stages) FpgaPipelineConfig::fromScene(bundle.document, &compilationError);
-    }
+    if (compilationError.isEmpty() && source->isExportEnabled() && bundle.document.hasPipelineStages())
+        FpgaPipelineConfig::fromScene(bundle.document, &compilationError);
     m_objects[index] = source; m_objectTags[index] = tag;
     if (!compilationError.isEmpty()) return fail(compilationError);
     source->setStaticImageEditing(false);

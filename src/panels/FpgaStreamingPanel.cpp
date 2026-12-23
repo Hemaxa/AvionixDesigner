@@ -2,10 +2,12 @@
 
 #include "FpgaStreamingPanel.h"
 
+#include "BitParser.h"
 #include "ProjectManager.h"
 #include "FpgaSchemaRegistry.h"
 #include "FlowLayout.h"
 #include "ThreeDViewObject.h"
+#include "fpga/model/Layer3dFormat.h"
 #include "fpga/packets/FpgaPacketCompiler.h"
 #include "fpga/FpgaProjectPacketBuilder.h"
 #include "fpga/transport/FpgaPacketDump.h"
@@ -140,9 +142,10 @@ public:
         auto *titleLabel = new QLabel(QStringLiteral("Загрузка по UART"), this);
         titleLabel->setObjectName(QStringLiteral("DialogTitleLabel"));
 
-        auto *descriptionLabel = new QLabel(
-            QStringLiteral("Сначала загружается сцена, затем передаются положения самолета. Интервал 0 — без дополнительной паузы.")
-        , this);
+        const auto description = path.isEmpty()
+            ? QStringLiteral("Передаются только параметры 3D-вида. Файл tube_config_pkg.sv не требуется.")
+            : QStringLiteral("Сначала загружается сцена, затем передаются параметры 3D-вида. Интервал 0 — без дополнительной паузы.");
+        auto *descriptionLabel = new QLabel(description, this);
         descriptionLabel->setObjectName(QStringLiteral("DialogDescriptionLabel"));
         descriptionLabel->setWordWrap(true);
 
@@ -185,12 +188,12 @@ public:
         m_modeCombo = new QComboBox(this);
         m_modeCombo->setObjectName("UartUploadModeCombo");
         m_modeCombo->addItems({QStringLiteral("Обычная загрузка"), QStringLiteral("Пошаговая отладка")});
-        connect(m_modeCombo, &QComboBox::currentIndexChanged, this, [this, descriptionLabel](int index) {
+        connect(m_modeCombo, &QComboBox::currentIndexChanged, this, [this, descriptionLabel, description](int index) {
             const bool debug = index == 1;
             m_intervalSpin->setEnabled(!debug);
             descriptionLabel->setText(debug
                 ? QStringLiteral("Первый объект отправится сразу. Управление пошаговой отправкой откроется в отдельном окне. Фоновые обновления отключены.")
-                : QStringLiteral("Сначала загружается сцена, затем передаются положения самолета. Интервал 0 — без дополнительной паузы."));
+                : description);
             prepareConfigurationDialog(*this);
         });
 
@@ -220,15 +223,17 @@ public:
         layout->addWidget(descriptionLabel);
         layout->addSpacing(2);
         layout->addLayout(form);
-        auto *separator = new QFrame(this);
-        separator->setObjectName("FpgaStreamingSeparator");
-        layout->addWidget(separator);
-        auto *hint = new QLabel(QStringLiteral("Файл tube_config_pkg.sv будет сохранён автоматически перед открытием порта."), this);
-        hint->setObjectName("ConfigurationAutoSaveNotice");
-        hint->setWordWrap(true);
-        layout->addWidget(hint);
-        m_configuration = new ConfigurationExportFields(path, this);
-        layout->addLayout(m_configuration);
+        if (!path.isEmpty()) {
+            auto *separator = new QFrame(this);
+            separator->setObjectName("FpgaStreamingSeparator");
+            layout->addWidget(separator);
+            auto *hint = new QLabel(QStringLiteral("Файл tube_config_pkg.sv будет сохранён автоматически перед открытием порта."), this);
+            hint->setObjectName("ConfigurationAutoSaveNotice");
+            hint->setWordWrap(true);
+            layout->addWidget(hint);
+            m_configuration = new ConfigurationExportFields(path, this);
+            layout->addLayout(m_configuration);
+        }
         layout->addWidget(buttons);
     }
 
@@ -248,7 +253,7 @@ public:
     int baudRate() const { return m_baudRateSpin->value(); }
     int intervalMs() const { return m_intervalSpin->value(); }
     bool debugMode() const { return m_modeCombo->currentIndex() == 1; }
-    QString configurationPath() const { return m_configuration->filePath(); }
+    QString configurationPath() const { return m_configuration ? m_configuration->filePath() : QString(); }
 
 private:
     void addFormRow(QGridLayout *form, int row, const QString &labelText, QWidget *field)
@@ -404,7 +409,7 @@ void FpgaStreamingPanel::updateDebugProgress(int number, int total, int objectIn
         else if (object.type == "symbols") title = QStringLiteral("Текст");
         else if (object.type == "rectangle_a") title = QStringLiteral("Прямоугольник");
         else if (object.type == "RibonScale") title = QStringLiteral("Шкала скорости");
-        QString details = object.type == "layer3d" ? QStringLiteral("3D-вид · сторона и начальное положение")
+        QString details = object.type == "layer3d" ? QStringLiteral("3D-вид · слово управления, 19 байт")
             : QStringLiteral("%1 · Параметры %2–%3").arg(title).arg(object.startParamIndex)
                 .arg(object.startParamIndex + object.iparams.size() - 1);
         if (object.memId >= 0) details += QStringLiteral(" · RAM %1").arg(object.memId);
@@ -530,13 +535,17 @@ bool FpgaStreamingPanel::configureUartStreaming()
 {
     auto settings = ApplicationSettings::create();
     QString error;
-    const auto configuration = FpgaPipelineConfig::fromScene(m_bundle.document, &error);
-    if (!configuration.isValid()) {
-        QMessageBox::warning(this, QStringLiteral("Конфигурация ПЛИС"), error);
-        return false;
+    const bool only3d = !m_bundle.document.objects.isEmpty() && !m_bundle.document.hasPipelineStages();
+    FpgaPipelineConfig configuration;
+    if (!only3d) {
+        configuration = FpgaPipelineConfig::fromScene(m_bundle.document, &error);
+        if (!configuration.isValid()) {
+            QMessageBox::warning(this, QStringLiteral("Конфигурация ПЛИС"), error);
+            return false;
+        }
+        warnAboutConfigurationChange(configuration, this);
     }
-    warnAboutConfigurationChange(configuration, this);
-    UartStreamingDialog dialog(defaultConfigurationPath(), this);
+    UartStreamingDialog dialog(only3d ? QString() : defaultConfigurationPath(), this);
     dialog.loadSettings(settings);
     prepareConfigurationDialog(dialog);
     if (dialog.exec() != QDialog::Accepted)
@@ -547,7 +556,7 @@ bool FpgaStreamingPanel::configureUartStreaming()
         return false;
     }
     // Порт не открывается до успешного сохранения файла для того же bundle.
-    if (!saveConfiguration(dialog.configurationPath())) return false;
+    if (!only3d && !saveConfiguration(dialog.configurationPath())) return false;
     m_uartConfiguration = configuration;
 
     m_uartConfig.portName = dialog.portName();
@@ -580,8 +589,14 @@ void FpgaStreamingPanel::startUartStreaming()
     m_lastSceneRevision = ProjectManager::instance()->sceneRevision();
     QString error;
     m_uartStreaming = m_uartTransport->startStreaming(m_bundle, m_uartConfig, &error);
-    if (m_uartStreaming) m_uartScene = m_bundle.document;
-    else QMessageBox::warning(this, QStringLiteral("UART"), error);
+    if (m_uartStreaming) {
+        m_uartScene = m_bundle.document;
+        m_lastLayer3dInit.clear();
+        if (!m_uartConfig.debugMode) {
+            for (const auto &object : m_uartScene.objects)
+                if (object.type == "layer3d") m_lastLayer3dInit = object.iparams.first();
+        }
+    } else QMessageBox::warning(this, QStringLiteral("UART"), error);
 }
 
 void FpgaStreamingPanel::stopUartStreaming()
@@ -593,7 +608,18 @@ void FpgaStreamingPanel::stopUartStreaming()
     }
     m_uartStreaming = false;
     m_uartScene = {};
+    m_lastLayer3dInit.clear();
     if (m_uartTransport) m_uartTransport->stopStreaming();
+}
+
+void FpgaStreamingPanel::finishLayer3dIfRemoved()
+{
+    if (m_lastLayer3dInit.isEmpty()) return;
+    const auto *view = ProjectManager::instance()->threeDViewObject();
+    if (view && view->isExportEnabled()) return;
+    BitParser::inject(m_lastLayer3dInit, Layer3dFormat::enableOffset, 1, 0);
+    m_uartTransport->finishLayer3d(FpgaPacketCompiler::layer3dPacket(m_lastLayer3dInit).bytes);
+    m_lastLayer3dInit.clear();
 }
 
 void FpgaStreamingPanel::transmitUartFrame()
@@ -610,8 +636,11 @@ void FpgaStreamingPanel::transmitUartFrame()
             QMessageBox::warning(this, QStringLiteral("UART"), QStringLiteral("Передача UART остановлена.\n\n") + error);
             return;
         }
-        const auto current = FpgaPipelineConfig::fromScene(bundle.document, &error);
-        if (!current.isValid() || current != m_uartConfiguration) {
+        // Удаление последнего 3D-вида оставляет сеанс без этапов до повторного добавления.
+        const bool compatible = bundle.document.hasPipelineStages()
+            ? m_uartConfiguration.isValid() && FpgaPipelineConfig::fromScene(bundle.document, &error) == m_uartConfiguration
+            : m_uartConfiguration.stages.isEmpty();
+        if (!compatible) {
             stopUartStreaming();
             setRunning(simulatorModeActive());
             QMessageBox::warning(this, QStringLiteral("Изменена конфигурация ПЛИС"),
@@ -623,8 +652,10 @@ void FpgaStreamingPanel::transmitUartFrame()
         m_lastSceneRevision = project->sceneRevision();
     }
     auto *view = project->threeDViewObject();
-    m_uartTransport->updatePosition(view && view->isExportEnabled()
-        ? FpgaPacketCompiler::layer3dPositionPacket(view->serializeInit()).bytes : QByteArray());
+    if (view && view->isExportEnabled()) {
+        m_lastLayer3dInit = view->serializeInit();
+        m_uartTransport->updatePosition(FpgaPacketCompiler::layer3dPacket(m_lastLayer3dInit).bytes);
+    }
 }
 
 void FpgaStreamingPanel::setRunning(bool running)
@@ -638,8 +669,10 @@ void FpgaStreamingPanel::setRunning(bool running)
 void FpgaStreamingPanel::invalidatePackets()
 {
     m_hasBundle = false;
-    if (m_uartStreaming && !m_updateScheduled
-        && ProjectManager::instance()->sceneRevision() != m_lastSceneRevision) {
+    if (!m_uartStreaming || m_uartConfig.debugMode) return;
+    finishLayer3dIfRemoved();
+    // Движение самолёта не меняет ревизию сцены, но должно заменить ожидающий кадр.
+    if (!m_updateScheduled) {
         m_updateScheduled = true;
         QTimer::singleShot(0, this, &FpgaStreamingPanel::transmitUartFrame);
     }

@@ -31,6 +31,8 @@ bool hasNonzeroBits(const QString &hex, int offset, int size)
 QList<FpgaSchemaField> layer3dFields()
 {
     return {
+        {"enable", Layer3dFormat::enableOffset, 1},
+        {"side", Layer3dFormat::sideOffset, 1},
         {"x", Layer3dFormat::xOffset, Layer3dFormat::coordinateBits},
         {"y", Layer3dFormat::yOffset, Layer3dFormat::coordinateBits},
         {"course", Layer3dFormat::courseOffset, Layer3dFormat::courseBits},
@@ -260,6 +262,54 @@ void FpgaSchemaRegistry::upgradeLegacyCompassScale(QDomDocument &document) const
             object.firstChildElement("parameters").setAttribute("enabled", "true");
 }
 
+void FpgaSchemaRegistry::upgradeLegacyLayer3d(QDomDocument &document) const
+{
+    const auto root = document.documentElement();
+    const auto schema = root.firstChildElement("parameters").firstChildElement("layer3d");
+    if (schema.isNull() || schema.firstChildElement().tagName() != "x") return;
+    const QList<FpgaSchemaField> legacy = {
+        {"x", 0, 19}, {"y", 19, 19}, {"course", 38, 19}, {"height", 57, 17},
+        {"yscreen", 74, 10}, {"padding", 84, 66}
+    };
+    auto field = schema.firstChildElement();
+    for (const auto &expected : legacy) {
+        if (field.tagName() != expected.name || field.attribute("offset") != QString::number(expected.offset)
+            || field.attribute("size") != QString::number(expected.size)) return;
+        field = field.nextSiblingElement();
+    }
+    if (!field.isNull()) return;
+
+    const auto view = root.firstChildElement("objects").firstChildElement("layer3d");
+    bool left = false;
+    const auto editor = root.firstChildElement("editor");
+    if (!view.isNull() && !editor.isNull()) {
+        auto item = editor.firstChildElement("scene").firstChildElement("object");
+        while (!item.isNull() && item.attribute("type") != "layer3d") item = item.nextSiblingElement("object");
+        const auto side = item.attribute("left-anchored");
+        left = side == "true" || side == "1";
+        if (!left && side != "false" && side != "0") return;
+    }
+    const auto word = Layer3dFormat::upgradeLegacyInit(view.firstChildElement("init").text().trimmed(), left);
+    if (!view.isNull() && word.isEmpty()) return;
+
+    document = document.cloneNode(true).toDocument();
+    auto parameters = document.documentElement().firstChildElement("parameters");
+    auto replacement = document.createElement("layer3d");
+    for (const auto &definition : layer3dFields()) {
+        auto node = document.createElement(definition.name);
+        node.setAttribute("offset", definition.offset);
+        node.setAttribute("size", definition.size);
+        replacement.appendChild(node);
+    }
+    parameters.replaceChild(replacement, parameters.firstChildElement("layer3d"));
+    if (!view.isNull()) {
+        auto object = document.documentElement().firstChildElement("objects").firstChildElement("layer3d");
+        auto init = document.createElement("init");
+        init.appendChild(document.createTextNode(word));
+        object.replaceChild(init, object.firstChildElement("init"));
+    }
+}
+
 bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *errorMessage) const
 {
     if (errorMessage) errorMessage->clear();
@@ -315,6 +365,9 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
             return fail(QStringLiteral("В проекте допускается только один layer3d."));
         if (object.firstChildElement("init").isNull())
             return fail(QStringLiteral("У объекта %1 отсутствует <init>.").arg(schemaLabel(name)));
+        if (name == "layer3d" && (!object.firstChildElement("init").nextSiblingElement("init").isNull()
+            || !Layer3dFormat::isValidInit(object.firstChildElement("init").text().trimmed())))
+            return fail(QStringLiteral("3D-вид требует одно слово init из 19 байт с нулевыми битами [151:86]."));
         const auto speedSchema = parameters.firstChildElement("speed_scale");
         if (name == "speed_scale" && !speedSchema.firstChildElement("cur").isNull()) {
             QStringList words;
@@ -329,7 +382,7 @@ bool FpgaSchemaRegistry::validateXml(const QDomDocument &document, QString *erro
         for (auto child = object.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
             const QString tag = child.tagName();
             if (tag == QStringLiteral("init")) {
-                if (!initPattern.match(child.text().trimmed()).hasMatch())
+                if (name != "layer3d" && !initPattern.match(child.text().trimmed()).hasMatch())
                     return fail(QStringLiteral("Некорректное 150-битное слово <init> объекта %1.").arg(schemaLabel(name)));
                 if (name == "pitch_scale") {
                     const auto hex = child.text().trimmed();

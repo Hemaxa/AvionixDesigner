@@ -3,6 +3,7 @@
 #include "fpga/packets/FpgaPacketCompiler.h"
 
 #include "BitParser.h"
+#include "fpga/model/Layer3dFormat.h"
 #include "fpga/packets/FpgaPacketFramer.h"
 #include "fpga/compiler/FpgaResourceLimits.h"
 
@@ -141,12 +142,17 @@ FpgaPacketBundle FpgaPacketCompiler::compile(const FpgaHardwareScene &document, 
         }
     };
 
+    int viewIndex = -1;
     for (int objectIndex = 0; objectIndex < document.objects.size(); ++objectIndex) {
         const auto &object = document.objects[objectIndex];
         if (object.type == QStringLiteral("font") || object.type == QStringLiteral("text"))
             return fail(QStringLiteral("Перед упаковкой текст должен быть преобразован в SYMBOLs."));
-        if (object.type == QStringLiteral("layer3d"))
+        if (object.type == QStringLiteral("layer3d")) {
+            if (viewIndex >= 0 || object.iparams.size() != 1)
+                return fail(QStringLiteral("Допускается один 3D-вид с одним словом init."));
+            viewIndex = objectIndex;
             continue;
+        }
         if (object.type == "staticgroup" && object.iparams.size() > FpgaResourceLimits::staticParameters())
             return fail(QStringLiteral("Статическое изображение содержит более %1 init.").arg(FpgaResourceLimits::staticParameters()));
         if (object.startParamIndex < 0 || object.startParamIndex + object.iparams.size() > 65536)
@@ -184,17 +190,12 @@ FpgaPacketBundle FpgaPacketCompiler::compile(const FpgaHardwareScene &document, 
             appendStaticMemory(object.memId, objectIndex, object.type);
         }
     }
-    // После загрузки сцены идут команда стороны 3D-вида и первое положение самолета.
-    for (int i = 0; i < document.objects.size(); ++i) {
-        const auto &object = document.objects[i];
-        if (object.type != QStringLiteral("layer3d") || object.iparams.isEmpty()) continue;
-        auto side = layer3dSidePacket(object.leftAnchored);
-        side.objectIndex = i;
-        bundle.packets.append(side);
-        auto position = layer3dPositionPacket(object.iparams.first());
-        position.objectIndex = i;
-        bundle.packets.append(position);
-        break;
+    // Команда управления 3D-видом завершает BIN и отдельный шаг отладки.
+    if (viewIndex >= 0) {
+        auto view = layer3dPacket(document.objects[viewIndex].iparams.first());
+        if (view.bytes.isEmpty()) return fail(QStringLiteral("Недопустимое слово управления 3D-видом."));
+        view.objectIndex = viewIndex;
+        bundle.packets.append(view);
     }
     return bundle;
 }
@@ -222,32 +223,21 @@ QByteArray FpgaPacketCompiler::memoryPayload(int memId, int address, const QByte
 
 QByteArray FpgaPacketCompiler::layer3dPayload(const QByteArray &data)
 {
-    // XML хранит число в обычном порядке HEX; эталон pack_150bit передает
-    // 19 байт от младшего к старшему. Порядок байтов остальных объектов не меняется.
+    // Только layer3d передаётся от младшего байта к старшему.
     QByteArray payload = data;
     std::reverse(payload.begin(), payload.end());
     return payload;
 }
 
-FpgaPacket FpgaPacketCompiler::layer3dSidePacket(bool left)
+FpgaPacket FpgaPacketCompiler::layer3dPacket(const QString &initHex)
 {
     FpgaPacket packet;
     packet.type = FpgaPacketType::Layer3d;
     packet.objectType = QStringLiteral("layer3d");
-    packet.payloadSize = 1;
-    packet.bytes = framePacket(packet.type, QByteArray(1, left ? char(1) : char(0)), &packet.fcs);
-    return packet;
-}
-
-FpgaPacket FpgaPacketCompiler::layer3dPositionPacket(const QString &initHex)
-{
-    FpgaPacket packet;
-    packet.type = FpgaPacketType::Layer3d;
-    packet.objectType = QStringLiteral("layer3d");
-    packet.payloadSize = 19;
+    if (!Layer3dFormat::isValidInit(initHex)) return packet;
+    packet.payloadSize = Layer3dFormat::payloadBytes;
     packet.parameterIndex = 0;
     const QByteArray data = hexToBytes(initHex);
-    if (data.size() != 19) return packet;
     packet.bytes = framePacket(packet.type, layer3dPayload(data), &packet.fcs);
     return packet;
 }

@@ -17,7 +17,7 @@ QList<FpgaPacket> scenePackets(const FpgaPacketBundle &bundle)
 {
     auto packets = bundle.packets;
     packets.removeIf([](const FpgaPacket &packet) {
-        return packet.type == FpgaPacketType::Layer3d && packet.payloadSize != 1;
+        return packet.type == FpgaPacketType::Layer3d;
     });
     return packets;
 }
@@ -75,6 +75,9 @@ bool FpgaUartTransport::startStreaming(const FpgaPacketBundle &bundle, const Fpg
         m_scene = config.debugMode ? bundle.packets : scenePackets(bundle);
         m_scenePending = true;
         m_position.clear();
+        m_layer3dOff.clear();
+        if (!config.debugMode && !bundle.packets.isEmpty() && bundle.packets.last().type == FpgaPacketType::Layer3d)
+            m_position = bundle.packets.last().bytes;
     }
     start();
     return true;
@@ -104,6 +107,15 @@ void FpgaUartTransport::updatePosition(const QByteArray &packet)
     const QMutexLocker lock(&m_mutex);
     if (m_config.debugMode) return;
     m_position = packet;
+    m_changed.wakeAll();
+}
+
+void FpgaUartTransport::finishLayer3d(const QByteArray &disabledPacket)
+{
+    const QMutexLocker lock(&m_mutex);
+    if (m_config.debugMode) return;
+    m_position.clear();
+    m_layer3dOff = disabledPacket;
     m_changed.wakeAll();
 }
 
@@ -194,8 +206,8 @@ void FpgaUartTransport::run()
             QByteArray bytes;
             for (qsizetype i = first; success && i < end; ++i) {
                 const auto &packet = sent[i];
-                if (packet.type == FpgaPacketType::Layer3d && packet.payloadSize != 1) {
-                    // Как при обычной загрузке: первое положение идёт на скорости управления.
+                if (packet.type == FpgaPacketType::Layer3d) {
+                    // Всё слово 3D-вида идёт на скорости управления.
                     success = write(bytes); bytes.clear();
                     if (success && !port.setBaudRate(config.baudRate)) {
                         error = port.errorString(); success = false;
@@ -241,6 +253,11 @@ void FpgaUartTransport::run()
         {
             QMutexLocker lock(&m_mutex);
             while (!m_stop) {
+                // Выключение нельзя задерживать на весь интервал или вытеснять новым положением.
+                if (!m_layer3dOff.isEmpty()) {
+                    bytes.swap(m_layer3dOff);
+                    break;
+                }
                 if (m_scenePending) {
                     nextScene.swap(m_scene);
                     m_scenePending = false;

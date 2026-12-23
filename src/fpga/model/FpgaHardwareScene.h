@@ -31,8 +31,7 @@ struct FpgaHardwareMemory
 struct FpgaHardwareObject
 {
     QString type;
-    bool leftAnchored = false;
-    QStringList iparams; // Слова по 150 бит: 38 HEX-символов на init.
+    QStringList iparams; // 38 HEX-символов на init, включая 19-байтовое слово layer3d.
     int startParamIndex = 0; // Глобальный индекс первого слова параметров.
     int memId = -1; // Индекс общего банка в memories; -1 означает отсутствие маски.
 };
@@ -52,4 +51,10 @@ struct FpgaHardwareScene
     QStringList warnings;
 
     bool isValid() const { return width > 0 && height > 0; }
+    bool hasPipelineStages() const
+    {
+        for (const auto &object : objects)
+            if (object.type != "layer3d") return true;
+        return false;
+    }
 };

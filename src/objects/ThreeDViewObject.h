@@ -39,16 +39,15 @@ public:
     bool setAircraftState(double x, double y, double altitude, double course, int screenY);
     QString serializeInit() const;
     QRectF aircraftMarkerRect() const;
-    bool isLeftAnchored() const { return m_leftAnchored; }
-    void setLeftAnchored(bool left) { m_leftAnchored = left; }
+    bool isEnabled() const;
+    bool isLeftAnchored() const;
+    void setLeftAnchored(bool left);
 
 private:
     QRectF viewRect() const;
     QFont annotationFont() const;
 
-    // Сырые поля, включая дробные части курса и высоты и резервные биты,
-    // сохраняются до изменения соответствующего параметра.
+    // Одно аппаратное слово для свойств, панели самолёта, XML и UART.
     QString m_initHex = QString(Layer3dFormat::hexLength, QLatin1Char('0'));
     QSvgRenderer m_markerRenderer;
-    bool m_leftAnchored = false;
 };

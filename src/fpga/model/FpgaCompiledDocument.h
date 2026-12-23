@@ -18,7 +18,6 @@ class QDomDocument;
 struct FpgaCompiledObject
 {
     QString type;
-    bool leftAnchored = false;
     QStringList iparams;
     QString data;
     int symbolCapacity = 0; // Резерв надписи из свойств редактора.
