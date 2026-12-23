@@ -3,7 +3,6 @@
 #include "fpga/FpgaProjectPacketBuilder.h"
 
 #include "ProjectManager.h"
-#include "ThreeDViewObject.h"
 #include "TextObject.h"
 #include "fpga/model/FpgaCompiledDocument.h"
 #include "fpga/compiler/FpgaSceneCompiler.h"
@@ -52,10 +51,6 @@ FpgaPacketBundle FpgaProjectPacketBuilder::buildCurrentProject(QString *errorMes
     for (auto &object : document.objects)
         if (object.type == "text") object.symbolCapacity = textCapacities.takeLast();
 
-    if (const auto *view = ProjectManager::instance()->threeDViewObject()) {
-        for (auto &object : document.objects)
-            if (object.type == QStringLiteral("layer3d")) object.leftAnchored = view->isLeftAnchored();
-    }
     const auto scene = FpgaSceneCompiler().compile(document, &parseError, loaded);
     if (!scene.isValid()) {
         if (errorMessage)

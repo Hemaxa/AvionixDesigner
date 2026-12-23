@@ -1146,8 +1146,7 @@ private slots:
         QVERIFY(rectangle);
         p->threeDViewObject()->setLeftAnchored(true);
         QVERIFY(p->setAircraftState(123.25, 345.5, 1000.75, 31.15, 1009));
-        QString init = p->threeDViewObject()->serializeInit(); BitParser::inject(init, 84, 32, 0x89ABCDEF);
-        p->threeDViewObject()->parse(init, FpgaSchemaRegistry::instance()->buildSchema("layer3d"));
+        const QString init = p->threeDViewObject()->serializeInit();
         const int imagesLayer = p->addEditorLayer(); QVERIFY(p->renameEditorLayer(imagesLayer, "Изображения <&> 汉字"));
         QVERIFY(p->setEditorLayerColor(imagesLayer, QColor("#8bdff2")));
         QImage source(12, 9, QImage::Format_ARGB32); source.fill(Qt::red); source.setPixelColor(0, 0, Qt::green);
@@ -1750,15 +1749,98 @@ private slots:
             const quint32 height = Layer3dFormat::heightToRaw(v["height"].toDouble());
             QCOMPARE(course, quint32(v["course_raw"].toInteger()));
             QCOMPARE(height, quint32(v["height_raw"].toInteger()));
-            QString hex(38, '0');
-            BitParser::inject(hex, 0, 19, v["x"].toInteger());
-            BitParser::inject(hex, 19, 19, v["y"].toInteger());
-            BitParser::inject(hex, 38, 19, course);
-            BitParser::inject(hex, 57, 17, height);
-            BitParser::inject(hex, 74, 10, v["yscreen"].toInt());
-            const auto packet = FpgaPacketCompiler::layer3dPositionPacket(hex);
+            const auto hex = testInit("layer3d", {{"enable", quint32(v["enable"].toInt())},
+                {"side", quint32(v["side"].toInt())}, {"x", quint32(v["x"].toInt())},
+                {"y", quint32(v["y"].toInt())}, {"course", course}, {"height", height},
+                {"yscreen", quint32(v["yscreen"].toInt())}});
+            const auto packet = FpgaPacketCompiler::layer3dPacket(hex);
             QCOMPARE(packet.bytes.mid(7,19).toHex(), v["payload"].toString().toLatin1());
             QCOMPARE(packet.bytes.toHex(), v["packet"].toString().toLatin1());
+        }
+    }
+    void layer3dControlWord() {
+        auto *p = ProjectManager::instance(); QTemporaryDir temp;
+        QVERIFY(p->createNewProject("3D", 640, 480, Qt::black));
+        QCOMPARE(p->addObject("layer3d"), 0);
+        auto *view = p->threeDViewObject(); QVERIFY(view && view->isEnabled() && !view->isLeftAnchored());
+        QVERIFY(p->setAircraftState(1.015625, 2048.5, -0.25, 90, 1023));
+        const auto initial = view->serializeInit();
+        QCOMPARE(BitParser::extract(initial, 0, 2), 3u);
+        QCOMPARE(BitParser::extract(initial, 2, 19), 65u);
+        QCOMPARE(BitParser::extract(initial, 21, 19), 131104u);
+        QCOMPARE(BitParser::extract(initial, 40, 19), 131072u);
+        QCOMPARE(BitParser::extractSigned(initial, 59, 17), -1);
+        QCOMPARE(BitParser::extract(initial, 76, 10), 1023u);
+        auto draw = [view] {
+            QImage image(640, 480, QImage::Format_ARGB32); image.fill(Qt::transparent);
+            QPainter painter(&image); view->draw(painter); painter.end(); return image;
+        };
+        QCOMPARE(draw().pixelColor(80, 200).alpha(), 0);
+        QVERIFY(p->setObjectProperty(view, "Положение", "Слева"));
+        QVERIFY(draw().pixelColor(80, 200).alpha() > 0);
+        QVERIFY(p->setObjectProperty(view, "Включен", "нет"));
+        QCOMPARE(draw().pixelColor(80, 200).alpha(), 0);
+        QVERIFY(view->isExportEnabled() && view->isViewVisible());
+        QString expected = initial; BitParser::inject(expected, 0, 2, 0);
+        QCOMPARE(view->serializeInit(), expected);
+        QString error; const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+        QVERIFY2(bundle.document.isValid(), qPrintable(error));
+        QCOMPARE(bundle.packets.size(), 1);
+        QCOMPARE(bundle.packets.first().type, FpgaPacketType::Layer3d);
+        QCOMPARE(bundle.packets.first().payloadSize, 19);
+        QCOMPARE(bundle.packets.first().bytes.size(), 30);
+        QCOMPARE(bundle.packets.first().bytes[7], char(4)); // x = 65, оба флага сброшены
+        QVERIFY(FpgaUartTransport::sceneBytes(bundle).isEmpty());
+        QVERIFY(p->undo()); QVERIFY(p->threeDViewObject()->isEnabled());
+        QVERIFY(p->redo()); QCOMPARE(p->threeDViewObject()->serializeInit(), expected);
+        for (const bool exported : {true, false}) {
+            QVERIFY(p->setObjectExportEnabled(0, exported));
+            const auto path = temp.filePath("view.xml");
+            QVERIFY2(p->saveToFile(path), qPrintable(p->lastErrorMessage()));
+            QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+            QCOMPARE(p->threeDViewObject()->serializeInit(), expected);
+            QCOMPARE(p->threeDViewObject()->isExportEnabled(), exported);
+        }
+    }
+    void layer3dLegacyProjects() {
+        auto *p = ProjectManager::instance(); QTemporaryDir temp;
+        const auto path = temp.filePath("legacy.xml");
+        for (const bool exported : {true, false}) for (const bool left : {true, false}) {
+            QVERIFY(p->createNewProject("Legacy", 640, 480, Qt::black));
+            QCOMPARE(p->addObject("layer3d"), 0);
+            QVERIFY(p->setObjectExportEnabled(0, exported));
+            QVERIFY(p->saveToFile(path));
+            QDomDocument xml; QString error;
+            QVERIFY(ProjectXmlFile::read(path, &xml, &error));
+            if (xml.firstChild().isProcessingInstruction()) xml.removeChild(xml.firstChild());
+            auto root = xml.documentElement();
+            auto meta = root.firstChildElement("editor").firstChildElement("scene").firstChildElement("object");
+            if (exported) {
+                auto schema = root.firstChildElement("parameters").firstChildElement("layer3d");
+                schema.removeChild(schema.firstChildElement("enable"));
+                schema.removeChild(schema.firstChildElement("side"));
+                for (auto f = schema.firstChildElement(); !f.isNull(); f = f.nextSiblingElement())
+                    f.setAttribute("offset", f.attribute("offset").toInt() - 2);
+            } else meta = meta.firstChildElement("parameters");
+            meta.setAttribute("left-anchored", left ? "true" : "false");
+            QString old(38, '0');
+            BitParser::inject(old, 0, 19, 65); BitParser::inject(old, 19, 19, 131104);
+            BitParser::inject(old, 38, 19, 400001); BitParser::inject(old, 57, 17, 0x1ffff);
+            BitParser::inject(old, 74, 10, 989); BitParser::inject(old, 84, 32, 0xffffffff);
+            BitParser::inject(old, 148, 2, 3);
+            auto init = xml.elementsByTagName("init").at(0).toElement();
+            init.firstChild().setNodeValue(old);
+            QVERIFY(ProjectXmlFile::write(path, xml, &error));
+            for (int pass = 0; pass < 2; ++pass) {
+                QVERIFY2(p->loadFromFile(path), qPrintable(p->lastErrorMessage()));
+                const auto *view = p->threeDViewObject(); QVERIFY(view && view->isEnabled());
+                QCOMPARE(view->isLeftAnchored(), left); QCOMPARE(view->isExportEnabled(), exported);
+                QCOMPARE(view->aircraftX(), 1.015625); QCOMPARE(view->aircraftY(), 2048.5);
+                QCOMPARE(view->aircraftAltitude(), -0.25); QCOMPARE(view->aircraftScreenY(), 989);
+                QCOMPARE(BitParser::extract(view->serializeInit(), 40, 19), 400001u);
+                QVERIFY(Layer3dFormat::isValidInit(view->serializeInit()));
+                QVERIFY(p->saveToFile(path));
+            }
         }
     }
     void modelAndHistory() {
@@ -1788,16 +1870,19 @@ private slots:
         QCOMPARE(p->threeDViewObject()->aircraftScreenY(),1023);
         auto *restored=p->threeDViewObject();
         QString reserved=restored->serializeInit();
-        BitParser::inject(reserved,84,32,0x89ABCDEF);
-        BitParser::inject(reserved,116,32,0xFEDCBA98);
-        BitParser::inject(reserved,148,2,3);
+        BitParser::inject(reserved,86,32,0x89ABCDEF);
+        BitParser::inject(reserved,118,32,0xFEDCBA98);
+        BitParser::inject(reserved,150,2,3);
+        QVERIFY(FpgaPacketCompiler::layer3dPacket(reserved).bytes.isEmpty());
+        const auto clean = restored->serializeInit();
         restored->parse(reserved,FpgaSchemaRegistry::instance()->buildSchema("layer3d"));
+        QCOMPARE(restored->serializeInit(), clean);
         QVERIFY(p->setAircraftState(1234.25,5678.5,16000.75,359.95,1022));
-        const QString withReserved=restored->serializeInit();
-        QCOMPARE(withReserved.left(17),reserved.left(17));
+        const QString normalized = restored->serializeInit();
+        QVERIFY(Layer3dFormat::isValidInit(normalized));
         QVERIFY(p->saveToFile(temp.filePath("reserved.xml")));
         QVERIFY(p->loadFromFile(temp.filePath("reserved.xml")));
-        QCOMPARE(p->threeDViewObject()->serializeInit(),withReserved);
+        QCOMPARE(p->threeDViewObject()->serializeInit(), normalized);
     }
     void strictXmlAndEditorFlags() {
         auto *p = ProjectManager::instance();
@@ -1822,10 +1907,12 @@ private slots:
         // Группы, видимость и замочки не меняют даже биты init.
         QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), baseline.toByteArray());
         p->threeDViewObject()->setLeftAnchored(true);
-        QCOMPARE(p->buildCompiledFpgaXml().toByteArray(), baseline.toByteArray());
+        auto expectedView = compiled.objects.first().iparams.first();
+        QCOMPARE(BitParser::extract(expectedView, 0, 2), 3u);
+        BitParser::inject(expectedView, 1, 1, 0);
         const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
         QVERIFY2(error.isEmpty(), qPrintable(error));
-        QVERIFY(bundle.document.objects.first().leftAnchored);
+        QCOMPARE(bundle.document.objects.first().iparams.first(), expectedView);
         QTemporaryDir temp;
         QVERIFY2(p->saveToFile(temp.filePath("scene.xml")), qPrintable(p->lastErrorMessage()));
         QVERIFY2(p->loadFromFile(temp.filePath("scene.xml")), qPrintable(p->lastErrorMessage()));
@@ -1842,7 +1929,7 @@ private slots:
         for (int i = 0; i < compiled.objects.size(); ++i) {
             // Порядок пар кернинга в XML не меняет их смысл.
             QCOMPARE(reloaded.objects[i].type, compiled.objects[i].type);
-            QCOMPARE(reloaded.objects[i].iparams, compiled.objects[i].iparams);
+            QCOMPARE(reloaded.objects[i].iparams, i == 0 ? QStringList{expectedView} : compiled.objects[i].iparams);
             QCOMPARE(reloaded.objects[i].data, compiled.objects[i].data);
         }
         QCOMPARE(reloaded.fonts.keys(), compiled.fonts.keys());
@@ -4786,7 +4873,7 @@ private slots:
             QCOMPARE(word.toLower(), v["payload"].toString());
             FpgaHardwareScene scene; scene.width = 640; scene.height = 480;
             scene.schemas.insert("engine_scale", FpgaSchemaRegistry::instance()->buildSchema("engine_scale"));
-            scene.objects.append({"engine_scale", false, {word}, v["param_id"].toInt(), -1});
+            scene.objects.append({"engine_scale", {word}, v["param_id"].toInt(), -1});
             QString error; const auto bundle = FpgaPacketCompiler().compile(scene, &error);
             QVERIFY2(error.isEmpty(), qPrintable(error)); QCOMPARE(bundle.packets.size(), 1);
             QCOMPARE(bundle.packets[0].bytes.toHex(), v["packet"].toString().toLatin1());
@@ -5711,14 +5798,15 @@ private slots:
         FpgaHardwareScene scene; scene.width = 640; scene.height = 480;
         const QString word(38, '0');
         scene.memories = {{FpgaMemoryKind::StaticMask, QString(8192, '7')}, {FpgaMemoryKind::FontAtlas, QString(32, '7')}};
-        scene.objects = {{"staticgroup", false, {word, word}, 0, 0}, {"symbols", false, {word}, 2, 1},
-                         {"rectangle", false, {word}, 3, -1}, {"symbols", false, {word}, 4, 1},
-                         {"layer3d", false, {word}, 5, -1}};
+        scene.objects = {{"staticgroup", {word, word}, 0, 0}, {"symbols", {word}, 2, 1},
+                         {"rectangle", {word}, 3, -1}, {"symbols", {word}, 4, 1},
+                         {"layer3d", {word}, 5, -1}};
         QString error; const auto bundle = FpgaPacketCompiler().compile(scene, &error); QVERIFY2(error.isEmpty(), qPrintable(error));
         QList<QByteArray> steps(5);
         for (const auto &packet : bundle.packets) steps[packet.objectIndex].append(packet.bytes);
         QVERIFY(steps[0].size() > 1024); // Несколько init и блоков маски должны уйти одним шагом.
         QCOMPARE(steps[3].size(), 34); // Общий шрифт повторно не загружается.
+        QCOMPARE(steps[4].size(), 30); // Один кадр 0x06 с 19 байтами параметров.
         PtyCapture capture; QVERIFY(capture.master >= 0);
         FpgaUartTransport sender;
         QSignalSpy sent(&sender, &FpgaUartTransport::debugObjectSent), failed(&sender, &FpgaUartTransport::failed);
@@ -5818,6 +5906,110 @@ private slots:
         panel.stopStreaming();
 #endif
     }
+    void layer3dUartLifecycle() {
+#ifndef Q_OS_UNIX
+        QSKIP("UART byte capture uses a Unix pseudo-terminal.");
+#else
+        auto *p = ProjectManager::instance(); QTemporaryDir temp;
+        const auto configPath = temp.filePath("tube_config_pkg.sv");
+        for (const bool mixed : {false, true}) {
+            PtyCapture capture; QVERIFY(capture.master >= 0);
+            QVERIFY(p->createNewProject("3D UART", 640, 480, Qt::black));
+            if (mixed) QCOMPARE(p->addObject("rectangle"), 0);
+            QCOMPARE(p->addObject("layer3d"), 0);
+            auto *view = p->threeDViewObject();
+            FpgaStreamingPanel panel; panel.toggleUartMode();
+            auto *transport = panel.findChild<FpgaUartTransport *>(); QVERIFY(transport);
+            QSignalSpy failure(transport, &FpgaUartTransport::failed);
+            int interval = 20;
+            bool debugMode = false;
+            QString warning; QTimer respond;
+            connect(&respond, &QTimer::timeout, &panel, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!dialog) return;
+                if (auto *box = qobject_cast<QMessageBox *>(dialog)) {
+                    warning = box->text(); box->accept(); return;
+                }
+                auto *port = dialog->findChild<QComboBox *>("UartPortCombo");
+                auto *path = dialog->findChild<QLineEdit *>("FpgaConfigurationPathEdit");
+                if (!port || bool(path) != mixed) { dialog->reject(); return; }
+                if (path) path->setText(configPath);
+                port->setCurrentText(QString::fromLocal8Bit(capture.name));
+                dialog->findChild<QSpinBox *>("UartIntervalSpin")->setValue(interval);
+                dialog->findChild<QComboBox *>("UartUploadModeCombo")->setCurrentIndex(debugMode ? 1 : 0);
+                dialog->findChild<QSpinBox *>("UartLoadBaudRateSpin")->setValue(57600);
+                dialog->accept();
+            });
+            respond.start(5);
+            QString error; const auto bundle = FpgaProjectPacketBuilder::buildCurrentProject(&error);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
+            const auto prefix = QByteArray(1, char(0)) + FpgaUartTransport::sceneBytes(bundle);
+            const auto initial = bundle.packets.last().bytes;
+            panel.startStreaming();
+            QVERIFY2(transport->isRunning(), qPrintable(warning));
+            QCOMPARE(QFileInfo::exists(configPath), mixed);
+            QTRY_VERIFY_WITH_TIMEOUT(capture.data().startsWith(prefix + initial + initial), 2000);
+            QVERIFY(p->setObjectProperty(view, "Положение", "Слева"));
+            QVERIFY(p->setObjectProperty(view, "Включен", "нет"));
+            QVERIFY(p->setAircraftState(1.25, 2.5, -12.75, 135, 23));
+            auto disabled = FpgaPacketCompiler::layer3dPacket(view->serializeInit()).bytes;
+            QCOMPARE(quint8(disabled[7]) & 3, 0);
+            QTRY_VERIFY_WITH_TIMEOUT(capture.data().contains(disabled + disabled), 1500);
+            QVERIFY(p->setAircraftState(25, 42, 500, 35, 1023));
+            disabled = FpgaPacketCompiler::layer3dPacket(view->serializeInit()).bytes;
+            QTRY_VERIFY_WITH_TIMEOUT(capture.data().contains(disabled + disabled), 1500);
+            QVERIFY(p->setObjectProperty(view, "Включен", "да"));
+            const auto enabled = FpgaPacketCompiler::layer3dPacket(view->serializeInit()).bytes;
+            QCOMPARE(quint8(enabled[7]) & 3, 1);
+            for (const bool remove : {false, true}) {
+                QTRY_VERIFY_WITH_TIMEOUT(capture.data().endsWith(enabled), 1500);
+                const auto offset = capture.data().size();
+                if (remove) QVERIFY(p->removeObjects({0}));
+                else QVERIFY(p->setObjectExportEnabled(0, false));
+                QTRY_VERIFY_WITH_TIMEOUT(capture.data().mid(offset).endsWith(disabled), 1500);
+                QTest::qWait(80);
+                QCOMPARE(capture.data().mid(offset).count(disabled), 1);
+                QVERIFY(capture.data().endsWith(disabled));
+                QVERIFY2(transport->isRunning(), qPrintable(warning));
+                if (!remove) QVERIFY(p->setObjectExportEnabled(0, true));
+            }
+            QVERIFY(p->undo());
+            QTRY_VERIFY_WITH_TIMEOUT(capture.data().endsWith(enabled), 1500);
+            panel.stopStreaming();
+            QVERIFY2(warning.isEmpty(), qPrintable(warning)); QVERIFY(failure.isEmpty());
+            const auto stream = capture.data().mid(prefix.size());
+            QCOMPARE(stream.size() % 30, 0);
+            for (int i = 0; i < stream.size(); i += 30)
+                QCOMPARE(stream.mid(i, 7), QByteArray::fromHex("5341494e001806"));
+
+            if (mixed) continue;
+            debugMode = true;
+            QSignalSpy sent(transport, &FpgaUartTransport::debugObjectSent);
+            auto offset = capture.data().size();
+            panel.startStreaming();
+            QTRY_VERIFY_WITH_TIMEOUT(sent.count() == 1 && !transport->isRunning(), 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(capture.data().mid(offset), prefix + enabled, 1000);
+            panel.stopStreaming();
+
+            // Последнее положение должно заменить ожидающее даже при интервале в минуту.
+            debugMode = false;
+            interval = 60000;
+            offset = capture.data().size();
+            panel.startStreaming();
+            QTRY_COMPARE_WITH_TIMEOUT(capture.data().mid(offset), prefix + enabled, 2000);
+            QVERIFY(p->setAircraftState(5, 6, 12, 90, 17));
+            QTest::qWait(50);
+            auto last = p->threeDViewObject()->serializeInit();
+            BitParser::inject(last, 0, 1, 0);
+            QVERIFY(p->removeObjects({0}));
+            QTRY_COMPARE_WITH_TIMEOUT(capture.data().mid(offset),
+                prefix + enabled + FpgaPacketCompiler::layer3dPacket(last).bytes, 1000);
+            panel.stopStreaming();
+            QVERIFY(!QFileInfo::exists(configPath));
+            QVERIFY2(warning.isEmpty(), qPrintable(warning)); QVERIFY(failure.isEmpty());
+        }
+#endif
+    }
     void serialSession() {
 #ifndef Q_OS_UNIX
         QSKIP("Pseudo-terminal integration check runs on Unix; byte-level checks also run on Windows.");
@@ -5827,15 +6019,16 @@ private slots:
         FpgaPacketBundle bundle;
         FpgaPacket ordinary;ordinary.type=FpgaPacketType::Parameter;ordinary.payloadSize=19;
         ordinary.bytes=FpgaPacketFramer::frame(3,FpgaPacketCompiler::parameterPayload(0,QByteArray(19,'A')));
-        bundle.packets={ordinary,FpgaPacketCompiler::layer3dSidePacket(true),FpgaPacketCompiler::layer3dPositionPacket(QString(38,'0'))};
+        bundle.packets={ordinary,FpgaPacketCompiler::layer3dPacket(QString(38,'0'))};
+        QCOMPARE(FpgaUartTransport::sceneBytes(bundle), ordinary.bytes);
         FpgaUartTransport sender;
         QSignalSpy failed(&sender,&FpgaUartTransport::failed);
         QSignalSpy setup(&sender,&FpgaUartTransport::setupComplete);
         FpgaUartConfig config;config.portName=QString::fromLocal8Bit(capture.name);config.loadBaudRate=57600;config.intervalMs=20;
         int requested=0;
         auto provider = [&](){
-            ++requested;QString hex(38,'0');BitParser::inject(hex,0,19,requested);
-            sender.updatePosition(FpgaPacketCompiler::layer3dPositionPacket(hex).bytes);
+            ++requested;QString hex(38,'0');BitParser::inject(hex,2,19,requested);
+            sender.updatePosition(FpgaPacketCompiler::layer3dPacket(hex).bytes);
         };
         auto connection=connect(&sender,&FpgaUartTransport::positionRequested,this,provider);
         QString error;QVERIFY(sender.startStreaming(bundle,config,&error));
@@ -5843,15 +6036,11 @@ private slots:
         QVERIFY2(failed.isEmpty(),qPrintable(failed.isEmpty()?QString():failed.first().first().toString()));
         QTRY_VERIFY_WITH_TIMEOUT(requested>=6,1500);
         sender.updateScene(bundle); // Неизмененные маски не должны загружаться повторно.
-        auto changed=bundle;
-        changed.packets[1]=FpgaPacketCompiler::layer3dSidePacket(false);
-        sender.updateScene(changed);
-        QTRY_VERIFY_WITH_TIMEOUT(capture.data().contains(changed.packets[1].bytes),1000);
         disconnect(connection);
         QTest::qWait(50);
         for(int i=100;i<=999;++i) {
-            QString hex(38,'0');BitParser::inject(hex,0,19,i);
-            sender.updatePosition(FpgaPacketCompiler::layer3dPositionPacket(hex).bytes);
+            QString hex(38,'0');BitParser::inject(hex,2,19,i);
+            sender.updatePosition(FpgaPacketCompiler::layer3dPacket(hex).bytes);
         }
         auto lastX=[&](){
             auto data=capture.data();int offset=1,result=-1;
@@ -5860,7 +6049,7 @@ private slots:
                 if(offset+size>data.size()) break;
                 if(size==30 && quint8(data[offset+6])==6) {
                     auto payload=data.mid(offset+7,19);std::reverse(payload.begin(),payload.end());
-                    result=BitParser::extract(QString::fromLatin1(payload.toHex()),0,19);
+                    result=BitParser::extract(QString::fromLatin1(payload.toHex()),2,19);
                 }
                 offset+=size;
             }
@@ -5872,18 +6061,17 @@ private slots:
         QByteArray bytes=capture.data();
         const auto prefix=QByteArray(1,char(0))+FpgaUartTransport::sceneBytes(bundle);
         QVERIFY(bytes.startsWith(prefix));bytes.remove(0,prefix.size());
-        int poses=0,sides=0;
+        int poses=0;
         while(!bytes.isEmpty()) {
             QVERIFY(bytes.startsWith("SAIN"));QVERIFY(bytes.size()>=11);
             const int size=6+(quint8(bytes[4])<<8)+quint8(bytes[5]);
             QVERIFY(bytes.size()>=size);QCOMPARE(quint8(bytes[6]),quint8(6));
             const auto packet=bytes.left(size);
             QCOMPARE(packet.right(4).toHex(),QByteArray::number(FpgaPacketFramer::fletcher32(packet.left(size-4)),16).rightJustified(8,'0'));
-            if(size==12) { QCOMPARE(quint8(packet[7]),quint8(0));++sides; }
-            else { QCOMPARE(size,30);++poses; }
+            QCOMPARE(size,30);++poses;
             bytes.remove(0,size);
         }
-        QVERIFY(poses>=5 && poses<20);QCOMPARE(sides,1);QVERIFY(failed.isEmpty());
+        QVERIFY(poses>=5 && poses<20);QVERIFY(failed.isEmpty());
         connection=connect(&sender,&FpgaUartTransport::positionRequested,this,provider);
         requested=0;config.intervalMs=0;
         QVERIFY(sender.startStreaming(bundle,config,&error));

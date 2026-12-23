@@ -127,7 +127,7 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
                 const int memId = fontBanks.value(fontIndex);
                 // Между другими этапами сохраняется каскад сцены. Повторные этапы читают тот же RAMID.
                 if (scene.objects.isEmpty() || scene.objects.last().type != "symbols" || scene.objects.last().memId != memId) {
-                    scene.objects.append({QStringLiteral("symbols"), false, {}, nextParameter, memId});
+                    scene.objects.append({QStringLiteral("symbols"), {}, nextParameter, memId});
                     stageGlyphs.clear();
                 }
                 QStringList params(capacity, disabled);
@@ -185,7 +185,6 @@ FpgaHardwareScene FpgaSceneCompiler::compile(const FpgaCompiledDocument &documen
 
         FpgaHardwareObject object;
         object.type = source.type;
-        object.leftAnchored = source.leftAnchored;
         object.iparams = source.iparams;
         if (source.type == QStringLiteral("pitch_scale") && (source.iparams.size() != 1 || !source.data.isEmpty()))
             return fail(QStringLiteral("PITCH_SCALE требует одно слово iparam и не использует растровую память."));

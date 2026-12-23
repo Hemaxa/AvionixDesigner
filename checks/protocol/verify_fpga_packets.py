@@ -25,7 +25,7 @@ def oracle(path):
     functions = {
         'fletcher32', '_be', 'build_packet', '_memory_payload', 'pack_modification',
         'pack_modification_static', 'pack_parameters', 'pack_layer3d', 'course_to_raw',
-        'meters_to_height_raw', 'move_by_speed', 'pack_150bit', 'setup_all', '_clean', 'to_signed',
+        'meters_to_height_raw', 'move_by_speed', 'setup_all', '_clean', 'to_signed',
     }
     classes = {'VbXML', 'VbDataWorks', 'VbDataLoader'}
     constants = {
@@ -72,6 +72,14 @@ def word(fields, values):
     return f'{result:038X}'
 
 
+def layer3d_payload(x, y, course, height, yscreen, enable=1, side=1):
+    """Раскладка из «Схема параметров 3Д вид.jpg». All_together.py задаёт только кадр 0x06."""
+    data = enable | (side << 1) | (x << 2) | (y << 21) | (course << 40)
+    data |= (height & 0x1ffff) << 59
+    data |= yscreen << 76
+    return data.to_bytes(19, 'little')
+
+
 def editor_settings(root):
     """Метаданные сцены ссылаются на неизменённые эталонные init/data."""
     editor = ET.SubElement(root, 'editor')
@@ -99,15 +107,14 @@ def editor_settings(root):
         flags = ET.SubElement(obj, 'flags', {'visible': 'true', 'selection-locked': 'false',
                               'export-enabled': 'true', 'resize-locked': 'false', 'imported-hardware': 'false'})
         ET.SubElement(flags, 'restriction-hint')
-        if tag == 'layer3d':
-            obj.set('left-anchored', 'false')
 
 
 def fixture(path, ref, rotation=(32768, 56756)):
     root = ET.Element('project', name='UART reference', width='1024', height='768', bgcolor='#0')
     parameters, objects = ET.SubElement(root, 'parameters'), ET.SubElement(root, 'objects')
     fields = {
-        'layer3d': [('x',0,19),('y',19,19),('course',38,19),('height',57,17),('yscreen',74,10),('padding',84,66)],
+        'layer3d': [('enable',0,1),('side',1,1),('x',2,19),('y',21,19),('course',40,19),
+                    ('height',59,17),('yscreen',76,10),('padding',86,66)],
     }
     for name in ['rectangle', 'rectangle_a', 'rotationobject', 'staticgroup']:
         fields[name] = [(k,v['offset'],v['size']) for k,v in ref['OBJECT_TEMPLATES'][name].items()]
@@ -119,7 +126,7 @@ def fixture(path, ref, rotation=(32768, 56756)):
         for field, offset, width in schema:
             ET.SubElement(tag, field, offset=str(offset), size=str(width))
     layer = ET.SubElement(objects, 'layer3d')
-    pose = ref['pack_150bit'](131104, 65, ref['course_to_raw'](45.05), ref['meters_to_height_raw'](8000.25), 1023)
+    pose = layer3d_payload(65, 131104, ref['course_to_raw'](45.05), ref['meters_to_height_raw'](8000.25), 1023)
     ET.SubElement(layer, 'init').text = f'{int.from_bytes(pose,"little"):038X}'
     for name, values in [
         ('rectangle',dict(enb=1,color=0x563412,colorb=0xabcdef,x0=15,y0=20,w=120,h=80,a=2)),
@@ -193,6 +200,12 @@ def verify_rejected_xml(app, reference_xml, output_dir):
     root.find('parameters/layer3d/x').set('size', '17')
     check('old-coordinate-layout', root)
 
+    for bit in (86, 117, 118, 149, 150, 151):
+        root = ET.parse(reference_xml).getroot()
+        init = root.find('objects/layer3d/init')
+        init.text = f'{int(init.text, 16) | (1 << bit):038X}'
+        check(f'layer3d-reserved-{bit}', root)
+
 
 def generate_vectors(ref, output):
     rng = random.Random(20261027)
@@ -202,14 +215,15 @@ def generate_vectors(ref, output):
         height = rng.uniform(-20000,20000)
         x,y,screen = rng.randrange(524288),rng.randrange(524288),rng.randrange(1024)
         raw_course,raw_height = ref['course_to_raw'](course),ref['meters_to_height_raw'](height)
-        payload = ref['pack_150bit'](y,x,raw_course,raw_height,screen)
-        vectors.append(dict(x=x,y=y,course=course,height=height,yscreen=screen,
+        enable, side = i & 1, (i >> 1) & 1
+        payload = layer3d_payload(x,y,raw_course,raw_height,screen,enable,side)
+        vectors.append(dict(enable=enable,side=side,x=x,y=y,course=course,height=height,yscreen=screen,
                             course_raw=raw_course,height_raw=raw_height,payload=payload.hex(),
                             packet=ref['pack_layer3d'](payload).hex()))
     for value in [-2.5,-1.5,-0.5,0.5,1.5,2.5,100.5,524286.5]:
         course=value/ref['COURSE_SCALE'];height=value/4
-        payload=ref['pack_150bit'](0,0,ref['course_to_raw'](course),ref['meters_to_height_raw'](height),1023)
-        vectors.append(dict(x=0,y=0,course=course,height=height,yscreen=1023,
+        payload=layer3d_payload(0,0,ref['course_to_raw'](course),ref['meters_to_height_raw'](height),1023)
+        vectors.append(dict(enable=1,side=1,x=0,y=0,course=course,height=height,yscreen=1023,
                             course_raw=ref['course_to_raw'](course),height_raw=ref['meters_to_height_raw'](height),
                             payload=payload.hex(),packet=ref['pack_layer3d'](payload).hex()))
     output.write_text(json.dumps(vectors,indent=2))
@@ -396,7 +410,7 @@ def main():
         xml=args.output/f'reference-{name}.xml'
         pose=fixture(xml,ref,rotation)
         capture=Capture();loader=ref['VbDataLoader'](capture,ref['VbXML'](str(xml)).get_dict())
-        loader.load_objects();loader.load_3d('right');capture.write(ref['pack_layer3d'](pose))
+        loader.load_objects();capture.write(ref['pack_layer3d'](pose))
         expected=bytes(capture.data[1:]) # Начальный 0x00 относится к UART-сеансу, а не BIN.
         expected_file=args.output/f'python-{name}.bin';expected_file.write_bytes(expected)
         actual_file=args.output/f'editor-{name}.bin'

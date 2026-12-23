@@ -438,11 +438,15 @@ void objectFields(Fields &a, BaseObject &object, Resources &resources)
         a.value("line-width", v->lineWidth); a.value("center-x", v->xCenter); a.value("center-y", v->yCenter);
         a.value("width", v->areaWidth); a.value("height", v->areaHeight); a.value("sin", v->sinVal); a.value("cos", v->cosVal);
     } else if (auto *v = dynamic_cast<ThreeDViewObject *>(&object)) {
-        QString init = v->serializeInit(); bool left = v->isLeftAnchored(); a.text("init", init); a.value("left-anchored", left);
+        QString init = v->serializeInit(); a.text("init", init);
         if (a.reading) {
-            if (!QRegularExpression("^[0-3][0-9A-Fa-f]{37}$").match(init).hasMatch()) a.fail("Некорректный init 3D-вида.");
+            // При выключенном экспорте у старого проекта нет аппаратной схемы layer3d.
+            if (a.node.hasAttribute("left-anchored")) {
+                bool left = false; a.value("left-anchored", left);
+                init = Layer3dFormat::upgradeLegacyInit(init, left);
+            }
+            if (!Layer3dFormat::isValidInit(init)) a.fail("Некорректный init 3D-вида.");
             else v->parse(init, FpgaSchemaRegistry::instance()->buildSchema("layer3d"));
-            v->setLeftAnchored(left);
         }
     } else if (auto *v = dynamic_cast<ImageObject *>(&object)) {
         if (a.reading) v->sourceName.clear();
@@ -933,9 +937,6 @@ bool process(QDomElement editor, State &state, bool reading, QString &error)
                     text->exportAlphabetGroups.clear();
                     for (auto n = alphabets.firstChildElement("alphabet"); !n.isNull(); n = n.nextSiblingElement("alphabet")) text->exportAlphabetGroups.append(n.text());
                 } else for (const auto &name : text->exportAlphabetGroups) append(alphabets, "alphabet").appendChild(editor.ownerDocument().createTextNode(name));
-            }
-            if (auto *view = dynamic_cast<ThreeDViewObject *>(ptr.data())) {
-                bool left = view->isLeftAnchored(); meta.value("left-anchored", left); if (reading) view->setLeftAnchored(left);
             }
         } else {
             Fields parameters(meta.child("parameters"), reading, error); objectFields(parameters, *ptr, resources);

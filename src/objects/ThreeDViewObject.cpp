@@ -22,6 +22,8 @@ ThreeDViewObject::ThreeDViewObject(QObject *parent)
       m_markerRenderer(QStringLiteral(":/icons/icons/objects/aircraft-position-dot.svg"))
 {
     setExportEnabled(true);
+    BitParser::inject(m_initHex, Layer3dFormat::enableOffset, 1, 1);
+    setLeftAnchored(false);
     BitParser::inject(m_initHex, Layer3dFormat::screenYOffset, Layer3dFormat::screenYBits, Layer3dFormat::defaultScreenY);
     BitParser::inject(m_initHex, Layer3dFormat::heightOffset, Layer3dFormat::heightBits, Layer3dFormat::heightToRaw(Layer3dFormat::defaultHeight));
     BitParser::inject(m_initHex, Layer3dFormat::courseOffset, Layer3dFormat::courseBits, Layer3dFormat::courseToRaw(Layer3dFormat::defaultCourse));
@@ -34,11 +36,12 @@ void ThreeDViewObject::parse(const QString &hexInit, const ParamSchema &schema)
     m_initHex = hexInit.simplified().remove(QLatin1Char(' '))
         .rightJustified(Layer3dFormat::hexLength, QLatin1Char('0'))
         .right(Layer3dFormat::hexLength).toUpper();
-    m_initHex[0] = QLatin1Char("0123"[m_initHex.left(1).toUInt(nullptr, 16) & 3]);
+    BitParser::inject(m_initHex, Layer3dFormat::paddingOffset, Layer3dFormat::paddingBits, 0);
 }
 
 void ThreeDViewObject::draw(QPainter &painter)
 {
+    if (!isEnabled()) return;
     const QRectF view = viewRect();
     if (view.isEmpty())
         return;
@@ -98,7 +101,8 @@ QList<QPair<QString, QString>> ThreeDViewObject::getProperties() const
 {
     const QRectF rect = viewRect();
     return {
-        {QStringLiteral("Положение"), m_leftAnchored ? QStringLiteral("Слева") : QStringLiteral("Справа")},
+        {QStringLiteral("Включен"), isEnabled() ? QStringLiteral("да") : QStringLiteral("нет")},
+        {QStringLiteral("Положение"), isLeftAnchored() ? QStringLiteral("Слева") : QStringLiteral("Справа")},
         {QStringLiteral("X"), QString::number(rect.x(), 'f', 1)},
         {QStringLiteral("Y"), QString::number(rect.y(), 'f', 1)},
         {QStringLiteral("Ширина"), QString::number(rect.width(), 'f', 1)},
@@ -133,9 +137,21 @@ void ThreeDViewObject::resizeBy(int edgeFlags, double dx, double dy, bool propor
 
 bool ThreeDViewObject::setObjectProperty(const QString &name, const QString &value)
 {
+    if (name == QStringLiteral("Включен")) {
+        const auto text = value.trimmed().toLower();
+        const bool enabled = text == "да" || text == "1" || text == "true" || text == "yes";
+        if (!enabled && text != "нет" && text != "0" && text != "false" && text != "no") {
+            setValidationMessage(QStringLiteral("Выберите «да» или «нет»."));
+            return false;
+        }
+        BitParser::inject(m_initHex, Layer3dFormat::enableOffset, 1, enabled);
+        emit changed();
+        return true;
+    }
     if (name == QStringLiteral("Положение")) {
         if (value == QStringLiteral("Слева") || value == QStringLiteral("Справа")) {
-            m_leftAnchored = value == QStringLiteral("Слева");
+            setLeftAnchored(value == QStringLiteral("Слева"));
+            emit changed();
             return true;
         }
         setValidationMessage(QStringLiteral("Выберите положение «Слева» или «Справа»."));
@@ -149,13 +165,29 @@ QMap<QString, quint32> ThreeDViewObject::serializeParams() const
 {
     QMap<QString, quint32> params;
     const auto schema = FpgaSchemaRegistry::instance()->buildSchema(QStringLiteral("layer3d"));
-    for (const QString &name : {QStringLiteral("x"), QStringLiteral("y"),
+    for (const QString &name : {QStringLiteral("enable"), QStringLiteral("side"),
+                               QStringLiteral("x"), QStringLiteral("y"),
                                QStringLiteral("course"), QStringLiteral("height"),
                                QStringLiteral("yscreen")}) {
         const auto field = schema.value(name);
         params.insert(name, BitParser::extract(m_initHex, field.offset, field.size));
     }
     return params;
+}
+
+bool ThreeDViewObject::isEnabled() const
+{
+    return BitParser::extract(m_initHex, Layer3dFormat::enableOffset, 1) != 0;
+}
+
+bool ThreeDViewObject::isLeftAnchored() const
+{
+    return BitParser::extract(m_initHex, Layer3dFormat::sideOffset, 1) == 0;
+}
+
+void ThreeDViewObject::setLeftAnchored(bool left)
+{
+    BitParser::inject(m_initHex, Layer3dFormat::sideOffset, 1, !left);
 }
 
 double ThreeDViewObject::aircraftX() const
@@ -229,14 +261,13 @@ QRectF ThreeDViewObject::viewRect() const
     const double canvasW = qMax(1, project->getCanvasWidth());
     const double canvasH = qMax(1, project->getCanvasHeight());
     const double side = qMin(canvasW, canvasH);
-    return QRectF(m_leftAnchored ? 0.0 : canvasW - side, 0.0, side, canvasH);
+    return QRectF(isLeftAnchored() ? 0.0 : canvasW - side, 0.0, side, canvasH);
 }
 
 QSharedPointer<BaseObject> ThreeDViewObject::clone() const
 {
     auto *clone = new ThreeDViewObject();
-    clone->parse(serializeInit(), FpgaSchemaRegistry::instance()->buildSchema(QStringLiteral("layer3d")));
-    clone->setLeftAnchored(isLeftAnchored());
+    clone->m_initHex = m_initHex;
     copyEditorStateTo(*clone);
     return QSharedPointer<BaseObject>(clone);
 }

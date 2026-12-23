@@ -40,6 +40,8 @@ public:
     bool validateXml(const QDomDocument &document, QString *errorMessage = nullptr) const;
     // Старые проекты считали бит Enable резервным; обновляет только эту известную схему.
     void upgradeLegacyCompassScale(QDomDocument &document) const;
+    // Переносит сторону 3D-вида из старых метаданных в общее слово управления.
+    void upgradeLegacyLayer3d(QDomDocument &document) const;
 
     // возвращает поля схемы в аппаратном порядке
     QList<FpgaSchemaField> fieldsForSchema(const QString &schemaName) const;

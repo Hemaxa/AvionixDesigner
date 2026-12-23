@@ -32,6 +32,8 @@ public:
     void stopStreaming();
     void updateScene(const FpgaPacketBundle &bundle);
     void updatePosition(const QByteArray &packet);
+    // Удаление вида отменяет ожидающее положение и завершает его передачу одним кадром.
+    void finishLayer3d(const QByteArray &disabledPacket);
     bool advanceDebugObject();
     static QByteArray sceneBytes(const FpgaPacketBundle &bundle);
 
@@ -53,6 +55,7 @@ private:
     QList<FpgaPacket> m_scene;
     bool m_scenePending = false;
     QByteArray m_position;
+    QByteArray m_layer3dOff;
     bool m_stop = false;
     bool m_debugWaiting = false;
     bool m_debugAdvance = false;

@@ -47,6 +47,7 @@ private:
     bool configureUartStreaming();
     void startUartStreaming();
     void stopUartStreaming();
+    void finishLayer3dIfRemoved();
     void setRunning(bool running);
     void invalidatePackets();
     void createDebugDialog();
@@ -67,6 +68,7 @@ private:
     QPushButton *m_debugStopButton = nullptr;
     FpgaPipelineConfig m_uartConfiguration;
     FpgaHardwareScene m_uartScene;
+    QString m_lastLayer3dInit;
 
     FpgaPacketBundle m_bundle;
     FpgaUartTransport *m_uartTransport = nullptr;
